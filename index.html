@@ -340,6 +340,7 @@
       <button class="admin-subtab" onclick="showAdminTab('criar-escala', this)">Criar Escala</button>
       <button class="admin-subtab" onclick="showAdminTab('stats', this)">Estatísticas</button>
       <button class="admin-subtab" onclick="showAdminTab('avisos', this)">Avisos</button>
+      <button class="admin-subtab" id="admin-subtab-dev" style="display:none;" onclick="showAdminTab('dev', this)">🛠 Dev</button>
     </div>
 
     <!-- Sub-aba: Gerenciar coroinhas -->
@@ -622,6 +623,36 @@
       </div>
     </div>
 
+    <!-- Sub-aba: Dev (só aparece para o papel dev; o banco também confere) -->
+    <div id="admin-sub-dev" class="admin-subpage" style="display:none;">
+      <div class="section-title">Contas da equipe</div>
+      <div class="card">
+        <label>Usuário</label>
+        <input type="text" id="dev-novo-usuario" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ex: joao.silva">
+        <label>Senha provisória</label>
+        <input type="text" id="dev-novo-senha" autocomplete="off" placeholder="mínimo 6 caracteres">
+        <label>Papel</label>
+        <select id="dev-novo-papel" style="width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:15px;color:var(--text);background:var(--cream);outline:none;">
+          <option value="equipe">Equipe</option>
+          <option value="dev">Dev</option>
+        </select>
+        <button class="btn btn-primary" id="dev-btn-criar" onclick="criarContaDev()">✚ Criar conta</button>
+      </div>
+      <div id="dev-contas"></div>
+
+      <div class="section-title" style="margin-top:20px;">Histórico de alterações</div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <select id="dev-hist-usuario" onchange="carregarHistoricoAlteracoes(true)" style="flex:1;padding:10px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--cream);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;">
+          <option value="">Todas as pessoas</option>
+        </select>
+        <select id="dev-hist-tabela" onchange="carregarHistoricoAlteracoes(true)" style="flex:1;padding:10px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--cream);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;">
+          <option value="">Tudo</option>
+        </select>
+      </div>
+      <div class="card" id="dev-historico" style="padding:6px 16px;"></div>
+      <button class="btn-ordem" id="dev-hist-mais" onclick="carregarHistoricoAlteracoes(false)" style="width:100%;display:none;">Carregar mais</button>
+    </div>
+
     <!-- Sub-aba: Avisos (mural + aniversariantes para o WhatsApp) -->
     <div id="admin-sub-avisos" class="admin-subpage" style="display:none;">
       <div class="section-title">Mural de avisos</div>
@@ -751,6 +782,7 @@ const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZi
 const HEADERS = { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' };
 const HEADERS_DELETE = { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' };
 let authToken = null, authTimer = null; // login da equipe (ver LOGIN DO ADMIN)
+let meuPerfil = null; // { user_id, usuario, papel: 'dev'|'equipe', ativo } da conta logada
 
 async function api(path, method='GET', body=null, jaRenovou=false) {
   const headers = (method === 'DELETE' || method === 'PATCH') ? HEADERS_DELETE : HEADERS;
@@ -2273,6 +2305,7 @@ function showAdminTab(tab, btn) {
     carregarEscalasEspeciaisComInscritos();
   }
   if (tab === 'avisos') { carregarAvisosAdmin(); renderAnivAdmin(); }
+  if (tab === 'dev') { carregarContasDev(); carregarHistoricoAlteracoes(true); }
 }
 
 function showTab(tab, btn) {
@@ -4096,6 +4129,7 @@ function aplicarSessao(s) {
   clearTimeout(authTimer);
   authTimer = setTimeout(renovarSessao, Math.max(60, (s.expires_in || 3600) - 120) * 1000);
 }
+  carregarMeuPerfil(s); // papel (dev/equipe) e se a conta continua ativa
 
 async function pedirToken(grant, body) {
   const r = await fetch(SUPA_AUTH + '/token?grant_type=' + grant, {
@@ -4143,6 +4177,7 @@ async function renovarSessao() {
 
 function sairAdmin() {
   authToken = null; adminDesbloqueado = false;
+  meuPerfil = null; mostrarAbaDev(false);
   HEADERS.Authorization = 'Bearer ' + KEY; HEADERS_DELETE.Authorization = 'Bearer ' + KEY;
   try { localStorage.removeItem('coroinhas_refresh'); } catch (e) {}
   clearTimeout(authTimer);
@@ -6005,13 +6040,14 @@ async function carregarAvisosAdmin() {
   el.innerHTML = '<div class="loading"><div class="spinner"></div>Carregando...</div>';
   try {
     const lista = await api('/avisos?order=criado_em.desc');
+    window._avisosAdmin = lista;
     const agora = new Date();
-    el.innerHTML = lista.length ? '<div class="card">' + lista.map(a => {
+    el.innerHTML = lista.length ? '<div class="card">' + lista.map((a, i) => {
       const expirou = a.expira_em && new Date(a.expira_em) <= agora;
       return `<div class="linha-item" style="${expirou ? 'opacity:.55;' : ''}">
         <div class="info"><div class="titulo" style="font-weight:500;white-space:pre-wrap;">${a.texto}</div>
           <div class="sub">Publicado ${formatarDataHora(a.criado_em)} · ${a.expira_em ? (expirou ? 'saiu do mural ' : 'sai do mural ') + formatarDataHora(a.expira_em) : 'fica até apagar'}</div></div>
-        <div class="acoes"><button class="btn-mini perigo" onclick="apagarAviso('${a.id}')">Apagar</button></div>
+        <div class="acoes"><button class="btn-mini ouro" onclick="copiarAviso(${i})" title="Copiar para mandar no WhatsApp">📋 Copiar</button><button class="btn-mini perigo" onclick="apagarAviso('${a.id}')">Apagar</button></div>
       </div>`;
     }).join('') + '</div>' : '<div class="stat-empty">Nenhum aviso publicado.</div>';
   } catch (e) {
@@ -6031,6 +6067,11 @@ async function publicarAviso() {
     toast('✓ Aviso publicado!');
     carregarAvisosAdmin(); carregarMural();
   } catch (e) { toast('Erro ao publicar o aviso.', true); console.error(e); }
+}
+
+function copiarAviso(i) {
+  const a = (window._avisosAdmin || [])[i];
+  if (a) copiarTexto('📢 *Aviso dos coroinhas*\n\n' + a.texto, 'Aviso copiado! Cole no WhatsApp.');
 }
 
 async function apagarAviso(id) {
@@ -6248,6 +6289,202 @@ async function baixarBackupPlanilha() {
 // ---------- 13) Aplicativo (PWA) ----------
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+
+// ---------- Contas da equipe, papel dev e histórico de alterações ----------
+// Banco: supabase/contas.sql (perfis, eh_dev, histórico). Criar conta e trocar
+// senha passam pela Edge Function "contas" (supabase/functions/contas), que
+// confere no servidor se quem pediu é dev. Esconder a aba aqui é só visual.
+const SUPA_FUNCS = 'https://gehccrknzobcurclbnpt.supabase.co/functions/v1';
+
+function idDoToken(token) {
+  try { return JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub; }
+  catch (e) { return null; }
+}
+
+function mostrarAbaDev(sim) {
+  const b = document.getElementById('admin-subtab-dev');
+  if (b) b.style.display = sim ? '' : 'none';
+  const pag = document.getElementById('admin-sub-dev');
+  if (!sim && pag && pag.style.display === 'block') showAdminTab('gerenciar', document.querySelector('.admin-subtab'));
+}
+
+// Chamado a cada login/renovação: descobre o papel e se a conta ainda está ativa.
+async function carregarMeuPerfil(s) {
+  const uid = (s && s.user && s.user.id) || idDoToken(authToken);
+  if (!uid) return;
+  try {
+    const r = await api('/perfis?user_id=eq.' + uid);
+    meuPerfil = (r && r[0]) || null;
+  } catch (e) { meuPerfil = null; return; } // tabela perfis ainda não existe
+  if (meuPerfil && meuPerfil.ativo === false) {
+    sairAdmin();
+    document.getElementById('pin-erro').textContent = 'Esta conta foi desativada.';
+    return;
+  }
+  mostrarAbaDev(!!(meuPerfil && meuPerfil.papel === 'dev'));
+}
+
+async function chamarContas(dados, jaRenovou) {
+  const r = await fetch(SUPA_FUNCS + '/contas', {
+    method: 'POST',
+    headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + authToken, 'Content-Type': 'application/json' },
+    body: JSON.stringify(dados)
+  });
+  if (r.status === 401 && !jaRenovou) { await renovarSessao(); if (authToken) return chamarContas(dados, true); }
+  if (r.status === 404) throw new Error('A função "contas" ainda não foi publicada no Supabase.');
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (!r.ok || !j.ok) throw new Error(j.erro || j.message || j.msg || ('Erro ' + r.status));
+  return j;
+}
+
+let devContas = [];
+
+async function carregarContasDev() {
+  const el = document.getElementById('dev-contas');
+  el.innerHTML = '<div class="loading"><div class="spinner"></div>Carregando...</div>';
+  try {
+    devContas = await api('/perfis?order=usuario.asc');
+    const eu = meuPerfil && meuPerfil.user_id;
+    el.innerHTML = '<div class="card">' + devContas.map((p, i) => {
+      const souEu = p.user_id === eu;
+      return `<div class="linha-item" style="${p.ativo ? '' : 'opacity:.55;'}">
+        <div class="info"><div class="titulo">${p.usuario}${souEu ? ' (você)' : ''}</div>
+          <div class="sub">${p.papel === 'dev' ? '🛠 dev' : 'equipe'} · ${p.ativo ? 'ativa' : 'desativada'}${p.criado_em ? ' · desde ' + formatarData(p.criado_em.slice(0, 10)) : ''}</div></div>
+        <div class="acoes">
+          <button class="btn-mini" onclick="trocarSenhaDev(${i})">🔑 Senha</button>
+          ${souEu ? '' : `<button class="btn-mini" onclick="mudarPapelDev(${i})">${p.papel === 'dev' ? '→ equipe' : '→ dev'}</button>
+          <button class="btn-mini ${p.ativo ? 'perigo' : 'ouro'}" onclick="alternarAtivoDev(${i})">${p.ativo ? 'Desativar' : 'Ativar'}</button>`}
+        </div>
+      </div>`;
+    }).join('') + '</div>';
+    // filtro "pessoa" do histórico
+    const sel = document.getElementById('dev-hist-usuario');
+    const atual = sel.value;
+    sel.innerHTML = '<option value="">Todas as pessoas</option><option value="visitante">Coroinhas pelo site</option>' +
+      devContas.map(p => `<option value="${p.usuario}">${p.usuario}</option>`).join('');
+    sel.value = atual;
+  } catch (e) {
+    console.error(e);
+    el.innerHTML = '<div class="stat-empty">Erro ao carregar. O arquivo supabase/contas.sql já foi rodado?</div>';
+  }
+}
+
+async function criarContaDev() {
+  const usuario = document.getElementById('dev-novo-usuario').value.trim().toLowerCase();
+  const senha = document.getElementById('dev-novo-senha').value;
+  const papel = document.getElementById('dev-novo-papel').value;
+  if (!usuario || !senha) { toast('Preencha usuário e senha.', true); return; }
+  const btn = document.getElementById('dev-btn-criar'); btn.disabled = true;
+  try {
+    await chamarContas({ acao: 'criar', usuario, senha, papel });
+    document.getElementById('dev-novo-usuario').value = '';
+    document.getElementById('dev-novo-senha').value = '';
+    document.getElementById('dev-novo-papel').value = 'equipe';
+    toast('✓ Conta "' + usuario + '" criada.');
+    carregarContasDev(); carregarHistoricoAlteracoes(true);
+  } catch (e) { toast(e.message, true); }
+  finally { btn.disabled = false; }
+}
+
+async function trocarSenhaDev(i) {
+  const p = devContas[i]; if (!p) return;
+  const senha = prompt('Nova senha para "' + p.usuario + '" (mínimo 6 caracteres):');
+  if (!senha) return;
+  try { await chamarContas({ acao: 'senha', user_id: p.user_id, senha }); toast('✓ Senha de "' + p.usuario + '" trocada.'); }
+  catch (e) { toast(e.message, true); }
+}
+
+async function mudarPapelDev(i) {
+  const p = devContas[i]; if (!p) return;
+  const novo = p.papel === 'dev' ? 'equipe' : 'dev';
+  if (!confirm('Mudar "' + p.usuario + '" para ' + novo + '?')) return;
+  try { await chamarContas({ acao: 'papel', user_id: p.user_id, papel: novo }); toast('✓ Papel alterado.'); carregarContasDev(); carregarHistoricoAlteracoes(true); }
+  catch (e) { toast(e.message, true); }
+}
+
+async function alternarAtivoDev(i) {
+  const p = devContas[i]; if (!p) return;
+  if (!confirm((p.ativo ? 'Desativar' : 'Ativar') + ' a conta "' + p.usuario + '"?' + (p.ativo ? '\nA pessoa não consegue mais entrar nem alterar nada.' : ''))) return;
+  try { await chamarContas({ acao: 'ativo', user_id: p.user_id, ativo: !p.ativo }); toast(p.ativo ? '✓ Conta desativada.' : '✓ Conta ativada.'); carregarContasDev(); carregarHistoricoAlteracoes(true); }
+  catch (e) { toast(e.message, true); }
+}
+
+// ---- Histórico de alterações (o banco grava sozinho, por gatilho)
+const NOMES_TABELAS = {
+  coroinhas: 'Coroinhas', historico_funcoes: 'Funções', escala_inscricoes: 'Escala da semana',
+  escala_especial: 'Outras missas', escala_especial_inscricoes: 'Inscrições em outras missas',
+  lista_espera: 'Lista de espera', faltas: 'Faltas', avisos: 'Avisos', perfis: 'Contas'
+};
+const NOMES_CAMPOS = {
+  nome: 'nome', funcao: 'função', horario: 'horário', data_missa: 'data', data: 'data', cargo: 'cargo',
+  telefone: 'telefone', telefone_responsavel: 'tel. responsável', data_nascimento: 'nascimento', sexo: 'sexo',
+  foto_url: 'foto', observacao: 'observação', limite: 'limite', aberta: 'aberta', abre_em: 'abre em', fecha_em: 'fecha em',
+  texto: 'texto', expira_em: 'sai do mural', papel: 'papel', ativo: 'ativa', is_equipe: 'equipe'
+};
+let devHistOffset = 0;
+
+function curto(v) {
+  if (v === null || v === undefined || v === '') return '—';
+  const t = typeof v === 'object' ? JSON.stringify(v) : String(v);
+  return t.length > 40 ? t.slice(0, 40) + '…' : t;
+}
+
+function descreverAlteracao(h) {
+  const l = h.depois || h.antes || {};
+  const nomeCor = id => { const c = coroinhas.find(x => x.id === id); return c ? c.nome : null; };
+  const partes = [];
+  if (l.coroinha_id) partes.push(nomeCor(l.coroinha_id) || 'coroinha apagado');
+  if (h.tabela === 'coroinhas' && l.nome) partes.push(l.nome);
+  if (h.tabela === 'escala_especial' && l.nome) partes.push(l.nome);
+  if (h.tabela === 'perfis' && l.usuario) partes.push(l.usuario);
+  if (l.funcao) partes.push(l.funcao);
+  if (l.horario) partes.push(l.horario);
+  const dataTxt = l.data_missa || l.data || l.semana_key;
+  if (dataTxt && /^\d{4}-\d{2}-\d{2}/.test(dataTxt)) partes.push(formatarData(String(dataTxt).slice(0, 10)));
+  if (h.tabela === 'avisos' && l.texto) partes.push('"' + curto(l.texto) + '"');
+  let mudou = '';
+  if (h.acao === 'UPDATE' && h.antes && h.depois) {
+    mudou = Object.keys(h.depois)
+      .filter(k => JSON.stringify(h.antes[k]) !== JSON.stringify(h.depois[k]))
+      .map(k => (NOMES_CAMPOS[k] || k) + ': ' + curto(h.antes[k]) + ' → ' + curto(h.depois[k]))
+      .join(' · ');
+  }
+  return { resumo: partes.join(' · '), mudou };
+}
+
+async function carregarHistoricoAlteracoes(reiniciar) {
+  const el = document.getElementById('dev-historico');
+  const selTab = document.getElementById('dev-hist-tabela');
+  if (selTab.options.length <= 1) {
+    selTab.innerHTML = '<option value="">Tudo</option>' + Object.entries(NOMES_TABELAS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  }
+  if (reiniciar) { devHistOffset = 0; el.innerHTML = '<div class="loading"><div class="spinner"></div>Carregando...</div>'; }
+  const usuario = document.getElementById('dev-hist-usuario').value;
+  const tabela = selTab.value;
+  const filtros = (usuario ? '&usuario=eq.' + encodeURIComponent(usuario) : '') + (tabela ? '&tabela=eq.' + tabela : '');
+  try {
+    const pag = await api('/historico_alteracoes?order=quando.desc,id.desc&limit=50&offset=' + devHistOffset + filtros);
+    devHistOffset += pag.length;
+    const verbo = { INSERT: 'criou', UPDATE: 'alterou', DELETE: 'apagou' };
+    const cor = { INSERT: '#276130', UPDATE: 'var(--brown-mid)', DELETE: 'var(--danger)' };
+    const html = pag.map(h => {
+      const d = descreverAlteracao(h);
+      return `<div class="linha-item"><div class="info">
+        <div class="titulo" style="font-weight:500;"><b>${h.usuario === 'visitante' ? 'coroinha (site)' : h.usuario || '?'}</b>
+          <span style="color:${cor[h.acao]};font-weight:600;">${verbo[h.acao] || h.acao}</span> · ${NOMES_TABELAS[h.tabela] || h.tabela}</div>
+        ${d.resumo ? `<div class="sub">${d.resumo}</div>` : ''}
+        ${d.mudou ? `<div class="sub" style="color:var(--text);">${d.mudou}</div>` : ''}
+        <div class="sub">${textoQuando(new Date(h.quando))}</div>
+      </div></div>`;
+    }).join('');
+    if (reiniciar) el.innerHTML = html || '<div class="stat-empty">Nada registrado ainda.</div>';
+    else el.insertAdjacentHTML('beforeend', html);
+    document.getElementById('dev-hist-mais').style.display = pag.length === 50 ? 'block' : 'none';
+  } catch (e) {
+    console.error(e);
+    if (reiniciar) el.innerHTML = '<div class="stat-empty">Erro ao carregar. O arquivo supabase/contas.sql já foi rodado?</div>';
+  }
 }
 
 carregarMural();
