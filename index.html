@@ -4,6 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Coroinhas da Paróquia</title>
+<!-- Aplicativo (PWA): permite "Adicionar à tela inicial" -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2C1A0E">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Coroinhas">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -53,7 +62,7 @@
   .btn { width: 100%; padding: 14px; border: none; border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s; margin-top: 18px; }
   .btn-primary { background: var(--gold); color: var(--brown-dark); }
   .btn-primary:active { transform: scale(0.98); }
-  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--brown-dark); color: var(--gold-light); padding: 12px 24px; border-radius: 50px; font-size: 14px; font-weight: 500; z-index: 999; transition: transform 0.3s ease; white-space: nowrap; border: 1px solid var(--gold); }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--brown-dark); color: var(--gold-light); padding: 12px 24px; border-radius: 50px; font-size: 14px; font-weight: 500; z-index: 999; transition: transform 0.3s ease; white-space: normal; max-width: 92vw; width: max-content; text-align: center; border: 1px solid var(--gold); }
   .toast.show { transform: translateX(-50%) translateY(0); }
   .toast.error { background: var(--danger); border-color: #c96060; }
   .coroinha-item { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px; cursor: pointer; display: flex; align-items: center; gap: 14px; box-shadow: 0 2px 8px rgba(44,26,14,0.06); }
@@ -200,6 +209,29 @@
     .stat-horarios-grid { grid-template-columns:1fr; }
   }
 
+  /* Lista de espera */
+  .escala-espera { padding:10px 16px; border-top:1px dashed var(--border); background:var(--gold-pale); }
+  .escala-espera-titulo { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.8px; color:var(--text-muted); margin-bottom:4px; }
+  .escala-espera-nome { display:flex; align-items:center; justify-content:space-between; font-size:13px; color:var(--text); padding:3px 0; }
+
+  /* Mural de avisos */
+  #mural-avisos { padding:14px 16px 0; }
+  #mural-avisos:empty { display:none; }
+  .aviso-card { background:var(--gold-pale); border:1px solid var(--gold); border-left:4px solid var(--gold); border-radius:var(--radius-sm); padding:10px 14px; margin-bottom:8px; font-size:14px; color:var(--text); line-height:1.5; white-space:pre-wrap; word-break:break-word; }
+  .aviso-card small { display:block; margin-top:4px; font-size:11px; color:var(--text-muted); white-space:normal; }
+
+  /* Botões pequenos usados nas listas novas */
+  .btn-mini { background:var(--white); color:var(--brown-mid); border:1.5px solid var(--border); border-radius:var(--radius-sm); padding:5px 10px; font-family:'DM Sans',sans-serif; font-size:12px; font-weight:600; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:4px; }
+  .btn-mini.ouro { border-color:var(--gold); }
+  .btn-mini.perigo { color:var(--danger); border-color:var(--danger); }
+  .btn-mini.marcado { background:var(--danger); color:#fff; border-color:var(--danger); }
+  .linha-item { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); }
+  .linha-item:last-child { border-bottom:none; }
+  .linha-item .info { flex:1; min-width:0; }
+  .linha-item .titulo { font-size:14px; font-weight:600; color:var(--text); }
+  .linha-item .sub { font-size:12px; color:var(--text-muted); margin-top:2px; }
+  .linha-item .acoes { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -221,6 +253,9 @@
   <button class="tab" onclick="showTab('escala', this)">Escala</button>
   <button class="tab tab-admin" onclick="showTab('admin', this)">Equipe</button>
 </div>
+
+<!-- Mural de avisos (aparece em todas as abas; a equipe publica em Equipe > Avisos) -->
+<div id="mural-avisos"></div>
 
 <!-- HISTÓRICO -->
 <div id="page-historico" class="page active">
@@ -249,6 +284,7 @@
 
 <!-- ESCALA -->
 <div id="page-escala" class="page">
+  <button class="btn-ordem active" onclick="abrirMinhaEscala()" style="width:100%;margin-bottom:14px;padding:11px;font-size:14px;">👤 Minha escala — ver, desistir ou pôr na agenda</button>
   <div id="escala-semana-atual">
     <div class="loading"><div class="spinner"></div>Carregando escala...</div>
   </div>
@@ -259,7 +295,7 @@
 <div class="modal-overlay" id="modal-escala" style="display:none;">
   <div class="modal-box" style="max-width:360px;">
     <div class="modal-title" id="modal-escala-titulo"></div>
-    <p style="font-size:13px;color:var(--text-muted);margin:6px 0 14px;">Selecione seu nome para se inscrever nesta missa.</p>
+    <p id="modal-escala-texto" style="font-size:13px;color:var(--text-muted);margin:6px 0 14px;">Selecione seu nome para se inscrever nesta missa.</p>
     <div class="select-wrapper-native" style="position:relative;margin-bottom:16px;">
       <select id="modal-escala-nome" style="width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:15px;color:var(--text);background:var(--cream);outline:none;appearance:none;">
         <option value="">Selecione seu nome...</option>
@@ -303,6 +339,7 @@
       <button class="admin-subtab" onclick="showAdminTab('escala-admin', this)">Escala</button>
       <button class="admin-subtab" onclick="showAdminTab('criar-escala', this)">Criar Escala</button>
       <button class="admin-subtab" onclick="showAdminTab('stats', this)">Estatísticas</button>
+      <button class="admin-subtab" onclick="showAdminTab('avisos', this)">Avisos</button>
     </div>
 
     <!-- Sub-aba: Gerenciar coroinhas -->
@@ -315,6 +352,7 @@
       <!-- Lista de coroinhas -->
       <div id="admin-lista">
         <div class="section-title">Gerenciar Coroinhas</div>
+        <button class="btn-ordem" id="btn-backup" onclick="baixarBackupPlanilha()" style="width:100%;margin-bottom:12px;">⬇ Baixar backup de tudo (planilha Excel)</button>
         <input type="text" id="busca-admin" placeholder="Buscar coroinha..." oninput="filtrarAdmin()" style="margin-bottom:12px;">
         <div id="admin-lista-container">
           <div class="loading"><div class="spinner"></div>Carregando...</div>
@@ -552,6 +590,8 @@
         <button class="btn-ordem active" id="stat-mini-geral" onclick="setStatMini('geral')">Geral</button>
         <button class="btn-ordem" id="stat-mini-especiais" onclick="setStatMini('especiais')">Outras Missas</button>
         <button class="btn-ordem" id="stat-mini-equilibrio" onclick="setStatMini('equilibrio')">Equilíbrio</button>
+        <button class="btn-ordem" id="stat-mini-presenca" onclick="setStatMini('presenca')">Presença</button>
+        <button class="btn-ordem" id="stat-mini-sumidos" onclick="setStatMini('sumidos')">Sumidos</button>
       </div>
       <!-- Painel geral -->
       <div id="stat-painel-geral">
@@ -573,10 +613,35 @@
       </div>
       <!-- Painel historico missas especiais -->
       <div id="stat-painel-equilibrio" style="display:none;"></div>
+      <div id="stat-painel-presenca" style="display:none;"></div>
+      <div id="stat-painel-sumidos" style="display:none;"></div>
       <div id="stat-painel-especiais" style="display:none;">
         <div id="stat-especiais-container">
           <div class="loading"><div class="spinner"></div>Carregando...</div>
         </div>
+      </div>
+    </div>
+
+    <!-- Sub-aba: Avisos (mural + aniversariantes para o WhatsApp) -->
+    <div id="admin-sub-avisos" class="admin-subpage" style="display:none;">
+      <div class="section-title">Mural de avisos</div>
+      <div class="card">
+        <label>Novo aviso</label>
+        <textarea id="aviso-texto" placeholder="Ex: Reunião dos coroinhas sábado às 14h no salão."></textarea>
+        <label>Mostrar até <span style="font-weight:400;text-transform:none;font-size:11px;color:var(--text-muted);">(opcional — vazio = até apagar)</span></label>
+        <input type="datetime-local" id="aviso-expira">
+        <button class="btn btn-primary" onclick="publicarAviso()">📢 Publicar aviso</button>
+      </div>
+      <div id="avisos-admin-lista"></div>
+
+      <div class="section-title" style="margin-top:20px;">Aniversariantes</div>
+      <div class="card">
+        <div style="display:flex;gap:6px;margin-bottom:12px;">
+          <button class="btn-ordem active" id="aniv-btn-semana" onclick="setAnivPeriodo('semana')">Próximos 7 dias</button>
+          <button class="btn-ordem" id="aniv-btn-mes" onclick="setAnivPeriodo('mes')">Este mês</button>
+        </div>
+        <div id="aniv-lista"></div>
+        <button class="btn btn-primary" onclick="copiarAniversariantes()" style="margin-top:12px;">📋 Copiar mensagem para o WhatsApp</button>
       </div>
     </div>
 
@@ -587,7 +652,7 @@
 <div class="modal-overlay" id="modal-escala-especial" style="display:none;">
   <div class="modal-box" style="max-width:360px;">
     <div class="modal-title" id="modal-ee-titulo"></div>
-    <p style="font-size:13px;color:var(--text-muted);margin:6px 0 14px;">Selecione seu nome para se inscrever nesta missa.</p>
+    <p id="modal-ee-texto" style="font-size:13px;color:var(--text-muted);margin:6px 0 14px;">Selecione seu nome para se inscrever nesta missa.</p>
     <div class="select-wrapper-native" style="position:relative;margin-bottom:16px;">
       <select id="modal-ee-nome" style="width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:15px;color:var(--text);background:var(--cream);outline:none;appearance:none;">
         <option value="">Selecione seu nome...</option>
@@ -644,6 +709,35 @@
     <div class="modal-btns">
       <button class="btn-outline btn-sm" onclick="fecharModal()">Cancelar</button>
       <button class="btn-danger btn-sm" id="modal-confirm-btn">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL MINHA ESCALA (coroinha vê as próprias inscrições, desiste, põe na agenda) -->
+<div class="modal-overlay" id="modal-minha" style="display:none;align-items:flex-end;padding:0;" onclick="if(event.target===this)fecharMinhaEscala()">
+  <div class="modal-box" style="max-width:520px;width:100%;max-height:88vh;display:flex;flex-direction:column;border-radius:16px 16px 0 0;padding:16px 14px;margin:0 auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div class="modal-title" style="margin:0;">👤 Minha escala</div>
+      <button onclick="fecharMinhaEscala()" style="border:none;background:transparent;font-size:20px;color:var(--text-muted);cursor:pointer;padding:4px 8px;" aria-label="Fechar">✕</button>
+    </div>
+    <div class="select-wrapper-native" style="position:relative;margin-bottom:12px;">
+      <select id="minha-nome" onchange="carregarMinhaEscala()" style="width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:15px;color:var(--text);background:var(--cream);outline:none;appearance:none;">
+        <option value="">Selecione seu nome...</option>
+      </select>
+      <span style="position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);pointer-events:none;">▾</span>
+    </div>
+    <div id="minha-corpo" style="overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;"></div>
+  </div>
+</div>
+
+<!-- MODAL AGENDA (depois de se inscrever, ou pelo "Minha escala") -->
+<div class="modal-overlay" id="modal-agenda" style="display:none;z-index:210;" onclick="if(event.target===this)fecharModalAgenda()">
+  <div class="modal-box" style="max-width:360px;">
+    <div class="modal-title" id="modal-agenda-titulo"></div>
+    <p id="modal-agenda-msg" style="font-size:13px;color:var(--text-muted);margin:6px 0 14px;line-height:1.5;"></p>
+    <div id="modal-agenda-botoes" style="display:flex;flex-direction:column;gap:8px;"></div>
+    <div class="modal-btns" style="margin-top:12px;">
+      <button class="btn-outline btn-sm" onclick="fecharModalAgenda()">Fechar</button>
     </div>
   </div>
 </div>
@@ -2043,7 +2137,13 @@ function setStatMini(painel) {
   const _be = document.getElementById('stat-mini-equilibrio'); if (_be) _be.classList.toggle('active', painel === 'equilibrio');
   const _pe = document.getElementById('stat-painel-equilibrio'); if (_pe) _pe.style.display = painel === 'equilibrio' ? 'block' : 'none';
   if (painel === 'especiais') carregarStatEspeciais();
+  for (const p of ['presenca', 'sumidos']) {
+    document.getElementById('stat-mini-' + p).classList.toggle('active', painel === p);
+    document.getElementById('stat-painel-' + p).style.display = painel === p ? 'block' : 'none';
+  }
   if (painel === 'equilibrio') abrirEquilibrioStats();
+  if (painel === 'presenca') renderPresenca();
+  if (painel === 'sumidos') renderSumidos();
 }
 
 async function carregarStatEspeciais() {
@@ -2172,6 +2272,7 @@ function showAdminTab(tab, btn) {
   if (tab === 'criar-escala') {
     carregarEscalasEspeciaisComInscritos();
   }
+  if (tab === 'avisos') { carregarAvisosAdmin(); renderAnivAdmin(); }
 }
 
 function showTab(tab, btn) {
@@ -2205,8 +2306,9 @@ carregarCoroinhas();
 // - Semana começa sexta-feira às 15h e termina sábado às 15h (inscrições abertas nesse período)
 // - Reinicia toda sexta-feira às 15h
 // - Cada pessoa só pode se inscrever uma vez por semana (em qualquer missa)
-// - Limite de 7 pessoas por missa
-// - Após inscrição, não pode ser alterada
+// - Limite de 7 pessoas por missa; lotou → lista de espera (o banco puxa o próximo quando abre vaga)
+// - A inscrição é feita pela função inscrever do banco (supabase/melhorias.sql)
+// - A pessoa pode desistir em "Minha escala" enquanto as inscrições estão abertas
 
 const MISSAS = ['Sábado 17h', 'Domingo 7h', 'Domingo 9h', 'Domingo 17h'];
 const LIMITE_MISSA = 7;
@@ -2301,6 +2403,37 @@ function datasSemanaMissa(semanaKey) {
 let escalaModalHorario = null;
 let escalaModalSemana = null;
 let escalaCache = {}; // semanaKey → { horario → [inscricoes] }
+let esperaCache = {}; // semanaKey → { horario → [lista de espera, em ordem] }
+
+// ---------- Lista de espera ----------
+// Quando a missa lota, a pessoa entra na fila (tabela lista_espera). Se alguém
+// desistir ou for removido, o banco coloca o primeiro da fila na escala sozinho.
+async function buscarListaEspera(filtro) {
+  try { return await api('/lista_espera?' + filtro + '&order=created_at.asc,id.asc') || []; }
+  catch (e) { return []; } // tabela ainda não criada: segue sem lista de espera
+}
+function agruparEsperaSemanal(linhas) {
+  const g = {};
+  linhas.forEach(r => { ((g[r.semana_key] = g[r.semana_key] || {})[r.horario] = g[r.semana_key][r.horario] || []).push(r); });
+  return g;
+}
+// Bloco "Lista de espera" embaixo dos inscritos. Com `tipoAdmin` ('S' ou 'E')
+// aparece o × para a equipe tirar alguém da fila.
+function htmlListaEspera(espera, tipoAdmin) {
+  if (!espera || !espera.length) return '';
+  return `<div class="escala-espera"><div class="escala-espera-titulo">⏳ Lista de espera</div>${espera.map((r, i) => {
+    const c = coroinhas.find(x => x.id === r.coroinha_id);
+    const x = tipoAdmin ? `<button onclick="removerDaEspera('${r.id}','${tipoAdmin}')" style="background:none;border:none;color:var(--danger);font-size:18px;cursor:pointer;line-height:1;" title="Tirar da lista de espera">×</button>` : '';
+    return `<div class="escala-espera-nome"><span>${i + 1}. ${c ? c.nome : 'Desconhecido'}</span>${x}</div>`;
+  }).join('')}</div>`;
+}
+async function removerDaEspera(id, tipo) {
+  try {
+    await api('/lista_espera?id=eq.' + id, 'DELETE');
+    toast('✓ Tirado da lista de espera.');
+    if (tipo === 'S') carregarEscalaAdmin(); else carregarEscalaAdminEspeciais();
+  } catch (e) { toast('Erro ao tirar da lista de espera.', true); console.error(e); }
+}
 
 // Retorna a semana mais útil para exibir inscritos quando a escala está fechada.
 // De segunda a quinta: mostra a semana PRÓXIMA (que vai abrir na sexta).
@@ -2347,6 +2480,7 @@ async function carregarEscala() {
       if (!escalaCache[row.semana_key][row.horario]) escalaCache[row.semana_key][row.horario] = [];
       escalaCache[row.semana_key][row.horario].push(row);
     });
+    esperaCache = agruparEsperaSemanal(await buscarListaEspera('semana_key=in.(' + semanas.join(',') + ')'));
 
     const sexta = new Date(semanaExibir + 'T12:00:00');
     const sabado = new Date(sexta); sabado.setDate(sexta.getDate() + 1);
@@ -2495,6 +2629,7 @@ function renderEscalaSemana(semanaKey, isAtual, returnOnly) {
     const equipe   = todos.filter(r => r.is_equipe);     // membros da equipe (não contam no limite)
     const cheio = inscritos.length >= LIMITE_MISSA;
     const podeInscrever = aberta && !cheio;
+    const espera = (esperaCache[semanaKey] || {})[horario] || [];
 
     const renderLinha = (r, isEquipeMembro) => {
       const c = coroinhas.find(x => x.id === r.coroinha_id);
@@ -2518,6 +2653,12 @@ function renderEscalaSemana(semanaKey, isAtual, returnOnly) {
              + Inscrever-se (${inscritos.length}/${LIMITE_MISSA})
            </button>
          </div>`
+      : (aberta && cheio)
+      ? `<div class="escala-footer">
+           <button class="btn" style="margin-top:0;padding:10px;background:var(--white);color:var(--brown-mid);border:1.5px solid var(--gold);" onclick="abrirModalEscala('${horario}','${semanaKey}')">
+             ⏳ Lotado — entrar na lista de espera${espera.length ? ` (${espera.length} na fila)` : ''}
+           </button>
+         </div>`
       : `<div class="escala-footer" style="display:flex;align-items:center;justify-content:space-between;">
            <span style="font-size:12px;color:var(--text-muted);">${inscritos.length}/${LIMITE_MISSA} inscritos</span>
            ${cheio ? '<span style="font-size:12px;font-weight:600;color:var(--danger);">✕ Lotado</span>' : ''}
@@ -2529,6 +2670,7 @@ function renderEscalaSemana(semanaKey, isAtual, returnOnly) {
         <span class="escala-horario-data">${datas[horario]}</span>
       </div>
       ${listaNomes}
+      ${htmlListaEspera(espera)}
       ${rodape}
     </div>`;
   }).join('');
@@ -2546,14 +2688,18 @@ async function abrirModalEscala(horario, semanaKey) {
   const dados = escalaCache[semanaKey] || {};
   const todos = dados[horario] || [];
   const inscritos = todos.filter(r => !r.is_equipe);
-  if (inscritos.length >= LIMITE_MISSA) { toast('Esta missa já está lotada!', true); return; }
+  const cheio = inscritos.length >= LIMITE_MISSA;
+  const espera = (esperaCache[semanaKey] || {})[horario] || [];
 
-  const jaInscritos = new Set(todos.map(r => r.coroinha_id));
+  const jaInscritos = new Set([...todos, ...espera].map(r => r.coroinha_id));
 
   escalaModalHorario = horario;
   escalaModalSemana = semanaKey;
 
-  document.getElementById('modal-escala-titulo').textContent = horario;
+  document.getElementById('modal-escala-titulo').textContent = horario + (cheio ? ' — lista de espera' : '');
+  document.getElementById('modal-escala-texto').textContent = cheio
+    ? 'A missa lotou. Entre na fila: se alguém desistir, você entra na escala automaticamente.'
+    : 'Selecione seu nome para se inscrever nesta missa.';
   const sel = document.getElementById('modal-escala-nome');
 
   sel.innerHTML = '<option value="">Selecione seu nome...</option>' +
@@ -2567,6 +2713,7 @@ async function abrirModalEscala(horario, semanaKey) {
     toast('Todos os coroinhas disponíveis já estão inscritos nesta missa.', true);
     return;
   }
+  preSelecionarMeuNome(sel);
 
   document.getElementById('modal-escala').style.display = 'flex';
 }
@@ -2577,16 +2724,29 @@ function fecharModalEscala() {
   escalaModalSemana = null;
 }
 
-// Depois de gravar uma inscrição, diz se ela sobrou (missa passou do limite ou a
-// pessoa já estava inscrita). `linhas` vem ordenada por created_at e id, então dois
-// celulares que gravaram ao mesmo tempo chegam à mesma conclusão: fica quem chegou primeiro.
-function inscricaoSobrando(linhas, minha, limite) {
-  const normais = (linhas || []).filter(r => !r.is_equipe);
-  const pos = normais.findIndex(r => r.id === minha.id);
-  if (pos === -1) return null;
-  if (normais.slice(0, pos).some(r => r.coroinha_id === minha.coroinha_id)) return 'Você já estava inscrito(a) nesta missa.';
-  if (pos >= limite) return 'Esta missa lotou agora há pouco. Escolha outra.';
-  return null;
+// Inscrição feita pelo banco (função inscrever no Supabase): ele confere prazo,
+// limite e repetição de uma vez só, então duas pessoas ao mesmo tempo não passam
+// do limite. Se lotou, a pessoa entra na lista de espera.
+// Devolve { ok, status: 'inscrito'|'espera', posicao } ou { ok:false, erro }.
+async function inscreverPeloBanco(args) {
+  try {
+    return await api('/rpc/inscrever', 'POST', args);
+  } catch (e) {
+    console.error(e);
+    return { ok: false, erro: 'Erro ao inscrever. Tente novamente.' };
+  }
+}
+
+// Mostra o resultado da inscrição: confirmação com botões de agenda, ou a posição na fila.
+function mostrarResultadoInscricao(r, nome, nomeMissa, evento) {
+  if (!r || !r.ok) { toast((r && r.erro) || 'Erro ao inscrever. Tente novamente.', true); return; }
+  if (r.status === 'espera') {
+    abrirModalAgenda('⏳ Lista de espera',
+      `A missa lotou. ${nome} é o ${r.posicao}º da fila de ${nomeMissa}. Se alguém desistir, entra na escala automaticamente — confira em "Minha escala".`,
+      null);
+    return;
+  }
+  abrirModalAgenda('✓ Inscrição feita!', `${nome} está na escala de ${nomeMissa}. Quer um lembrete no celular?`, evento);
 }
 
 async function confirmarInscricaoEscala() {
@@ -2611,9 +2771,6 @@ async function confirmarInscricaoEscala() {
   if (!semanaKey || !horario) { fecharModalEscala(); return; }
   const dados = escalaCache[semanaKey] || {};
   const todos = dados[horario] || [];
-  const inscritos = todos.filter(r => !r.is_equipe);
-
-  if (inscritos.length >= LIMITE_MISSA) { toast('Esta missa já está lotada!', true); fecharModalEscala(); return; }
 
   // Verifica se já está inscrito NESTA missa específica
   const jaInscrito = todos.some(r => r.coroinha_id === coroinhaId);
@@ -2643,42 +2800,14 @@ async function confirmarInscricaoEscala() {
     }
   } catch(e) { /* se falhar, permite a inscrição */ }
 
-  try {
-    const resultado = await api('/escala_inscricoes', 'POST', {
-      semana_key: semanaKey,
-      horario,
-      coroinha_id: coroinhaId
-    });
-
-    // Duas pessoas podem se inscrever no mesmo segundo e as duas passarem pela
-    // checagem acima. Confere de novo já com a inscrição gravada.
-    const minha = resultado && resultado[0];
-    if (minha && minha.id) {
-      const agoraNoBanco = await api('/escala_inscricoes?semana_key=eq.' + semanaKey +
-        '&horario=eq.' + encodeURIComponent(horario) + '&order=created_at.asc,id.asc');
-      const motivo = inscricaoSobrando(agoraNoBanco, minha, LIMITE_MISSA);
-      if (motivo) {
-        await api('/escala_inscricoes?id=eq.' + minha.id, 'DELETE');
-        fecharModalEscala();
-        toast(motivo, true);
-        carregarEscala();
-        return;
-      }
-    }
-
-    // Atualiza cache local
-    if (!escalaCache[semanaKey]) escalaCache[semanaKey] = {};
-    if (!escalaCache[semanaKey][horario]) escalaCache[semanaKey][horario] = [];
-    escalaCache[semanaKey][horario].push(resultado[0] || { semana_key: semanaKey, horario, coroinha_id: coroinhaId });
-
-    fecharModalEscala();
-    const c = coroinhas.find(x => x.id === coroinhaId);
-    toast('✓ ' + (c ? c.nome : 'Coroinha') + ' inscrito(a) em ' + horario + '!');
-    carregarEscala();
-  } catch(e) {
-    toast('Erro ao inscrever. Tente novamente.', true);
-    console.error(e);
-  }
+  const r = await inscreverPeloBanco({ p_coroinha_id: coroinhaId, p_semana_key: semanaKey, p_horario: horario });
+  fecharModalEscala();
+  const c = coroinhas.find(x => x.id === coroinhaId);
+  const dataTxt = datasSemanaMissa(semanaKey)[horario];
+  mostrarResultadoInscricao(r, c ? c.nome : 'Coroinha', horario + ' (' + dataTxt + ')',
+    { titulo: 'Coroinha — Missa ' + horario, inicio: inicioMissaSemanal(semanaKey, horario) });
+  if (r && r.ok) lembrarMeuNome(coroinhaId);
+  carregarEscala();
 }
 
 document.getElementById('modal-escala').addEventListener('click', function(e) {
@@ -2692,6 +2821,36 @@ let escalaAdminCache = {}; // semanaKey → { horario → [rows] }
 let equipeModalHorario = null;
 let equipeModalSemana = null;
 let escalaAdminMiniAtual = 'semanal';
+let escalaAdminEspera = {}; // semanaKey → { horario → [lista de espera] }
+
+// ---------- Presença: marcar quem faltou ----------
+// Tabela faltas (coroinha_id, data_missa, horario). O horário segue o mesmo
+// padrão do histórico de funções: "Domingo 9h" ou "Nome da missa 19h".
+let faltasCache = [];
+async function buscarFaltas(datasISO) {
+  if (!datasISO.length) return [];
+  try { return await api('/faltas?data_missa=in.(' + datasISO.join(',') + ')') || []; }
+  catch (e) { return []; }
+}
+// Botão "faltou?" ao lado do nome. Só aparece depois que a missa começou.
+function htmlBotaoFalta(coroinhaId, dataISO, horario, missaJaComecou, tipo) {
+  if (!missaJaComecou) return '';
+  const f = faltasCache.find(x => x.coroinha_id === coroinhaId && x.data_missa === dataISO && x.horario === horario);
+  const h = horario.replace(/'/g, "\\'");
+  return f
+    ? `<button class="btn-mini marcado" onclick="alternarFalta('${coroinhaId}','${dataISO}','${h}','${f.id}','${tipo}')" title="Desmarcar falta">✗ faltou</button>`
+    : `<button class="btn-mini" onclick="alternarFalta('${coroinhaId}','${dataISO}','${h}','','${tipo}')" title="Marcar que faltou">faltou?</button>`;
+}
+async function alternarFalta(coroinhaId, dataISO, horario, faltaId, tipo) {
+  try {
+    if (faltaId) await api('/faltas?id=eq.' + faltaId, 'DELETE');
+    else await api('/faltas', 'POST', { coroinha_id: coroinhaId, data_missa: dataISO, horario });
+    if (tipo === 'S') carregarEscalaAdmin(); else carregarEscalaAdminEspeciais();
+  } catch (e) {
+    toast('Erro ao marcar a falta. Rodou o arquivo supabase/melhorias.sql?', true);
+    console.error(e);
+  }
+}
 
 function setEscalaAdminMini(painel) {
   escalaAdminMiniAtual = painel;
@@ -2744,6 +2903,8 @@ async function carregarEscalaAdmin() {
     });
     let historico = [];
     try { historico = await api('/historico_funcoes?data_missa=in.(' + datasISO.join(',') + ')'); } catch(e) {}
+    escalaAdminEspera = agruparEsperaSemanal(await buscarListaEspera('semana_key=eq.' + semanaKey));
+    faltasCache = await buscarFaltas(datasISO);
 
     renderEscalaAdmin(semanaKey, datas, historico);
   } catch(e) {
@@ -2772,6 +2933,8 @@ function renderEscalaAdmin(semanaKey, datas, historico) {
     const dataHorario = datas[horario];
     const [dia, mes, ano] = dataHorario.split('/');
     const dataISO = `${ano}-${mes}-${dia}`;
+    const jaComecou = inicioMissaSemanal(semanaKey, horario) <= new Date();
+    const espera = (escalaAdminEspera[semanaKey] || {})[horario] || [];
 
     const linhaCoroinha = (r, isEquipeMembro) => {
       const c = coroinhas.find(x => x.id === r.coroinha_id);
@@ -2801,6 +2964,7 @@ function renderEscalaAdmin(semanaKey, datas, historico) {
           </div>
           <div class="escala-admin-funcoes" style="margin-top:4px;">${funcoesTags}</div>
         </div>
+        ${htmlBotaoFalta(r.coroinha_id, dataISO, horario, jaComecou, 'S')}
         ${btnRemover}
       </div>`;
     };
@@ -2815,7 +2979,7 @@ function renderEscalaAdmin(semanaKey, datas, historico) {
         <span class="escala-horario-titulo"><span id="es-seta-${MISSAS.indexOf(horario)}" style="color:var(--text-muted);font-size:14px;display:inline-block;width:16px;">${esRecolhidas.has(horario) ? '▸' : '▾'}</span>${horario}</span>
         <span class="escala-horario-data">${dataHorario}</span>
       </div>
-      <div id="es-lista-${MISSAS.indexOf(horario)}" style="display:${esRecolhidas.has(horario) ? 'none' : 'block'};">${linhas}</div>
+      <div id="es-lista-${MISSAS.indexOf(horario)}" style="display:${esRecolhidas.has(horario) ? 'none' : 'block'};">${linhas}${htmlListaEspera(espera, 'S')}</div>
       <div class="escala-footer" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
         <span style="font-size:12px;color:var(--text-muted);">${normais.length}/${LIMITE_MISSA} coroinhas · ${equipe.length} equipe</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -3288,8 +3452,14 @@ async function carregarEscalaAdminEspeciais() {
       try { historico = await api('/historico_funcoes?data_missa=in.(' + datasISO.join(',') + ')'); } catch(err) {}
     }
 
+    const todaEspera = await buscarListaEspera('escala_especial_id=in.(' + ids.join(',') + ')');
+    faltasCache = await buscarFaltas(datasISO);
+
     el.innerHTML = lista.map(e => {
       const todos = todasInscricoes.filter(r => r.escala_especial_id === e.id);
+      const espera = todaEspera.filter(r => r.escala_especial_id === e.id);
+      const horarioHist = e.nome + ' ' + e.horario; // mesmo padrão do histórico de funções
+      const jaComecou = momentoJaChegou(inicioMissaEspecial(e));
       const inscritos = todos.filter(r => !r.is_equipe);   // coroinhas normais (contam no limite)
       const equipe    = todos.filter(r => r.is_equipe);    // equipe/forçados (não contam)
       const dataFmt = e.data ? formatarData(e.data) : '—';
@@ -3326,6 +3496,7 @@ async function carregarEscalaAdminEspeciais() {
                 <div class="escala-admin-nome">${nome}${extraBadge}</div>
                 <div class="escala-admin-funcoes" style="margin-top:4px;">${funcoesTags}</div>
               </div>
+              ${e.data ? htmlBotaoFalta(r.coroinha_id, e.data, horarioHist, jaComecou, 'E') : ''}
               <button onclick="removerInscricaoEspecialAdmin('${r.id}','${e.id}')" style="background:none;border:none;color:var(--danger);font-size:20px;cursor:pointer;padding:0 0 0 8px;line-height:1;flex-shrink:0;" title="Remover">×</button>
             </div>`;
           }).join('')
@@ -3342,7 +3513,7 @@ async function carregarEscalaAdminEspeciais() {
           </div>
           ${statusBadge}
         </div>
-        <div id="ee-lista-${e.id}" style="display:${rec ? 'none' : 'block'};">${linhasInscritos}</div>
+        <div id="ee-lista-${e.id}" style="display:${rec ? 'none' : 'block'};">${linhasInscritos}${htmlListaEspera(espera, 'E')}</div>
         <div class="escala-footer" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
           <span style="font-size:12px;color:var(--text-muted);">${inscritos.length}/${e.limite} inscritos${equipe.length ? ` + ${equipe.length} equipe` : ''}</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -3680,6 +3851,8 @@ async function toggleEscalaEspecial(id, aberta, jaRenovou = false) {
 async function deletarEscalaEspecial(id) {
   if (!confirm('Excluir esta escala e todas as inscrições dela?')) return;
   try {
+    // A fila sai primeiro; senão, ao apagar os inscritos, o banco puxaria a fila para a escala
+    try { await api('/lista_espera?escala_especial_id=eq.' + id, 'DELETE'); } catch (e) {}
     await api('/escala_especial_inscricoes?escala_especial_id=eq.' + id, 'DELETE');
     await api('/escala_especial?id=eq.' + id, 'DELETE');
     toast('✓ Escala excluída.');
@@ -3727,6 +3900,7 @@ async function renderEscalasEspeciaisPublico(container, listaPreCarregada) {
   try {
     todasInscricoes = await api('/escala_especial_inscricoes?escala_especial_id=in.(' + ids.join(',') + ')&order=created_at.asc');
   } catch(err) {}
+  const todaEspera = await buscarListaEspera('escala_especial_id=in.(' + ids.join(',') + ')');
 
   const agoraMs = Date.now();
   // Missas especiais fechadas: só mostra se a missa ainda não aconteceu
@@ -3746,6 +3920,7 @@ async function renderEscalasEspeciaisPublico(container, listaPreCarregada) {
     const inscritos = todos.filter(r => !r.is_equipe);
     const cheio = inscritos.length >= e.limite;
     const dataFmt = e.data ? formatarData(e.data) : '—';
+    const espera = todaEspera.filter(r => r.escala_especial_id === e.id);
 
     const listaNomes = todos.length
       ? todos.map(r => {
@@ -3768,9 +3943,10 @@ async function renderEscalasEspeciaisPublico(container, listaPreCarregada) {
         <span style="font-size:12px;color:var(--text-muted);">🔒 Inscrições encerradas</span>
       </div>`;
     } else if (cheio) {
-      rodape = `<div class="escala-footer" style="display:flex;align-items:center;justify-content:space-between;">
-        <span style="font-size:12px;color:var(--text-muted);">${inscritos.length}/${e.limite} inscritos</span>
-        <span style="font-size:12px;font-weight:600;color:var(--danger);">✕ Lotado</span>
+      rodape = `<div class="escala-footer">
+        <button class="btn" style="margin-top:0;padding:10px;background:var(--white);color:var(--brown-mid);border:1.5px solid var(--gold);" onclick="abrirModalEscalaEspecial('${e.id}')">
+          ⏳ Lotado — entrar na lista de espera${espera.length ? ` (${espera.length} na fila)` : ''}
+        </button>
       </div>`;
     } else {
       rodape = `<div class="escala-footer">
@@ -3788,6 +3964,7 @@ async function renderEscalasEspeciaisPublico(container, listaPreCarregada) {
         <span class="escala-horario-data">${dataFmt} · ${e.horario}</span>
       </div>
       ${listaNomes}
+      ${htmlListaEspera(espera)}
       ${rodape}
     </div>`;
   };
@@ -3825,11 +4002,15 @@ async function abrirModalEscalaEspecial(escalaId) {
   } catch(err) {}
 
   const inscritosNormais = inscritos.filter(r => !r.is_equipe);
-  if (inscritosNormais.length >= escala.limite) { toast('Esta missa já está lotada!', true); return; }
+  const cheio = inscritosNormais.length >= escala.limite;
+  const espera = await buscarListaEspera('escala_especial_id=eq.' + escalaId);
 
-  const jaInscritos = new Set(inscritos.map(r => r.coroinha_id));
+  const jaInscritos = new Set([...inscritos, ...espera].map(r => r.coroinha_id));
 
-  document.getElementById('modal-ee-titulo').textContent = escala.nome;
+  document.getElementById('modal-ee-titulo').textContent = escala.nome + (cheio ? ' — lista de espera' : '');
+  document.getElementById('modal-ee-texto').textContent = cheio
+    ? 'A missa lotou. Entre na fila: se alguém desistir, você entra na escala automaticamente.'
+    : 'Selecione seu nome para se inscrever nesta missa.';
   const sel = document.getElementById('modal-ee-nome');
   sel.innerHTML = '<option value="">Selecione seu nome...</option>' +
     coroinhas
@@ -3841,6 +4022,7 @@ async function abrirModalEscalaEspecial(escalaId) {
   if (sel.querySelectorAll('option').length <= 1) {
     toast('Todos os coroinhas disponíveis já estão inscritos.', true); return;
   }
+  preSelecionarMeuNome(sel);
 
   document.getElementById('modal-escala-especial').style.display = 'flex';
 }
@@ -3863,37 +4045,14 @@ async function confirmarInscricaoEscalaEspecial() {
     } catch(err) {}
     if (!escalaEspecialEstaAberta(escala)) { toast('Inscrições encerradas.', true); fecharModalEscalaEspecial(); return; }
 
-    let inscritos = [];
-    try { inscritos = await api('/escala_especial_inscricoes?escala_especial_id=eq.' + escalaEspecialModalId); } catch(err) {}
-    if (inscritos.filter(r => !r.is_equipe).length >= escala.limite) { toast('Missa lotada!', true); fecharModalEscalaEspecial(); return; }
-    if (inscritos.some(r => r.coroinha_id === coroinhaId)) {
-      const c = coroinhas.find(x => x.id === coroinhaId);
-      toast((c ? c.nome : 'Coroinha') + ' já está inscrito(a).', true);
-      fecharModalEscalaEspecial(); return;
-    }
-
-    const gravada = await api('/escala_especial_inscricoes', 'POST', {
-      escala_especial_id: escalaEspecialModalId,
-      coroinha_id: coroinhaId
-    });
-
-    // Mesma conferência da escala semanal (inscrições ao mesmo tempo)
-    const minha = gravada && gravada[0];
-    if (minha && minha.id) {
-      const agoraNoBanco = await api('/escala_especial_inscricoes?escala_especial_id=eq.' + escalaEspecialModalId + '&order=created_at.asc,id.asc');
-      const motivo = inscricaoSobrando(agoraNoBanco, minha, escala.limite);
-      if (motivo) {
-        await api('/escala_especial_inscricoes?id=eq.' + minha.id, 'DELETE');
-        fecharModalEscalaEspecial();
-        toast(motivo, true);
-        carregarEscala();
-        return;
-      }
-    }
-
+    // Limite, repetição e lista de espera são conferidos pelo banco (função inscrever)
+    const r = await inscreverPeloBanco({ p_coroinha_id: coroinhaId, p_escala_especial_id: escalaEspecialModalId });
     fecharModalEscalaEspecial();
     const c = coroinhas.find(x => x.id === coroinhaId);
-    toast('✓ ' + (c ? c.nome : 'Coroinha') + ' inscrito(a) em ' + (escala.nome) + '!');
+    mostrarResultadoInscricao(r, c ? c.nome : 'Coroinha',
+      escala.nome + (escala.data ? ' (' + formatarData(escala.data) + ' · ' + escala.horario + ')' : ''),
+      Object.assign({ titulo: 'Coroinha — ' + escala.nome }, inicioMissaEspecial(escala)));
+    if (r && r.ok) lembrarMeuNome(coroinhaId);
     carregarEscala(); // recarrega a tela de escala
   } catch(err) {
     toast('Erro ao inscrever. Tente novamente.', true);
@@ -5598,6 +5757,501 @@ async function copiarPorPessoaEspecial(escalaId) {
 
 setTimeout(() => { try { bkSincronizarDoBanco(); } catch (e) {} }, 1500);
 // ===================== FIM EXTRAS =====================
+
+// ===================== NOVIDADES (dezembro/2026) =====================
+// Agenda, Minha escala (desistir), mural de avisos, aniversariantes no WhatsApp,
+// presença, sumidos, backup em planilha e aplicativo (PWA).
+// As tabelas e funções do banco estão em supabase/melhorias.sql.
+
+// ---------- Utilidades ----------
+// 'AAAA-MM-DD' no fuso de Brasília
+function isoDia(d) { return d.toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }); }
+// "sáb., 06/12 às 17:00"
+function textoQuando(d) {
+  return d.toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }).replace(',', ' ·').replace(', ', ' às ');
+}
+async function copiarTexto(texto, msg) {
+  try { await navigator.clipboard.writeText(texto); }
+  catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = texto; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+  }
+  toast(msg || 'Copiado!');
+}
+function lembrarMeuNome(id) { try { localStorage.setItem('coroinhas_meu_id', id); } catch (e) {} }
+function meuNomeSalvo() { try { return localStorage.getItem('coroinhas_meu_id') || ''; } catch (e) { return ''; } }
+function preSelecionarMeuNome(sel) {
+  const salvo = meuNomeSalvo();
+  if (salvo && [...sel.options].some(o => o.value === salvo)) sel.value = salvo;
+}
+
+// ---------- Data e hora das missas ----------
+function inicioMissaSemanal(semanaKey, horario) {
+  const sexta = new Date(semanaKey + 'T12:00:00Z');
+  const dia = new Date(sexta.getTime() + (horario.startsWith('Sáb') ? 1 : 2) * 86400000).toISOString().slice(0, 10);
+  const h = { 'Sábado 17h': 17, 'Domingo 7h': 7, 'Domingo 9h': 9, 'Domingo 17h': 17 }[horario] || 0;
+  return new Date(dia + 'T' + String(h).padStart(2, '0') + ':00:00-03:00');
+}
+// Outras missas: o horário é texto livre ("19h", "19h30", "19:30").
+// Sem hora reconhecível, vira um evento do dia todo.
+function inicioMissaEspecial(e) {
+  if (!e || !e.data) return { inicio: null, dia: null };
+  const m = (e.horario || '').match(/(\d{1,2})\s*(?:h|:)\s*(\d{2})?/i);
+  if (!m || +m[1] > 23 || (m[2] && +m[2] > 59)) return { inicio: null, dia: e.data };
+  return { inicio: new Date(`${e.data}T${m[1].padStart(2, '0')}:${m[2] || '00'}:00-03:00`), dia: null };
+}
+function momentoJaChegou(q) {
+  if (q.inicio) return q.inicio <= new Date();
+  if (q.dia) return new Date(q.dia + 'T00:00:00-03:00') <= new Date();
+  return false;
+}
+
+// ---------- 1) Lembrete na agenda ----------
+let agendaEvento = null; // { titulo, inicio: Date } ou { titulo, dia: 'AAAA-MM-DD' }
+
+function abrirModalAgenda(titulo, msg, evento) {
+  agendaEvento = evento && (evento.inicio || evento.dia) ? evento : null;
+  document.getElementById('modal-agenda-titulo').textContent = titulo;
+  document.getElementById('modal-agenda-msg').textContent = msg;
+  document.getElementById('modal-agenda-botoes').innerHTML = agendaEvento ? `
+    <a class="btn btn-primary" style="margin-top:0;display:block;text-align:center;text-decoration:none;" href="${linkGoogleAgenda(agendaEvento)}" target="_blank" rel="noopener">📅 Google Agenda</a>
+    <button class="btn" style="margin-top:0;background:var(--gold-pale);border:1.5px solid var(--gold);color:var(--brown-mid);" onclick="baixarIcs()">📲 Calendário do celular (iPhone e outros)</button>` : '';
+  document.getElementById('modal-agenda').style.display = 'flex';
+}
+function fecharModalAgenda() { document.getElementById('modal-agenda').style.display = 'none'; }
+
+function fmtUtcIcs(d) { return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); } // 20261206T200000Z
+function datasEvento(ev) {
+  if (ev.inicio) return [fmtUtcIcs(ev.inicio), fmtUtcIcs(new Date(ev.inicio.getTime() + 90 * 60000))];
+  const fim = new Date(ev.dia + 'T12:00:00Z'); fim.setUTCDate(fim.getUTCDate() + 1);
+  return [ev.dia.replace(/-/g, ''), fim.toISOString().slice(0, 10).replace(/-/g, '')];
+}
+function linkGoogleAgenda(ev) {
+  const [a, b] = datasEvento(ev);
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(ev.titulo) +
+    '&dates=' + a + '/' + b + '&location=' + encodeURIComponent('Paróquia Santa Edwiges') +
+    '&details=' + encodeURIComponent('Escala dos coroinhas');
+}
+// Arquivo .ics: o iPhone e a maioria dos celulares abrem direto no calendário. Avisa 1h antes.
+function baixarIcs() {
+  const ev = agendaEvento; if (!ev) return;
+  const [a, b] = datasEvento(ev);
+  const esc = t => String(t).replace(/([\\,;])/g, '\\$1');
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Coroinhas Santa Edwiges//PT-BR', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+    'UID:' + Date.now() + '-' + Math.random().toString(36).slice(2) + '@coroinhas', 'DTSTAMP:' + fmtUtcIcs(new Date()),
+    ...(ev.inicio ? ['DTSTART:' + a, 'DTEND:' + b] : ['DTSTART;VALUE=DATE:' + a, 'DTEND;VALUE=DATE:' + b]),
+    'SUMMARY:' + esc(ev.titulo), 'LOCATION:' + esc('Paróquia Santa Edwiges'),
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(ev.titulo), 'TRIGGER:-PT1H', 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+  const link = document.createElement('a'); link.href = url; link.download = 'missa-coroinha.ics';
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+// ---------- 2 e 3) Minha escala + desistir ----------
+let minhaItens = [];
+
+function abrirMinhaEscala() {
+  const sel = document.getElementById('minha-nome');
+  sel.innerHTML = '<option value="">Selecione seu nome...</option>' +
+    [...coroinhas].sort((a, b) => a.nome.localeCompare(b.nome)).map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
+  preSelecionarMeuNome(sel);
+  document.getElementById('modal-minha').style.display = 'flex';
+  carregarMinhaEscala();
+}
+function fecharMinhaEscala() { document.getElementById('modal-minha').style.display = 'none'; }
+
+async function carregarMinhaEscala() {
+  const id = document.getElementById('minha-nome').value;
+  const corpo = document.getElementById('minha-corpo');
+  if (!id) { corpo.innerHTML = '<div class="stat-empty">Escolha seu nome para ver suas missas.</div>'; return; }
+  lembrarMeuNome(id);
+  corpo.innerHTML = '<div class="loading"><div class="spinner"></div>Carregando...</div>';
+  try {
+    const desdeKey = getSemanaKey(new Date(Date.now() - 14 * 86400000));
+    const [sem, esp, fila, hist] = await Promise.all([
+      api('/escala_inscricoes?coroinha_id=eq.' + id + '&semana_key=gte.' + desdeKey),
+      api('/escala_especial_inscricoes?coroinha_id=eq.' + id),
+      buscarListaEspera('coroinha_id=eq.' + id),
+      api('/historico_funcoes?coroinha_id=eq.' + id + '&order=data_missa.desc&limit=10')
+    ]);
+
+    // Dados das outras missas e a fila inteira de cada missa (para saber a posição)
+    const idsEsp = [...new Set([...esp.map(r => r.escala_especial_id), ...fila.filter(r => r.escala_especial_id).map(r => r.escala_especial_id)])];
+    const keysSem = [...new Set(fila.filter(r => r.semana_key).map(r => r.semana_key))];
+    const [escalas, filaEsp, filaSem] = await Promise.all([
+      idsEsp.length ? api('/escala_especial?id=in.(' + idsEsp.join(',') + ')') : [],
+      idsEsp.length ? buscarListaEspera('escala_especial_id=in.(' + idsEsp.join(',') + ')') : [],
+      keysSem.length ? buscarListaEspera('semana_key=in.(' + keysSem.join(',') + ')') : []
+    ]);
+    const escMap = {}; escalas.forEach(e => escMap[e.id] = e);
+    const posicao = r => (r.escala_especial_id
+      ? filaEsp.filter(x => x.escala_especial_id === r.escala_especial_id)
+      : filaSem.filter(x => x.semana_key === r.semana_key && x.horario === r.horario)).findIndex(x => x.id === r.id) + 1;
+
+    const semanaAberta = inscricoesAbertas() ? getSemanaKey() : null;
+    const itens = [];
+    sem.forEach(r => {
+      const ini = inicioMissaSemanal(r.semana_key, r.horario);
+      itens.push({ id: r.id, nome: 'Missa ' + r.horario, quando: ini, equipe: r.is_equipe,
+        podeDesistir: !r.is_equipe && r.semana_key === semanaAberta,
+        evento: { titulo: 'Coroinha — Missa ' + r.horario, inicio: ini } });
+    });
+    esp.forEach(r => {
+      const e = escMap[r.escala_especial_id]; if (!e) return;
+      const q = inicioMissaEspecial(e);
+      itens.push({ id: r.id, nome: e.nome, quando: q.inicio || (q.dia ? new Date(q.dia + 'T23:59:00-03:00') : null),
+        horaTxt: e.horario, equipe: r.is_equipe, podeDesistir: !r.is_equipe && escalaEspecialEstaAberta(e),
+        evento: Object.assign({ titulo: 'Coroinha — ' + e.nome }, q) });
+    });
+    fila.forEach(r => {
+      if (r.escala_especial_id) {
+        const e = escMap[r.escala_especial_id]; if (!e) return;
+        const q = inicioMissaEspecial(e);
+        itens.push({ id: r.id, espera: posicao(r), nome: e.nome, horaTxt: e.horario,
+          quando: q.inicio || (q.dia ? new Date(q.dia + 'T23:59:00-03:00') : null), podeDesistir: true });
+      } else {
+        itens.push({ id: r.id, espera: posicao(r), nome: 'Missa ' + r.horario,
+          quando: inicioMissaSemanal(r.semana_key, r.horario), podeDesistir: true });
+      }
+    });
+
+    // Só missas que ainda vão acontecer (ou começaram há pouco)
+    const limite = Date.now() - 2 * 3600000;
+    minhaItens = itens.filter(it => !it.quando || it.quando.getTime() > limite)
+      .sort((a, b) => (a.quando ? a.quando.getTime() : Infinity) - (b.quando ? b.quando.getTime() : Infinity));
+
+    const linhas = minhaItens.map((it, i) => {
+      const quandoTxt = it.quando ? (it.horaTxt && !it.evento?.inicio ? formatarData(isoDia(it.quando)) + ' · ' + it.horaTxt : textoQuando(it.quando)) : (it.horaTxt || '');
+      const status = it.espera ? `⏳ ${it.espera}º na lista de espera`
+        : it.equipe ? '✓ escalado pela equipe' : '✓ inscrito';
+      const dica = (!it.espera && !it.podeDesistir) ? ' · para desistir, fale com a equipe' : '';
+      return `<div class="linha-item">
+        <div class="info"><div class="titulo">${it.nome}</div><div class="sub">${quandoTxt}</div><div class="sub">${status}${dica}</div></div>
+        <div class="acoes">
+          ${it.evento ? `<button class="btn-mini ouro" onclick="abrirModalAgenda('📅 Lembrete', 'Escolha onde salvar o lembrete desta missa.', minhaItens[${i}].evento)">📅 Agenda</button>` : ''}
+          ${it.podeDesistir ? `<button class="btn-mini perigo" onclick="pedirDesistencia(${i})">${it.espera ? 'Sair da fila' : 'Desistir'}</button>` : ''}
+        </div>
+      </div>
+      <div id="minha-desistir-${i}"></div>`;
+    }).join('');
+
+    // Últimas funções (junta as linhas da mesma missa)
+    const porMissa = {};
+    hist.forEach(h => { const k = h.data_missa + '|' + h.horario; (porMissa[k] = porMissa[k] || { ...h, fs: [] }).fs.push(h.funcao); });
+    const funcoes = Object.values(porMissa).slice(0, 6).map(h =>
+      `<div class="linha-item"><div class="info"><div class="titulo" style="font-weight:500;">${h.fs.join(', ')}</div><div class="sub">${formatarData(h.data_missa)} · ${h.horario}</div></div></div>`).join('');
+
+    corpo.innerHTML = `
+      <div class="section-title" style="font-size:15px;margin-bottom:6px;">Próximas missas</div>
+      ${linhas || '<div class="stat-empty">Nenhuma inscrição nas próximas missas.</div>'}
+      <div class="section-title" style="font-size:15px;margin:16px 0 6px;">Últimas funções</div>
+      ${funcoes || '<div class="stat-empty">Nenhuma função registrada ainda.</div>'}
+      <button class="btn-ordem" style="width:100%;margin:10px 0 4px;" onclick="verHistoricoCompleto('${id}')">Ver histórico completo</button>`;
+  } catch (e) {
+    console.error(e);
+    corpo.innerHTML = '<div class="stat-empty">Erro ao carregar. Verifique a conexão.</div>';
+  }
+}
+
+function verHistoricoCompleto(id) {
+  fecharMinhaEscala();
+  showTab('historico', document.querySelector('.tab'));
+  abrirDetalhePorId(id);
+}
+
+function pedirDesistencia(i) {
+  const it = minhaItens[i];
+  document.getElementById('minha-desistir-' + i).innerHTML = `
+    <div class="card" style="padding:12px;margin:6px 0 10px;">
+      <div style="font-size:13px;margin-bottom:8px;">${it.espera ? 'Sair da lista de espera' : 'Desistir'} de <b>${it.nome}</b>. Para confirmar que é você, informe sua data de nascimento:</div>
+      <input type="date" id="minha-nasc-${i}" style="margin-bottom:10px;">
+      <div class="modal-btns">
+        <button class="btn-outline btn-sm" onclick="document.getElementById('minha-desistir-${i}').innerHTML=''">Cancelar</button>
+        <button class="btn-danger btn-sm" onclick="confirmarDesistencia(${i})">${it.espera ? 'Sair da fila' : 'Desistir'}</button>
+      </div>
+    </div>`;
+}
+
+async function confirmarDesistencia(i) {
+  const it = minhaItens[i];
+  const nasc = document.getElementById('minha-nasc-' + i).value;
+  if (!nasc) { toast('Informe a data de nascimento.', true); return; }
+  const args = { p_coroinha_id: document.getElementById('minha-nome').value, p_nascimento: nasc };
+  args[it.espera ? 'p_espera_id' : 'p_inscricao_id'] = it.id;
+  try {
+    const r = await api('/rpc/desistir', 'POST', args);
+    if (!r || !r.ok) { toast((r && r.erro) || 'Não foi possível desistir.', true); return; }
+    toast(it.espera ? '✓ Você saiu da lista de espera.' : '✓ Inscrição cancelada. A vaga foi liberada.');
+    carregarMinhaEscala();
+    if (document.getElementById('page-escala').classList.contains('active')) carregarEscala();
+  } catch (e) { toast('Erro ao desistir. Tente novamente.', true); console.error(e); }
+}
+
+// ---------- 10) Mural de avisos ----------
+async function carregarMural() {
+  const el = document.getElementById('mural-avisos');
+  try {
+    const agora = encodeURIComponent(new Date().toISOString());
+    const lista = await api('/avisos?or=(expira_em.is.null,expira_em.gt.' + agora + ')&order=criado_em.desc');
+    el.innerHTML = (lista || []).map(a => `<div class="aviso-card">📢 ${a.texto}<small>${formatarDataHora(a.criado_em)}</small></div>`).join('');
+  } catch (e) { el.innerHTML = ''; }
+}
+
+async function carregarAvisosAdmin() {
+  const el = document.getElementById('avisos-admin-lista');
+  el.innerHTML = '<div class="loading"><div class="spinner"></div>Carregando...</div>';
+  try {
+    const lista = await api('/avisos?order=criado_em.desc');
+    const agora = new Date();
+    el.innerHTML = lista.length ? '<div class="card">' + lista.map(a => {
+      const expirou = a.expira_em && new Date(a.expira_em) <= agora;
+      return `<div class="linha-item" style="${expirou ? 'opacity:.55;' : ''}">
+        <div class="info"><div class="titulo" style="font-weight:500;white-space:pre-wrap;">${a.texto}</div>
+          <div class="sub">Publicado ${formatarDataHora(a.criado_em)} · ${a.expira_em ? (expirou ? 'saiu do mural ' : 'sai do mural ') + formatarDataHora(a.expira_em) : 'fica até apagar'}</div></div>
+        <div class="acoes"><button class="btn-mini perigo" onclick="apagarAviso('${a.id}')">Apagar</button></div>
+      </div>`;
+    }).join('') + '</div>' : '<div class="stat-empty">Nenhum aviso publicado.</div>';
+  } catch (e) {
+    el.innerHTML = '<div class="stat-empty">Erro ao carregar. O arquivo supabase/melhorias.sql já foi rodado?</div>';
+  }
+}
+
+async function publicarAviso() {
+  const texto = document.getElementById('aviso-texto').value.trim();
+  const exp = document.getElementById('aviso-expira').value;
+  if (!texto) { toast('Escreva o aviso.', true); return; }
+  if (exp && new Date(exp) <= new Date()) { toast('A data de "mostrar até" já passou.', true); return; }
+  try {
+    await api('/avisos', 'POST', { texto, expira_em: exp ? new Date(exp).toISOString() : null });
+    document.getElementById('aviso-texto').value = '';
+    document.getElementById('aviso-expira').value = '';
+    toast('✓ Aviso publicado!');
+    carregarAvisosAdmin(); carregarMural();
+  } catch (e) { toast('Erro ao publicar o aviso.', true); console.error(e); }
+}
+
+async function apagarAviso(id) {
+  if (!confirm('Apagar este aviso?')) return;
+  try {
+    await api('/avisos?id=eq.' + id, 'DELETE');
+    toast('✓ Aviso apagado.');
+    carregarAvisosAdmin(); carregarMural();
+  } catch (e) { toast('Erro ao apagar.', true); }
+}
+
+// ---------- 8) Aniversariantes para o WhatsApp ----------
+let anivPeriodo = 'semana';
+
+function setAnivPeriodo(p) {
+  anivPeriodo = p;
+  document.getElementById('aniv-btn-semana').classList.toggle('active', p === 'semana');
+  document.getElementById('aniv-btn-mes').classList.toggle('active', p === 'mes');
+  renderAnivAdmin();
+}
+
+function aniversariantesDoPeriodo() {
+  const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+  const lista = [];
+  coroinhas.forEach(c => {
+    if (!c.data_nascimento) return;
+    const [y, m, d] = c.data_nascimento.split('-').map(Number);
+    let dia = new Date(hoje.getFullYear(), m - 1, d);
+    if (anivPeriodo === 'semana') {
+      if (dia < hoje) dia = new Date(hoje.getFullYear() + 1, m - 1, d);
+      if (Math.round((dia - hoje) / 86400000) > 6) return;
+    } else if (m - 1 !== hoje.getMonth()) return;
+    lista.push({ c, dia, idade: dia.getFullYear() - y, hoje: dia.getTime() === hoje.getTime() });
+  });
+  return lista.sort((a, b) => a.dia - b.dia);
+}
+
+const pad2 = n => String(n).padStart(2, '0');
+function renderAnivAdmin() {
+  const lista = aniversariantesDoPeriodo();
+  document.getElementById('aniv-lista').innerHTML = lista.length ? lista.map(x => `
+    <div class="linha-item">
+      ${avatarHtml(x.c, 'avatar')}
+      <div class="info"><div class="titulo">${x.c.nome}</div>
+        <div class="sub">${pad2(x.dia.getDate())}/${pad2(x.dia.getMonth() + 1)} · faz ${x.idade} anos${x.hoje ? ' · hoje 🎂' : ''}</div></div>
+    </div>`).join('')
+    : `<div class="stat-empty">Ninguém faz aniversário ${anivPeriodo === 'semana' ? 'nos próximos 7 dias' : 'este mês'}.</div>`;
+}
+
+function copiarAniversariantes() {
+  const lista = aniversariantesDoPeriodo();
+  if (!lista.length) { toast('Não há aniversariantes no período.', true); return; }
+  const titulo = anivPeriodo === 'semana' ? 'Aniversariantes da semana' : 'Aniversariantes do mês';
+  const linhas = lista.map(x => `• *${pad2(x.dia.getDate())}/${pad2(x.dia.getMonth() + 1)}${x.hoje ? ' (hoje)' : ''}* — ${nomeCurtoZap(x.c.nome)}, ${x.idade} anos`);
+  const texto = ['🎂 *' + titulo + '* 🎂', '', ...linhas, '', 'Parabéns! Que Deus abençoe cada um de vocês! 🙏'].join('\n');
+  copiarTexto(texto, 'Mensagem copiada! Cole no WhatsApp.');
+}
+
+// ---------- 6) Presença (Estatísticas > Presença) ----------
+let presencaDias = 90; // 0 = tudo
+
+async function renderPresenca() {
+  const el = document.getElementById('stat-painel-presenca');
+  el.innerHTML = '<div class="loading"><div class="spinner"></div>Carregando...</div>';
+  try {
+    const desde = presencaDias ? isoDia(new Date(Date.now() - presencaDias * 86400000)) : '';
+    const faltas = await api('/faltas?select=coroinha_id,data_missa,horario' + (desde ? '&data_missa=gte.' + desde : '') + '&limit=10000');
+    const hist = (await buscarHistoricoCompleto()).filter(h => !desde || h.data_missa >= desde);
+    const serviu = {}, faltou = {}, visto = new Set();
+    hist.forEach(h => {
+      const k = h.coroinha_id + '|' + h.data_missa + '|' + h.horario;
+      if (visto.has(k)) return; visto.add(k);
+      serviu[h.coroinha_id] = (serviu[h.coroinha_id] || 0) + 1;
+    });
+    faltas.forEach(f => { faltou[f.coroinha_id] = (faltou[f.coroinha_id] || 0) + 1; });
+    const lista = Object.keys(faltou).map(id => {
+      const c = coroinhas.find(x => x.id === id);
+      const s = serviu[id] || 0, f = faltou[id];
+      return { nome: c ? c.nome : 'Desconhecido', s, f, pct: Math.round(s / (s + f) * 100) };
+    }).sort((a, b) => b.f - a.f || a.pct - b.pct);
+
+    const botoes = [[30, '30 dias'], [90, '3 meses'], [0, 'Tudo']].map(([d, t]) =>
+      `<button class="btn-ordem ${presencaDias === d ? 'active' : ''}" onclick="presencaDias=${d};renderPresenca()">${t}</button>`).join('');
+    el.innerHTML = `<div style="display:flex;gap:6px;margin-bottom:12px;">${botoes}</div>
+      <div class="card">
+        <div style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;">Faltas</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">Marque as faltas em Equipe › Escala, no botão "faltou?" ao lado de cada nome (aparece depois que a missa começa).</div>
+        ${lista.length ? lista.map(x => `<div class="linha-item"><div class="info"><div class="titulo">${x.nome}</div>
+            <div class="sub">${x.f} falta${x.f > 1 ? 's' : ''} · serviu ${x.s} vez${x.s === 1 ? '' : 'es'} · presença ${x.pct}%</div></div>
+            <span class="badge" style="${x.pct < 70 ? 'background:var(--danger);color:#fff;border-color:var(--danger);' : ''}">${x.pct}%</span></div>`).join('')
+          : '<div class="stat-empty">Nenhuma falta marcada no período. 🙌</div>'}
+      </div>`;
+  } catch (e) {
+    console.error(e);
+    el.innerHTML = '<div class="stat-empty">Erro ao carregar. O arquivo supabase/melhorias.sql já foi rodado?</div>';
+  }
+}
+
+// ---------- 7) Sumidos (Estatísticas > Sumidos) ----------
+let sumidosSemanas = (() => { try { return Number(localStorage.getItem('coroinhas_sumidos_semanas')); } catch (e) { return 0; } })() || 4;
+
+function linkWhatsApp(telefone, texto) {
+  let n = String(telefone || '').replace(/\D/g, '');
+  if (!n) return '';
+  if (!(n.startsWith('55') && n.length >= 12)) n = '55' + n;
+  return 'https://wa.me/' + n + '?text=' + encodeURIComponent(texto);
+}
+
+async function renderSumidos() {
+  const el = document.getElementById('stat-painel-sumidos');
+  el.innerHTML = '<div class="loading"><div class="spinner"></div>Carregando...</div>';
+  try {
+    const hist = await buscarHistoricoCompleto();
+    const ultima = {};
+    hist.forEach(h => { if (!ultima[h.coroinha_id] || h.data_missa > ultima[h.coroinha_id]) ultima[h.coroinha_id] = h.data_missa; });
+    const hoje = Date.now(), limiteDias = sumidosSemanas * 7;
+    const lista = coroinhas.filter(c => !ehEquipe(c)).map(c => {
+      const u = ultima[c.id];
+      const dias = u ? Math.floor((hoje - new Date(u + 'T12:00:00-03:00')) / 86400000) : null;
+      const diasCadastro = c.criado_em ? Math.floor((hoje - new Date(c.criado_em)) / 86400000) : Infinity;
+      return { c, u, dias, diasCadastro };
+    }).filter(x => x.dias !== null ? x.dias >= limiteDias : x.diasCadastro >= limiteDias) // novatos não entram
+      .sort((a, b) => (b.dias ?? Infinity) - (a.dias ?? Infinity));
+    window._sumidos = lista;
+
+    const botoes = [2, 3, 4, 6, 8].map(s =>
+      `<button class="btn-ordem ${sumidosSemanas === s ? 'active' : ''}" onclick="sumidosSemanas=${s};localStorage.setItem('coroinhas_sumidos_semanas',${s});renderSumidos()">${s} sem.</button>`).join('');
+    const linhas = lista.map(x => {
+      const primeiro = (x.c.nome || '').split(' ')[0];
+      const msg = `Oi, ${primeiro}! Tudo bem? Estamos com saudade de você nas missas. Quando puder, se inscreva na escala dos coroinhas. Contamos com você! 🙏`;
+      const zapC = linkWhatsApp(x.c.telefone, msg);
+      const zapR = linkWhatsApp(x.c.telefone_responsavel, `Olá! Aqui é da equipe dos coroinhas da Paróquia Santa Edwiges. Estamos com saudade de ${primeiro} nas missas. Está tudo bem? 🙏`);
+      return `<div class="linha-item">
+        ${avatarHtml(x.c, 'avatar')}
+        <div class="info"><div class="titulo">${x.c.nome}</div>
+          <div class="sub">${x.u ? 'Última vez: ' + formatarData(x.u) + ' (há ' + Math.floor(x.dias / 7) + ' semanas)' : 'Nunca serviu'}</div></div>
+        <div class="acoes">
+          ${zapC ? `<a class="btn-mini ouro" href="${zapC}" target="_blank" rel="noopener">💬 Coroinha</a>` : ''}
+          ${zapR ? `<a class="btn-mini ouro" href="${zapR}" target="_blank" rel="noopener">💬 Responsável</a>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+    el.innerHTML = `<div style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">Quem não serve há mais de:</div>
+      <div style="display:flex;gap:6px;margin-bottom:12px;">${botoes}</div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <div style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.8px;">⚠ ${lista.length} coroinha${lista.length === 1 ? '' : 's'}</div>
+          ${lista.length ? '<button class="btn-mini ouro" onclick="copiarSumidos()">📋 Copiar lista</button>' : ''}
+        </div>
+        ${linhas || '<div class="stat-empty">Ninguém sumido. 🙌</div>'}
+      </div>`;
+  } catch (e) {
+    console.error(e);
+    el.innerHTML = '<div class="stat-empty">Erro ao carregar.</div>';
+  }
+}
+
+function copiarSumidos() {
+  const lista = window._sumidos || [];
+  const texto = ['*Coroinhas sem servir há mais de ' + sumidosSemanas + ' semanas*', '',
+    ...lista.map(x => '• ' + x.c.nome + ' — ' + (x.u ? 'última vez ' + formatarData(x.u) : 'nunca serviu'))].join('\n');
+  copiarTexto(texto, 'Lista copiada!');
+}
+
+// ---------- 14) Backup em planilha ----------
+const TABELAS_BACKUP = ['coroinhas', 'historico_funcoes', 'escala_inscricoes', 'escala_especial',
+  'escala_especial_inscricoes', 'lista_espera', 'faltas', 'avisos', 'historico_funcoes_backup'];
+
+function carregarScript(src) {
+  return new Promise((ok, erro) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = ok; s.onerror = () => erro(new Error('Não carregou ' + src));
+    document.head.appendChild(s);
+  });
+}
+
+// Busca a tabela inteira de 1000 em 1000 (limite do Supabase), sem mexer no texto.
+async function buscarTabelaInteira(t) {
+  let linhas = [];
+  for (let off = 0; ; off += 1000) {
+    const r = await fetch(SUPA_URL + '/' + t + '?select=*&order=id.asc&limit=1000&offset=' + off, { headers: HEADERS });
+    if (r.status === 404) return null; // tabela não existe
+    if (!r.ok) throw new Error(t + ': ' + r.status + ' ' + await r.text());
+    const pag = await r.json();
+    linhas = linhas.concat(pag);
+    if (pag.length < 1000) return linhas;
+  }
+}
+
+async function baixarBackupPlanilha() {
+  const btn = document.getElementById('btn-backup');
+  const txt = btn.textContent;
+  btn.disabled = true; btn.textContent = '⏳ Gerando backup...';
+  try {
+    if (!window.XLSX) await carregarScript('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js');
+    const wb = XLSX.utils.book_new();
+    let total = 0;
+    for (const t of TABELAS_BACKUP) {
+      const linhas = await buscarTabelaInteira(t);
+      if (!linhas) continue;
+      total += linhas.length;
+      const ws = linhas.length ? XLSX.utils.json_to_sheet(linhas) : XLSX.utils.aoa_to_sheet([['(vazia)']]);
+      XLSX.utils.book_append_sheet(wb, ws, t.slice(0, 31));
+    }
+    XLSX.writeFile(wb, 'backup-coroinhas-' + isoDia(new Date()) + '.xlsx');
+    toast('✓ Backup baixado (' + total + ' linhas).');
+  } catch (e) {
+    console.error(e);
+    toast('Erro ao gerar o backup. Tente de novo.', true);
+  } finally {
+    btn.disabled = false; btn.textContent = txt;
+  }
+}
+
+// ---------- 13) Aplicativo (PWA) ----------
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+
+carregarMural();
+// ===================== FIM NOVIDADES =====================
 
 </script>
 <!-- MODAL EXPORTAR PDF -->
