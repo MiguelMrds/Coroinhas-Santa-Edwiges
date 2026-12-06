@@ -6398,7 +6398,6 @@ async function salvarNovaSenha() {
   const s2 = document.getElementById('criar-senha-2').value;
   const erro = document.getElementById('criar-senha-erro');
   if (s1.length < 6) { erro.textContent = 'A senha precisa ter pelo menos 6 caracteres.'; return; }
-  if (/^\d{6}$/.test(s1)) { erro.textContent = 'Não use só 6 números: misture letras e números.'; return; }
   if (s1 !== s2) { erro.textContent = 'As duas senhas não são iguais.'; return; }
   const btn = document.getElementById('criar-senha-btn'); btn.disabled = true; erro.textContent = '';
   try {
@@ -6433,7 +6432,7 @@ function mostrarCodigoAcesso(usuario, codigo, novo) {
 }
 function copiarCodigoAcesso() {
   if (!codigoAcesso) return;
-  const site = location.origin + location.pathname;
+  const site = 'https://coroinhas-santa-edwiges.netlify.app/';
   copiarTexto('🔐 *Acesso da equipe dos coroinhas*\n\n' +
     'Usuário: ' + codigoAcesso.usuario + '\n' +
     'Código de primeiro acesso: ' + codigoAcesso.codigo + '\n\n' +
