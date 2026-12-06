@@ -21,6 +21,7 @@
     --cream: #FAF6EF; --white: #FFFFFF; --text: #2C1A0E; --text-muted: #8B6B4A;
     --border: #E8D9C0; --danger: #9B3A3A; --radius: 16px; --radius-sm: 10px;
     --shadow: 0 4px 24px rgba(44,26,14,0.10);
+    --titulo: #2C1A0E;
   }
   [data-theme="dark"] {
     --gold: #D4A853; --gold-light: #F0D98A; --gold-pale: #2A2010;
@@ -28,6 +29,7 @@
     --cream: #121212; --white: #1E1E1E; --text: #F0E6D3; --text-muted: #A08060;
     --border: #3A2E20; --danger: #C05050; --radius: 16px; --radius-sm: 10px;
     --shadow: 0 4px 24px rgba(0,0,0,0.40);
+    --titulo: #F0E6D3;
   }
   .theme-toggle {
     position: absolute; top: 16px; right: 16px;
@@ -51,7 +53,7 @@
   .tab.active { background: var(--gold); border-color: var(--gold); color: var(--brown-dark); font-weight: 600; }
   .page { display: none; padding: 20px 16px; }
   .page.active { display: block; }
-  .section-title { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--brown-dark); margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+  .section-title { font-family: 'Playfair Display', serif; font-size: 18px; color:var(--titulo); margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
   .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
   .card { background: var(--white); border-radius: var(--radius); border: 1px solid var(--border); padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow); }
   label { display: block; font-size: 12px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; margin-top: 14px; }
@@ -149,7 +151,7 @@
   /* Escala */
   .escala-horario { background:var(--white); border:1px solid var(--border); border-radius:var(--radius); margin-bottom:14px; box-shadow:var(--shadow); overflow:hidden; }
   .escala-horario-header { background:var(--gold-pale); border-bottom:1px solid var(--border); padding:12px 16px; display:flex; align-items:center; justify-content:space-between; }
-  .escala-horario-titulo { font-family:'Playfair Display',serif; font-size:15px; font-weight:700; color:var(--brown-dark); }
+  .escala-horario-titulo { font-family:'Playfair Display',serif; font-size:15px; font-weight:700; color:var(--titulo); }
   .escala-horario-data { font-size:12px; color:var(--text-muted); }
   .escala-inscrito { display:flex; align-items:center; gap:10px; padding:10px 16px; border-bottom:1px solid var(--border); }
   .escala-inscrito:last-child { border-bottom:none; }
@@ -186,7 +188,7 @@
   .hist-item-admin-info { flex:1; }
   .modal-overlay { position:fixed; inset:0; background:rgba(44,26,14,0.55); z-index:200; display:flex; align-items:center; justify-content:center; padding:20px; }
   .modal-box { background:var(--white); border-radius:var(--radius); padding:24px 20px; max-width:340px; width:100%; box-shadow:0 8px 40px rgba(44,26,14,0.2); border:1px solid var(--border); }
-  .modal-title { font-family:'Playfair Display',serif; font-size:17px; color:var(--brown-dark); margin-bottom:8px; }
+  .modal-title { font-family:'Playfair Display',serif; font-size:17px; color:var(--titulo); margin-bottom:8px; }
   .modal-msg { font-size:14px; color:var(--text-muted); margin-bottom:20px; line-height:1.5; }
   .modal-btns { display:flex; gap:10px; }
   .modal-btns button { flex:1; }
@@ -199,7 +201,8 @@
   .admin-locked { text-align:center; padding:40px 20px; }
   .escala-admin-coroinha { display:flex; align-items:flex-start; gap:10px; padding:10px 16px; border-bottom:1px solid var(--border); }
   .escala-admin-coroinha:last-child { border-bottom:none; }
-  .escala-admin-nome { font-size:14px; font-weight:600; min-width:120px; flex-shrink:0; padding-top:2px; }
+  .escala-admin-nome { font-size:14px; font-weight:600; padding-top:2px; }
+  .tag-equipe { display:inline-block; vertical-align:middle; font-size:10px; font-weight:600; line-height:1.5; background:var(--brown-dark); color:var(--gold-light); padding:1px 8px; border-radius:50px; margin-left:6px; flex-shrink:0; }
   .escala-admin-funcoes { display:flex; flex-wrap:wrap; gap:4px; flex:1; }
   .escala-admin-sem-funcao { font-size:12px; color:var(--text-muted); font-style:italic; padding-top:3px; }
   .funcao-tag { display:inline-block; padding:3px 9px; border-radius:50px; font-size:11px; font-weight:600; background:var(--gold-pale); color:var(--brown-mid); border:1px solid var(--gold); }
@@ -232,6 +235,494 @@
   .linha-item .sub { font-size:12px; color:var(--text-muted); margin-top:2px; }
   .linha-item .acoes { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
 
+  /* ===================== VISUAL NOVO — etapa 1: navegação de app ===================== */
+  body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+
+  /* Barra de abas fixa embaixo */
+  .tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 150;
+    display: flex; justify-content: center; gap: 4px;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--brown-dark) 94%, transparent);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(201,168,76,0.25);
+    box-shadow: 0 -6px 24px rgba(0,0,0,0.18);
+  }
+  .tab {
+    flex: 1; max-width: 160px; border: none; background: transparent; padding: 4px 4px 2px;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    color: var(--brown-light); font-size: 11.5px; font-weight: 500;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tab-icone {
+    width: 56px; height: 30px; border-radius: 50px; display: flex; align-items: center; justify-content: center;
+    transition: background 0.25s, transform 0.2s;
+  }
+  .tab-icone svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .tab:active .tab-icone { transform: scale(0.9); }
+  .tab.active { background: transparent; color: var(--gold-light); font-weight: 600; }
+  .tab.active .tab-icone { background: rgba(201,168,76,0.22); color: var(--gold); }
+  .tab.active .tab-icone svg { stroke-width: 2; }
+
+  /* Cabeçalho mais enxuto */
+  header { padding: 18px 20px 14px; }
+  header::after { margin-top: 12px; }
+  .header-cross { font-size: 18px; margin-bottom: 2px; }
+
+  /* Barra fina no topo, aparece ao rolar */
+  .topo-mini {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 140;
+    padding: calc(10px + env(safe-area-inset-top)) 16px 10px; text-align: center;
+    background: color-mix(in srgb, var(--brown-dark) 94%, transparent);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    color: var(--gold-light); font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 600;
+    border-bottom: 1px solid rgba(201,168,76,0.25);
+    transform: translateY(-110%); transition: transform 0.25s ease;
+  }
+  .topo-mini.visivel { transform: translateY(0); }
+  .topo-mini-cruz { color: var(--gold); margin-right: 4px; }
+
+  /* Troca de aba com uma entrada suave */
+  .page.active { animation: entrarPagina 0.28s ease; }
+  @keyframes entrarPagina { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* ===================== VISUAL NOVO — etapa 2: tempo litúrgico ===================== */
+  /* A cor muda sozinha conforme o calendário da Igreja (ver tempoLiturgico() no script) */
+  :root { --lit: #3E7D4F; --lit-claro: #7CC18E; }
+  [data-tempo="roxo"]     { --lit: #6B3FA0; --lit-claro: #B79BE0; }
+  [data-tempo="rosa"]     { --lit: #B8527F; --lit-claro: #E9A3C3; }
+  [data-tempo="branco"]   { --lit: #C9A84C; --lit-claro: #FFF4D6; }
+  [data-tempo="vermelho"] { --lit: #A8322D; --lit-claro: #F08A84; }
+  [data-tempo="verde"]    { --lit: #3E7D4F; --lit-claro: #7CC18E; }
+
+  header {
+    background:
+      radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--lit) 38%, transparent), transparent 70%),
+      var(--brown-dark);
+  }
+  header::after { background: linear-gradient(90deg, transparent, var(--lit-claro), var(--gold), var(--lit-claro), transparent); }
+  .tempo-chip {
+    display: inline-flex; align-items: center; gap: 7px; margin-top: 10px;
+    padding: 4px 12px 4px 10px; border-radius: 50px;
+    background: color-mix(in srgb, var(--lit) 30%, transparent);
+    border: 1px solid color-mix(in srgb, var(--lit-claro) 55%, transparent);
+    color: var(--lit-claro); font-size: 11.5px; font-weight: 500; letter-spacing: 0.3px;
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .tempo-chip-ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--lit-claro); box-shadow: 0 0 8px var(--lit-claro); }
+  .topo-mini { border-bottom-color: color-mix(in srgb, var(--lit-claro) 45%, transparent); }
+  .section-title::before { content: ''; width: 4px; height: 18px; border-radius: 4px; background: var(--lit); margin-right: -2px; }
+  [data-theme="dark"] .section-title::before { background: var(--lit-claro); }
+
+  /* ===================== VISUAL NOVO — etapa 3: cartão "Próxima missa" ===================== */
+  .hero-missa {
+    position: relative; overflow: hidden; border-radius: 20px; padding: 18px 18px 16px; margin-bottom: 16px;
+    background:
+      radial-gradient(130% 120% at 100% 0%, color-mix(in srgb, var(--lit) 45%, transparent), transparent 60%),
+      linear-gradient(160deg, #3A2414, #22140A);
+    color: #F5E9D0; box-shadow: 0 10px 30px rgba(44,26,14,0.28);
+    border: 1px solid rgba(201,168,76,0.35);
+    animation: entrarPagina 0.35s ease;
+  }
+  .hero-missa::after { /* cruz decorativa ao fundo */
+    content: '✝'; position: absolute; right: 14px; bottom: -18px; font-size: 110px; line-height: 1;
+    color: rgba(240,217,138,0.07); pointer-events: none;
+  }
+  .hero-rotulo { font-size: 11px; font-weight: 600; letter-spacing: 1.4px; text-transform: uppercase; color: var(--gold); }
+  .hero-titulo { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: #FFF6E0; margin-top: 4px; line-height: 1.15; }
+  .hero-quando { font-size: 13.5px; color: #D9C7A6; margin-top: 4px; }
+  .hero-falta {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 5px 11px; border-radius: 50px;
+    background: rgba(240,217,138,0.12); color: var(--gold-light); font-size: 13px; font-weight: 600;
+  }
+  .hero-falta.agora { background: rgba(124,193,142,0.2); color: #9BE0AE; }
+  .hero-linha { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .vagas { display: flex; gap: 5px; align-items: center; }
+  .vaga { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid rgba(240,217,138,0.55); }
+  .vaga.cheia { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 6px rgba(201,168,76,0.5); }
+  .vagas-texto { font-size: 12.5px; color: #D9C7A6; }
+  .hero-status { font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 50px; white-space: nowrap; }
+  .hero-status.aberta  { background: rgba(124,193,142,0.18); color: #9BE0AE; }
+  .hero-status.lotada  { background: rgba(240,138,132,0.18); color: #F5A39E; }
+  .hero-status.fechada { background: rgba(240,217,138,0.12); color: #D9C7A6; }
+  .hero-avatares { display: flex; align-items: center; margin-top: 12px; }
+  .hero-avatares .avatar { width: 30px; height: 30px; font-size: 10.5px; letter-spacing: -0.5px; margin-left: -8px; border-width: 2px; border-color: #3A2414; box-shadow: 0 0 0 1.5px var(--gold); }
+  .hero-avatares .avatar:first-child { margin-left: 0; }
+  .hero-avatares-mais { margin-left: 8px; font-size: 12px; color: #D9C7A6; }
+  .hero-eu { margin-top: 12px; padding: 8px 12px; border-radius: 12px; background: rgba(124,193,142,0.16); color: #B5EBC3; font-size: 13px; font-weight: 600; }
+  .hero-botao {
+    width: 100%; margin-top: 14px; padding: 14px; border: none; border-radius: 14px; cursor: pointer;
+    background: linear-gradient(180deg, #E2C06A, var(--gold)); color: #2C1A0E;
+    font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700;
+    box-shadow: 0 6px 18px rgba(201,168,76,0.35); transition: transform 0.15s;
+  }
+  .hero-botao:active { transform: scale(0.97); }
+  .hero-botao.secundario { background: transparent; color: var(--gold-light); border: 1.5px solid rgba(240,217,138,0.5); box-shadow: none; }
+
+  /* bolinhas de vagas também nos cartões das missas */
+  .escala-footer .vaga { width: 10px; height: 10px; border-color: var(--gold); }
+  .escala-footer .vagas { gap: 4px; }
+
+  /* ===================== VISUAL NOVO — etapa 4: janelas de baixo + carregamento ===================== */
+  /* Todas as janelas (modais) sobem de baixo, como no WhatsApp/Instagram */
+  .modal-overlay {
+    align-items: flex-end !important; padding: 0 !important;
+    background: rgba(20,12,6,0.5); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+    animation: escurecer 0.25s ease;
+  }
+  .modal-box {
+    position: relative; width: 100%; max-width: 520px !important; margin: 0 auto;
+    border-radius: 24px 24px 0 0 !important; border-bottom: none;
+    padding-top: 30px !important; padding-bottom: calc(20px + env(safe-area-inset-bottom)) !important;
+    max-height: 90vh; overflow-y: auto; overscroll-behavior: contain;
+    box-shadow: 0 -10px 40px rgba(0,0,0,0.25);
+    animation: subirJanela 0.32s cubic-bezier(.2,.9,.3,1);
+    touch-action: pan-y;
+  }
+  .modal-box::before { /* alça para arrastar */
+    content: ''; position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    width: 42px; height: 5px; border-radius: 5px; background: var(--border);
+  }
+  .modal-box.arrastando { animation: none; transition: none; }
+  .modal-box.voltando { transition: transform 0.25s ease; }
+  @keyframes subirJanela { from { transform: translateY(100%); } to { transform: none; } }
+  @keyframes escurecer { from { background: rgba(20,12,6,0); } }
+
+  /* "Carregando..." vira blocos que piscam no formato de uma lista */
+  .loading { display: grid; gap: 0; padding: 4px 0; font-size: 0; color: transparent; text-align: left; }
+  .loading::before, .loading::after, .loading .spinner {
+    content: ''; display: block; width: 100%; height: 68px; margin: 0 0 10px; border: 1px solid var(--border); border-radius: var(--radius);
+    background:
+      radial-gradient(circle 22px at 38px 50%, var(--esq) 97%, transparent 100%),
+      linear-gradient(var(--esq), var(--esq)) 76px 22px / 48% 12px no-repeat,
+      linear-gradient(var(--esq), var(--esq)) 76px 42px / 26% 10px no-repeat,
+      var(--white);
+    animation: piscar 1.1s ease-in-out infinite alternate;
+  }
+  .loading .spinner { animation-delay: 0.15s; }
+  .loading::after { animation-delay: 0.3s; }
+  :root { --esq: #EFE4D2; }
+  [data-theme="dark"] { --esq: #2E2519; }
+  @keyframes piscar { from { opacity: 1; } to { opacity: 0.45; } }
+
+  /* ===================== VISUAL NOVO — etapa 5: painel da Equipe ===================== */
+  #admin-subtabs-bar { display: none !important; } /* as sub-abas viraram cartões na tela inicial */
+  .painel-voltar {
+    position: sticky; top: calc(41px + env(safe-area-inset-top)); z-index: 30; display: flex; align-items: center; gap: 10px;
+    margin: -4px -16px 14px; padding: 10px 16px; background: color-mix(in srgb, var(--cream) 92%, transparent);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
+  }
+  .painel-voltar button {
+    border: 1.5px solid var(--border); background: var(--white); color: var(--brown-mid); border-radius: 50px;
+    padding: 6px 14px 6px 10px; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .painel-voltar span { font-family: 'Playfair Display', serif; font-size: 16px; color: var(--titulo); font-weight: 600; }
+  .painel-ola { margin: 2px 2px 16px; }
+  .painel-ola-nome { font-family: 'Playfair Display', serif; font-size: 23px; font-weight: 700; color: var(--titulo); }
+  .painel-ola-data { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+  .painel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .painel-card {
+    text-align: left; background: var(--white); border: 1px solid var(--border); border-radius: 18px; padding: 14px;
+    box-shadow: 0 3px 14px rgba(44,26,14,0.07); cursor: pointer; font-family: 'DM Sans', sans-serif; color: var(--text);
+    transition: transform 0.15s, box-shadow 0.15s; -webkit-tap-highlight-color: transparent; min-width: 0;
+    display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch;
+  }
+  .painel-card:active { transform: scale(0.97); }
+  .painel-card.largo { grid-column: 1 / -1; }
+  .painel-card-topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .painel-icone {
+    width: 38px; height: 38px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    background: color-mix(in srgb, var(--cor) 15%, transparent); color: var(--cor);
+  }
+  .painel-icone svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  [data-theme="dark"] .painel-icone { background: color-mix(in srgb, var(--cor) 25%, transparent); color: color-mix(in srgb, var(--cor) 60%, white); }
+  .painel-seta { color: var(--text-muted); font-size: 22px; line-height: 1; }
+  .painel-card-titulo { font-size: 13px; font-weight: 600; color: var(--text-muted); }
+  .painel-numero { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: var(--titulo); line-height: 1.15; margin-top: 2px; min-height: 32px; }
+  .painel-numero:empty { display: none; }
+  .painel-numero small { font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; color: var(--text-muted); margin-left: 3px; }
+  .painel-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; line-height: 1.4; }
+  .painel-dica { font-size: 12px; font-weight: 600; color: var(--cor); margin-top: 6px; }
+  [data-theme="dark"] .painel-dica { color: color-mix(in srgb, var(--cor) 60%, white); }
+  .painel-pisca { display: inline-block; width: 42px; height: 22px; border-radius: 6px; background: var(--esq); animation: piscar 1.1s ease-in-out infinite alternate; }
+  .painel-missas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .painel-missa { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; font-weight: 600; color: var(--text); }
+  .painel-missa .vagas { gap: 3px; }
+  .painel-missa .vaga { width: 9px; height: 9px; border-color: var(--gold); }
+  .painel-secao { font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); margin: 20px 2px 10px; }
+  .painel-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .painel-acoes button {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; cursor: pointer;
+    background: var(--white); border: 1px solid var(--border); color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 13.5px; font-weight: 600; text-align: left;
+  }
+  .painel-acoes button:active { transform: scale(0.97); }
+  .painel-acao-nome { flex: 1; min-width: 0; line-height: 1.25; }
+  .painel-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 50px; background: var(--gold-pale); border: 1px solid var(--border); color: var(--brown-mid); white-space: nowrap; }
+  .painel-badge:empty { display: none; }
+  .painel-acoes .painel-icone { width: 32px; height: 32px; border-radius: 10px; }
+  .painel-acoes .painel-icone svg { width: 18px; height: 18px; }
+
+  /* ===================== VISUAL NOVO — etapa 6 ===================== */
+  /* C) Escala pública: cabeçalho da semana numa linha */
+  .escala-cabecalho { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 12px; }
+  .escala-cabecalho .semana-badge { margin: 0; }
+  .status-pill { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 50px; }
+  .status-pill.aberta { background: #DCF1E1; color: #276130; }
+  .status-pill.fechada { background: var(--gold-pale); color: var(--text-muted); border: 1px solid var(--border); }
+  [data-theme="dark"] .status-pill.aberta { background: rgba(124,193,142,0.18); color: #9BE0AE; }
+  #page-escala > .btn-ordem { /* botão "Minha escala" mais leve */
+    border-radius: 50px !important; font-size: 13px !important; padding: 9px 14px !important;
+    background: var(--white); border-color: var(--border); color: var(--brown-mid);
+  }
+
+  /* B) Ficha do coroinha em cartão */
+  .ficha {
+    position: relative; overflow: hidden; text-align: center; margin-bottom: 18px; padding: 0 16px 16px;
+    background: var(--white); border: 1px solid var(--border); border-radius: 22px; box-shadow: 0 6px 22px rgba(44,26,14,0.09);
+  }
+  .ficha-capa {
+    height: 78px; margin: 0 -16px;
+    background:
+      radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--cargo) 70%, white), transparent 60%),
+      linear-gradient(135deg, var(--cargo), color-mix(in srgb, var(--cargo) 55%, #2C1A0E));
+  }
+  .ficha .detail-avatar {
+    width: 96px; height: 96px; font-size: 34px; margin: -48px auto 0; position: relative;
+    border: 4px solid var(--white); box-shadow: 0 0 0 2.5px var(--cargo), 0 6px 16px rgba(0,0,0,0.18);
+  }
+  .ficha-nome { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: var(--titulo); margin-top: 10px; line-height: 1.2; }
+  .ficha-info { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; font-size: 13px; color: var(--text-muted); }
+  .ficha-cargo { padding: 3px 10px; border-radius: 50px; font-size: 11.5px; font-weight: 700; color: var(--cargo); background: color-mix(in srgb, var(--cargo) 13%, transparent); }
+  [data-theme="dark"] .ficha-cargo { color: color-mix(in srgb, var(--cargo) 55%, white); background: color-mix(in srgb, var(--cargo) 25%, transparent); }
+  .ficha-numeros { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 14px; border-top: 1px solid var(--border); padding-top: 12px; }
+  .ficha-numeros:empty { display: none; }
+  .ficha-numeros div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .ficha-numeros div + div { border-left: 1px solid var(--border); }
+  .ficha-numeros b { font-size: 16px; color: var(--titulo); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; }
+  .ficha-numeros small { font-size: 11px; color: var(--text-muted); }
+  .ficha-contatos { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .ficha-contato {
+    flex: 1; min-width: 140px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; text-align: left;
+    background: #E7F6EC; border: 1px solid #BFE5CB; color: #1E6B3A; text-decoration: none;
+  }
+  .ficha-contato span:last-child { display: flex; flex-direction: column; font-size: 13px; line-height: 1.2; }
+  .ficha-contato small { font-size: 11px; opacity: 0.8; }
+  [data-theme="dark"] .ficha-contato { background: rgba(124,193,142,0.12); border-color: rgba(124,193,142,0.3); color: #9BE0AE; }
+  /* borda da foto na cor do cargo, na lista de coroinhas */
+  .coroinha-item .avatar, .admin-coroinha-item .avatar { border-color: var(--cargo, var(--gold)); }
+
+  /* A) Telas de dentro com o mesmo estilo */
+  .card { border-radius: 18px; box-shadow: 0 3px 14px rgba(44,26,14,0.07); }
+  .btn { border-radius: 14px; }
+  .btn-primary { background: linear-gradient(180deg, #DDBB62, var(--gold)); box-shadow: 0 4px 14px rgba(201,168,76,0.28); }
+  .btn-primary:disabled, .btn:disabled { opacity: 0.6; box-shadow: none; }
+  .btn-ordem { border-radius: 50px; transition: background 0.2s, border-color 0.2s, transform 0.12s; }
+  .btn-ordem:active { transform: scale(0.97); }
+  input, select, textarea { border-radius: 12px; }
+  .back-btn {
+    display: inline-flex; border: 1.5px solid var(--border); background: var(--white); color: var(--brown-mid);
+    border-radius: 50px; padding: 6px 14px 6px 10px; font-size: 13px; font-weight: 600;
+  }
+  .coroinha-item, .admin-coroinha-item { border-radius: 18px; box-shadow: 0 2px 10px rgba(44,26,14,0.06); transition: transform 0.12s; }
+  .coroinha-item:active { transform: scale(0.985); }
+  .escala-horario { border-radius: 18px; box-shadow: 0 3px 14px rgba(44,26,14,0.07); }
+  .escala-horario-header { background: transparent; border-bottom: 1px solid var(--border); padding: 14px 16px 12px; }
+  .escala-horario-header::before { content: ''; width: 4px; height: 18px; border-radius: 4px; background: var(--lit); margin-right: 10px; flex-shrink: 0; }
+  .escala-horario-header > :first-child { margin-right: auto; }
+  .escala-horario-data { background: var(--gold-pale); border: 1px solid var(--border); padding: 2px 9px; border-radius: 50px; font-weight: 600; }
+  .escala-inscrito { padding: 9px 16px; border-bottom-color: color-mix(in srgb, var(--border) 60%, transparent); }
+  .escala-inscrito .avatar { width: 36px; height: 36px; font-size: 14px; }
+  .escala-footer { background: transparent; }
+  .stat-bar, .stat-bar-wrap { height: 10px; }
+  .stat-bar { background: linear-gradient(90deg, var(--gold), #E2C06A); }
+  .badge { border-radius: 50px; }
+
+  /* Avisos (toast) acima da barra de abas */
+  .toast { bottom: calc(92px + env(safe-area-inset-bottom)); }
+  .toast:not(.show) { transform: translateX(-50%) translateY(calc(140px + env(safe-area-inset-bottom))); }
+
+  /* ===================== VISUAL NOVO — etapa 7: formulários ===================== */
+  /* o nome da seção já aparece na barra "‹ Painel" */
+  #admin-sub-cadastrar > .section-title:first-child,
+  #admin-sub-funcao > .section-title:first-child,
+  #admin-sub-criar-escala > .section-title:first-child { display: none; }
+
+  /* Registrar função: lista cresce com a página (sem caixinha com rolagem) */
+  #admin-sub-funcao .check-lista, #admin-sub-funcao .lista-individual {
+    max-height: none; overflow: visible; border: none; background: transparent; padding: 0;
+  }
+  #admin-sub-funcao .individual-item { margin: 0 0 10px; border-radius: 16px; box-shadow: 0 2px 10px rgba(44,26,14,0.05); }
+  .func-extras { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; }
+  .func-extras .btn { flex: 1 1 auto; width: auto; margin: 0; padding: 9px 12px; font-size: 13px; border-radius: 50px; }
+  /* Sortear e Salvar sempre à mão, presos acima da barra de abas */
+  .func-acoes {
+    position: sticky; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 20;
+    display: flex; gap: 8px; margin: 12px -10px -10px; padding: 10px;
+    background: color-mix(in srgb, var(--white) 88%, transparent);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-radius: 18px; box-shadow: 0 -4px 18px rgba(44,26,14,0.10);
+  }
+  .func-acoes .btn { margin: 0; }
+  #btn-sortear-funcoes { flex: 0 0 40%; background: var(--brown-mid); color: var(--gold-light); }
+  #btn-salvar-individual { flex: 1; }
+
+  /* Minha escala: últimas funções com data ao lado e etiquetas */
+  .minha-funcao { align-items: center; }
+  .minha-funcao .info { display: flex; flex-wrap: wrap; gap: 4px; }
+  .minha-funcao .funcao-tag { margin: 0; }
+  .minha-funcao-data {
+    flex-shrink: 0; width: 76px; text-align: center; padding: 6px 4px; border-radius: 12px;
+    background: var(--gold-pale); border: 1px solid var(--border); line-height: 1.2;
+  }
+  .minha-funcao-data b { display: block; font-size: 14px; color: var(--titulo); }
+  .minha-funcao-data span { font-size: 10.5px; color: var(--text-muted); }
+
+  /* ===================== VISUAL NOVO — etapa 8: estatísticas e criar escala ===================== */
+  /* filtros numa linha só, arrastando para o lado */
+  .chips-rolar { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-left: -16px; margin-right: -16px; padding: 2px 16px; }
+  .chips-rolar::-webkit-scrollbar { display: none; }
+  .chips-rolar .btn-ordem { flex: 0 0 auto; white-space: nowrap; padding: 9px 16px; }
+
+  /* resumo do período */
+  .stat-resumo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .stat-resumo:empty { display: none; }
+  .stat-tile {
+    background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 12px 8px;
+    text-align: center; box-shadow: 0 2px 10px rgba(44,26,14,0.05);
+  }
+  .stat-tile b { display: block; font-family: 'Playfair Display', serif; font-size: 26px; line-height: 1.1; color: var(--titulo); }
+  .stat-tile span { font-size: 11px; color: var(--text-muted); }
+
+  /* barras alinhadas: nome | barra | número */
+  .stat-row { display: grid; grid-template-columns: minmax(0, 44%) 1fr auto; gap: 10px; }
+  .stat-row .stat-label { min-width: 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stat-rank { grid-template-columns: 22px minmax(0, 40%) 1fr auto; }
+  .stat-pos {
+    width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; background: var(--gold-pale); color: var(--brown-mid); border: 1px solid var(--border);
+  }
+  .stat-rank:first-child .stat-pos { background: var(--gold); color: var(--brown-dark); border-color: var(--gold); }
+
+  /* Criar escala: formulário que abre e fecha */
+  .ce-form { padding: 0; overflow: hidden; }
+  .ce-corpo { padding: 0 18px 18px; }
+  .ce-abrir {
+    list-style: none; cursor: pointer; padding: 16px 18px; font-weight: 700; font-size: 15px; color: var(--brown-mid);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .ce-abrir::-webkit-details-marker { display: none; }
+  .ce-abrir::after { content: '▾'; color: var(--text-muted); transition: transform 0.2s; }
+  .ce-form[open] .ce-abrir { border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+  .ce-form[open] .ce-abrir::after { transform: rotate(180deg); }
+  .ce-grupo { font-size: 12px; font-weight: 700; color: var(--lit); text-transform: uppercase; letter-spacing: 0.8px; margin-top: 14px; margin-bottom: 4px; }
+  .ce-linha { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; }
+  .ce-passo { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .ce-passo input { width: 80px; text-align: center; margin: 0; font-weight: 700; -moz-appearance: textfield; appearance: textfield; }
+  .ce-passo input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .ce-passo button {
+    width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--gold-pale);
+    color: var(--brown-mid); font-size: 22px; font-weight: 600; cursor: pointer; line-height: 1;
+  }
+  .ce-passo button:active { transform: scale(0.94); }
+  [data-theme="dark"] .ce-grupo { color: var(--lit-claro); }
+  [data-theme="dark"] .ce-abrir, [data-theme="dark"] .ce-passo button { color: var(--gold); }
+
+  /* ===================== VISUAL NOVO — etapa 9: equilíbrio, dev e avisos ===================== */
+  /* Equilíbrio: fileira de funções some na borda (mostra que dá para arrastar) */
+  .eq-funcs { margin: 0 -18px 8px; padding: 2px 18px 4px;
+    -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+  .eq-lista { border: 1px solid var(--border); border-radius: 16px; overflow: hidden; background: var(--white); }
+  .eq-linha { display: flex; align-items: center; gap: 10px; padding: 9px 12px; min-height: 52px; border-bottom: 1px solid var(--border); }
+  .eq-linha:last-child { border-bottom: none; }
+  .eq-linha .avatar { width: 34px; height: 34px; font-size: 13px; flex-shrink: 0; }
+  .eq-nunca { background: var(--gold-pale); }
+  .eq-vezes { font-size: 12px; font-weight: 700; color: var(--brown-mid); background: var(--gold-pale); border: 1px solid var(--border);
+    padding: 2px 9px; border-radius: 50px; white-space: nowrap; }
+  .eq-nunca .eq-vezes { background: var(--gold); color: var(--brown-dark); border-color: var(--gold); }
+
+  /* Dev: campos de escolha com setinha */
+  #dev-novo-papel, #dev-hist-usuario, #dev-hist-tabela {
+    -webkit-appearance: none; appearance: none; padding-right: 34px !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%238B6B4A'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important; background-position: right 14px center !important;
+  }
+
+  /* Aniversariantes: quanto falta */
+  .aniv-falta { flex-shrink: 0; font-size: 11.5px; font-weight: 600; color: var(--brown-mid); background: var(--gold-pale);
+    border: 1px solid var(--border); padding: 3px 10px; border-radius: 50px; white-space: nowrap; }
+  .aniv-falta.hoje { background: var(--gold); color: var(--brown-dark); border-color: var(--gold); }
+
+  /* ===================== VISUAL NOVO — etapa 10: mais fácil para quem é novo ===================== */
+  /* passos numerados */
+  .passo { display: flex; align-items: center; gap: 8px; font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; color: var(--titulo); margin-bottom: 10px; }
+  .passo > span:first-child {
+    width: 26px; height: 26px; border-radius: 50%; background: var(--lit); color: #fff; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center; font-family: 'DM Sans', sans-serif; font-size: 13px;
+  }
+  .func-legenda { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; margin-bottom: 10px; }
+  .func-legenda b { color: var(--brown-mid); }
+
+  /* Registrar função compacto: só as funções escolhidas; "Trocar" abre todas */
+  .compacto .individual-item:not(.aberto) .funcao-chip-mini:not(.selecionada) { display: none; }
+  .compacto .individual-item:not(.aberto) .funcao-chip-mini { pointer-events: none; }
+  .compacto .individual-item.aberto { border-color: var(--lit); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lit) 18%, transparent); }
+  .btn-trocar {
+    display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 50px; cursor: pointer;
+    border: 1.5px dashed var(--brown-light); background: transparent; color: var(--brown-mid);
+    font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 600;
+  }
+  .btn-trocar .t-escolher, .btn-trocar .t-pronto { display: none; }
+  .individual-item:not(.tem-funcao):not(.aberto) .btn-trocar { border-style: solid; border-color: var(--gold); background: var(--gold-pale); }
+  .individual-item:not(.tem-funcao):not(.aberto) .t-trocar { display: none; }
+  .individual-item:not(.tem-funcao):not(.aberto) .t-escolher { display: inline; }
+  .individual-item.aberto .btn-trocar { border-style: solid; border-color: var(--lit); background: var(--lit); color: #fff; }
+  .individual-item.aberto .t-trocar { display: none; }
+  .individual-item.aberto .t-pronto { display: inline; }
+  .lista-individual:not(.compacto) .btn-trocar { display: none; }
+
+  /* "Mais opções" (limpar, recuperar, quem fez cada função) */
+  .func-mais { margin: 6px 0 4px; }
+  .func-mais summary { list-style: none; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--brown-mid); padding: 8px 0; }
+  .func-mais summary::-webkit-details-marker { display: none; }
+  .func-mais[open] summary { color: var(--text-muted); }
+
+  /* seletor de duas opções (Estatísticas › Resumo) */
+  .segmento { display: flex; padding: 4px; gap: 4px; margin-bottom: 14px; border-radius: 50px; background: var(--white); border: 1px solid var(--border); }
+  .segmento button {
+    flex: 1; border: none; background: transparent; padding: 8px 10px; border-radius: 50px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; color: var(--text-muted);
+  }
+  .segmento button.active { background: var(--gold-pale); color: var(--brown-mid); font-weight: 700; box-shadow: 0 1px 4px rgba(44,26,14,0.10); }
+  [data-theme="dark"] .func-legenda b, [data-theme="dark"] .func-mais summary { color: var(--gold); }
+
+  /* Painel: cartão "Próximo passo" */
+  .passo-card {
+    display: flex; gap: 12px; align-items: flex-start; padding: 16px; margin-bottom: 14px; border-radius: 20px;
+    background: var(--white); border: 1.5px solid var(--border); box-shadow: 0 4px 16px rgba(44,26,14,0.07);
+    animation: entrarPagina 0.3s ease;
+  }
+  .passo-card.carregando { min-height: 92px; background: var(--esq, var(--gold-pale)); border-color: transparent; box-shadow: none; }
+  .passo-card-icone {
+    width: 42px; height: 42px; border-radius: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; background: var(--gold-pale);
+  }
+  .passo-card-corpo { flex: 1; min-width: 0; }
+  .passo-card-rotulo { font-size: 10.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); }
+  .passo-card-titulo { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; color: var(--titulo); line-height: 1.25; margin-top: 2px; }
+  .passo-card-texto { font-size: 13px; color: var(--text-muted); line-height: 1.45; margin-top: 4px; }
+  .passo-card-btn {
+    margin-top: 10px; border: none; border-radius: 50px; padding: 9px 16px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 13.5px; font-weight: 700;
+    background: linear-gradient(180deg, #DDBB62, var(--gold)); color: var(--brown-dark); box-shadow: 0 3px 10px rgba(201,168,76,0.3);
+  }
+  .passo-card-btn:active { transform: scale(0.97); }
+  .passo-card.alerta { border-color: var(--gold); background: linear-gradient(135deg, var(--gold-pale), var(--white) 70%); }
+  .passo-card.alerta .passo-card-icone { background: var(--gold); }
+  .passo-card.aberto { border-color: rgba(62,125,79,0.45); }
+  .passo-card.aberto .passo-card-icone { background: rgba(62,125,79,0.12); }
+  .passo-card.ok .passo-card-icone { background: rgba(62,125,79,0.14); color: #3E7D4F; font-weight: 800; }
+  [data-theme="dark"] .passo-card.ok .passo-card-icone { color: #9BE0AE; }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -246,13 +737,27 @@
   <div class="header-cross">✝</div>
   <h1>Coroinhas da Paróquia Santa Edwiges</h1>
   <p>Organização geral</p>
+  <div class="tempo-chip" id="tempo-chip" onclick="toast(this.title || '')"><span class="tempo-chip-ponto"></span><span id="tempo-nome"></span></div>
 </header>
 
-<div class="tabs" style="flex-wrap:wrap;">
-  <button class="tab active" onclick="showTab('historico', this)">Coroinhas</button>
-  <button class="tab" onclick="showTab('escala', this)">Escala</button>
-  <button class="tab tab-admin" onclick="showTab('admin', this)">Equipe</button>
-</div>
+<!-- Barra fina que aparece no topo ao rolar a página -->
+<div class="topo-mini" id="topo-mini"><span class="topo-mini-cruz">✝</span> Coroinhas · Santa Edwiges</div>
+
+<!-- Abas: barra fixa embaixo, como nos aplicativos -->
+<nav class="tabs" id="barra-abas">
+  <button class="tab active" onclick="showTab('historico', this)">
+    <span class="tab-icone"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c.5-.1 1-.2 1.5-.2 2.5 0 4.5 1.7 4.5 4.3"/></svg></span>
+    <span class="tab-nome">Coroinhas</span>
+  </button>
+  <button class="tab" onclick="showTab('escala', this)">
+    <span class="tab-icone"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 14.5l2 2 4-4"/></svg></span>
+    <span class="tab-nome">Escala</span>
+  </button>
+  <button class="tab tab-admin" onclick="showTab('admin', this)">
+    <span class="tab-icone"><svg viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6L12 3z"/><path d="M12 8.5v7M8.8 11.5h6.4"/></svg></span>
+    <span class="tab-nome">Equipe</span>
+  </button>
+</nav>
 
 <!-- Mural de avisos (aparece em todas as abas; a equipe publica em Equipe > Avisos) -->
 <div id="mural-avisos"></div>
@@ -284,6 +789,7 @@
 
 <!-- ESCALA -->
 <div id="page-escala" class="page">
+  <div id="hero-missa"></div>
   <button class="btn-ordem active" onclick="abrirMinhaEscala()" style="width:100%;margin-bottom:14px;padding:11px;font-size:14px;">👤 Minha escala — ver, desistir ou pôr na agenda</button>
   <div id="escala-semana-atual">
     <div class="loading"><div class="spinner"></div>Carregando escala...</div>
@@ -344,8 +850,17 @@
       <button class="admin-subtab" id="admin-subtab-dev" style="display:none;" onclick="showAdminTab('dev', this)">🛠 Dev</button>
     </div>
 
+    <!-- Voltar para o painel (aparece dentro de cada seção) -->
+    <div class="painel-voltar" id="painel-voltar" style="display:none;">
+      <button onclick="showAdminTab('inicio', null)">‹ Painel</button>
+      <span id="painel-titulo"></span>
+    </div>
+
+    <!-- Tela inicial do painel: cartões com resumo -->
+    <div id="admin-sub-inicio" class="admin-subpage" style="display:none;"></div>
+
     <!-- Sub-aba: Gerenciar coroinhas -->
-    <div id="admin-sub-gerenciar" class="admin-subpage active">
+    <div id="admin-sub-gerenciar" class="admin-subpage" style="display:none;">
       <!-- Detalhe de edição de coroinha -->
       <div id="admin-detalhe" style="display:none;">
         <button class="back-btn" onclick="fecharAdminDetalhe()">← Voltar</button>
@@ -369,7 +884,10 @@
         <label>Nome completo</label>
         <input type="text" id="cad-nome" placeholder="Nome">
         <label>Sexo</label>
-        <select id="cad-sexo" style="width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:15px;color:var(--text);background:var(--cream);outline:none;margin-bottom:12px;"><option value="">Selecione</option><option value="M">Masculino</option><option value="F">Feminino</option></select>
+        <div class="select-wrapper-native" style="position:relative;margin-bottom:12px;">
+          <select id="cad-sexo" style="width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:15px;color:var(--text);background:var(--cream);outline:none;appearance:none;"><option value="">Selecione</option><option value="M">Masculino</option><option value="F">Feminino</option></select>
+          <span style="position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);pointer-events:none;">▾</span>
+        </div>
         <label>Data de nascimento</label>
         <input type="date" id="cad-nasc">
         <label>Telefone do coroinha</label>
@@ -399,13 +917,14 @@
     <div id="admin-sub-funcao" class="admin-subpage" style="display:none;">
       <div class="section-title">Registrar Função</div>
       <div class="card">
+        <div class="passo"><span>1</span>Qual missa?</div>
         <div style="display:flex;gap:6px;margin-bottom:14px;">
-          <button class="btn-ordem active" id="func-modo-recente-btn" onclick="setFuncModo('recente')">Escala Recente</button>
-          <button class="btn-ordem" id="func-modo-antiga-btn" onclick="setFuncModo('antiga')">Escalas Anteriores</button>
+          <button class="btn-ordem active" id="func-modo-recente-btn" onclick="setFuncModo('recente')">Esta semana</button>
+          <button class="btn-ordem" id="func-modo-antiga-btn" onclick="setFuncModo('antiga')">Missa antiga</button>
         </div>
 
         <div id="func-painel-recente">
-          <label>Selecione a missa da escala</label>
+          <label>Missa</label>
           <div class="select-wrapper" style="position:relative;">
             <select id="func-escala-select" onchange="carregarCoroinhasEscala()" style="width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:15px;color:var(--text);background:var(--cream);outline:none;appearance:none;">
               <option value="">Selecione a missa...</option>
@@ -465,9 +984,8 @@
           </div>
         </div>
 
-        <p style="font-size:11px;color:var(--text-muted);margin:16px 0 0;">Marque a função de cada coroinha e salve tudo de uma vez.</p>
-
-        <label>Coroinhas <span id="cnt-coroinhas" class="contador" style="display:none"></span></label>
+        <div class="passo" style="margin-top:20px;"><span>2</span>Funções de cada coroinha <span id="cnt-coroinhas" class="contador" style="display:none"></span></div>
+        <div class="func-legenda">Toque em <b>🎲 Sortear</b> para preencher tudo, ou em <b>✎ Trocar</b> para escolher à mão.<br>⟲ = fez essa função na última missa · 🔒 = o sorteio não mexe nessa pessoa</div>
         <div id="escala-funcao-status" style="font-size:13px;color:var(--text-muted);padding:10px 0;display:none;"></div>
         <div class="check-lista" id="lista-check-coroinhas" style="display:none;"></div>
 
@@ -477,11 +995,14 @@
         <label>Observação (opcional)</label>
         <textarea id="func-obs" placeholder=""></textarea>
         <div id="sorteio-resumo"></div>
-        <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;"><button class="btn" id="btn-apagar-funcoes" onclick="apagarFuncoesMissa()" style="flex:1;min-width:150px;border:1.5px solid #b3402e;color:#b3402e;background:transparent;">🗑 Apagar funções da missa</button><button class="btn" id="btn-voltar-funcoes" onclick="voltarFuncoesMissa()" style="flex:1;min-width:150px;border:1.5px solid var(--brown-mid);color:var(--brown-mid);background:transparent;">↩ Voltar funções</button>
-          <button class="btn" id="btn-equilibrio" onclick="abrirModalEquilibrio()" style="flex:1;min-width:150px;border:1.5px solid var(--gold);color:var(--brown-mid);background:transparent;">📊 Equilíbrio de funções</button></div>
-        <div style="font-size:12px;color:var(--text-muted);margin:0 0 8px;">🔓 Use o cadeado de cada coroinha para travar o que você já definiu à mão: o sorteio mantém essas marcações e preenche o resto.</div>
-        <button class="btn btn-primary" id="btn-sortear-funcoes" onclick="sortearFuncoes()" style="margin-bottom:8px;background:var(--brown-mid);">🎲 Sortear funções</button>
-        <button class="btn btn-primary" id="btn-salvar-individual" onclick="salvarFuncoesIndividual()">Salvar tudo</button>
+        <details class="func-mais"><summary>⋯ Mais opções</summary>
+        <div class="func-extras"><button class="btn" id="btn-apagar-funcoes" onclick="apagarFuncoesMissa()" style="border:1.5px solid #b3402e;color:#b3402e;background:transparent;">🗑 Limpar funções</button><button class="btn" id="btn-voltar-funcoes" onclick="voltarFuncoesMissa()" style="border:1.5px solid var(--brown-mid);color:var(--brown-mid);background:transparent;">↩ Recuperar apagadas</button>
+          <button class="btn" id="btn-equilibrio" onclick="abrirModalEquilibrio()" style="border:1.5px solid var(--gold);color:var(--brown-mid);background:transparent;">📊 Quem fez cada função</button></div>
+        </details>
+        <div class="func-acoes">
+          <button class="btn" id="btn-sortear-funcoes" onclick="sortearFuncoes()">🎲 Sortear</button>
+          <button class="btn btn-primary" id="btn-salvar-individual" onclick="salvarFuncoesIndividual()">Salvar tudo</button>
+        </div>
       </div>
     </div>
 
@@ -534,7 +1055,7 @@
     <div class="modal-overlay" id="modal-equilibrio" style="display:none;align-items:flex-end;padding:0;" onclick="if(event.target===this)fecharModalEquilibrio()">
       <div class="modal-box" style="max-width:520px;width:100%;max-height:88vh;display:flex;flex-direction:column;border-radius:16px 16px 0 0;padding:16px 14px;margin:0 auto;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <div class="modal-title" style="margin:0;">📊 Equilíbrio de funções</div>
+          <div class="modal-title" style="margin:0;">📊 Quem fez cada função</div>
           <button onclick="fecharModalEquilibrio()" style="border:none;background:transparent;font-size:20px;color:var(--text-muted);cursor:pointer;padding:4px 8px;" aria-label="Fechar">✕</button>
         </div>
         <div id="modal-equilibrio-corpo" style="overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;"></div>
@@ -559,27 +1080,34 @@
     <div id="admin-sub-criar-escala" class="admin-subpage" style="display:none;">
       <div class="section-title">Criar Escala</div>
 
-      <!-- Formulário de nova escala -->
-      <div class="card" id="criar-escala-form-card">
-        <div style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:14px;">Nova escala personalizada</div>
+      <!-- Formulário de nova escala (abre e fecha) -->
+      <details class="card ce-form" id="criar-escala-form-card">
+        <summary class="ce-abrir">＋ Nova escala</summary>
+        <div class="ce-corpo">
+        <div class="ce-grupo">A missa</div>
         <label>Nome / descrição da missa</label>
-        <input type="text" id="ce-nome" placeholder="Nome da Missa">
-        <label>Data da missa</label>
-        <input type="date" id="ce-data">
-        <label>Horário</label>
-        <input type="text" id="ce-horario" placeholder="Ex: 19h">
+        <input type="text" id="ce-nome" placeholder="Ex: Crisma, Primeira Eucaristia...">
+        <div class="ce-linha">
+          <div><label>Data</label><input type="date" id="ce-data"></div>
+          <div><label>Horário</label><input type="text" id="ce-horario" placeholder="Ex: 19h"></div>
+        </div>
         <label>Limite de coroinhas</label>
-        <input type="number" id="ce-limite" placeholder="7" min="1" max="50" value="7">
-        <label>Inscrições abrem em</label>
+        <div class="ce-passo">
+          <button type="button" onclick="mudarLimiteCe(-1)" aria-label="Menos">−</button>
+          <input type="number" id="ce-limite" placeholder="7" min="1" max="50" value="7">
+          <button type="button" onclick="mudarLimiteCe(1)" aria-label="Mais">+</button>
+        </div>
+        <div class="ce-grupo">Inscrições</div>
+        <label>Abrem em</label>
         <input type="datetime-local" id="ce-abre-em">
-        <label>Inscrições fecham em</label>
+        <label>Fecham em</label>
         <input type="datetime-local" id="ce-fecha-em">
-        <p style="font-size:12px;color:var(--text-muted);margin-top:8px;line-height:1.5;">⏱ O sistema abrirá e fechará as inscrições automaticamente nos horários definidos. Você também pode abrir ou fechar manualmente a qualquer momento.</p>
-        <button class="btn btn-primary" onclick="criarEscalaEspecial()" style="margin-top:18px;">✚ Criar escala</button>
-      </div>
+        <p style="font-size:12px;color:var(--text-muted);margin-top:8px;line-height:1.5;">⏱ O sistema abre e fecha as inscrições sozinho nesses horários. Você também pode abrir ou fechar manualmente a qualquer momento.</p>
+        <button class="btn btn-primary" onclick="criarEscalaEspecial()" style="margin-top:14px;">✚ Criar escala</button>
+        </div>
+      </details>
 
       <!-- Lista de escalas especiais existentes -->
-      <div class="section-title" style="margin-top:20px;">Escalas criadas</div>
       <div id="lista-escalas-especiais">
         <div class="loading"><div class="spinner"></div>Carregando...</div>
       </div>
@@ -588,35 +1116,35 @@
     <!-- Sub-aba: Estatísticas -->
     <div id="admin-sub-stats" class="admin-subpage" style="display:none;">
       <!-- Mini-tabs: Geral / Missas Especiais -->
-      <div style="display:flex;gap:6px;margin-bottom:16px;">
-        <button class="btn-ordem active" id="stat-mini-geral" onclick="setStatMini('geral')">Geral</button>
-        <button class="btn-ordem" id="stat-mini-especiais" onclick="setStatMini('especiais')">Outras Missas</button>
-        <button class="btn-ordem" id="stat-mini-equilibrio" onclick="setStatMini('equilibrio')">Equilíbrio</button>
+      <div class="chips-rolar" style="margin-bottom:12px;">
+        <button class="btn-ordem active" id="stat-mini-geral" onclick="setStatMini('geral')">Resumo</button>
+        <button class="btn-ordem" id="stat-mini-equilibrio" onclick="setStatMini('equilibrio')">Funções</button>
         <button class="btn-ordem" id="stat-mini-presenca" onclick="setStatMini('presenca')">Presença</button>
-        <button class="btn-ordem" id="stat-mini-sumidos" onclick="setStatMini('sumidos')">Sumidos</button>
+      </div>
+      <!-- Resumo: missas da semana ou outras missas -->
+      <div class="segmento" id="stat-resumo-tipo">
+        <button id="stat-tipo-semana" class="active" onclick="setStatMini('geral')">Missas da semana</button>
+        <button id="stat-tipo-outras" onclick="setStatMini('especiais')">Outras missas</button>
       </div>
       <!-- Painel geral -->
       <div id="stat-painel-geral">
-        <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+        <div class="chips-rolar" style="margin-bottom:14px;">
           <button class="btn-ordem active" id="stat-mes-btn" onclick="setMes(0)">Este mês</button>
           <button class="btn-ordem" id="stat-mes-ant-btn" onclick="setMes(1)">Mês anterior</button>
           <button class="btn-ordem" id="stat-tudo-btn" onclick="setMes(-1)">Tudo</button>
           <button class="btn-ordem" onclick="abrirModalPdfExport()" style="background:var(--gold-pale);border-color:var(--gold);color:var(--brown-mid);font-weight:600;">&#8595; Exportar PDF</button>
         </div>
+        <div id="stat-resumo" class="stat-resumo"></div>
         <div id="stat-horarios-container"></div>
         <div class="card">
           <div style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px;">Coroinhas que mais serviram</div>
           <div id="stat-coroinhas"></div>
         </div>
-        <div class="card" style="margin-bottom:12px;">
-          <div style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px;">Tempo sem servir</div>
-          <div id="stat-inativos"></div>
-        </div>
       </div>
       <!-- Painel historico missas especiais -->
       <div id="stat-painel-equilibrio" style="display:none;"></div>
-      <div id="stat-painel-presenca" style="display:none;"></div>
       <div id="stat-painel-sumidos" style="display:none;"></div>
+      <div id="stat-painel-presenca" style="display:none;"></div>
       <div id="stat-painel-especiais" style="display:none;">
         <div id="stat-especiais-container">
           <div class="loading"><div class="spinner"></div>Carregando...</div>
@@ -861,13 +1389,24 @@ function iniciais(nome) {
   return nome.trim().split(' ').slice(0,2).map(n=>n[0].toUpperCase()).join('');
 }
 
+// Cor de cada cargo (borda da foto na lista e capa da ficha)
+function corDoCargo(c) {
+  const k = ((c && c.cargo) || '').toLowerCase();
+  if (k.includes('vice')) return '#C77A2E';
+  if (k.includes('coordenador')) return '#A8322D';
+  if (k.includes('cerimon')) return '#6B3FA0';
+  if (k.includes('equipe')) return '#2E6DA4';
+  return '#C9A84C';
+}
+
 // Retorna o HTML do avatar: foto circular se existir, iniciais caso contrário
 function avatarHtml(coroinha, classe = 'avatar') {
+  const cor = `style="--cargo:${corDoCargo(coroinha)}"`;
   if (coroinha && coroinha.foto_url) {
-    return `<div class="${classe}"><img src="${coroinha.foto_url}" alt="${coroinha.nome}" loading="lazy"></div>`;
+    return `<div class="${classe}" ${cor}><img src="${coroinha.foto_url}" alt="${coroinha.nome}" loading="lazy"></div>`;
   }
   const nome = (coroinha && coroinha.nome) ? coroinha.nome : '?';
-  return `<div class="${classe}">${iniciais(nome)}</div>`;
+  return `<div class="${classe}" ${cor}>${iniciais(nome)}</div>`;
 }
 
 // Comprime a imagem para ~200x200px via Canvas e faz upload pro Supabase Storage
@@ -990,7 +1529,7 @@ function renderAniversariantes() {
   bloco.innerHTML = `
     <div class="card" style="padding:14px 16px;border-color:var(--gold);">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
-        <span style="font-family:'Playfair Display',serif;font-size:15px;color:var(--brown-dark);">Aniversariantes de hoje</span>
+        <span style="font-family:'Playfair Display',serif;font-size:15px;color:var(--titulo);">Aniversariantes de hoje</span>
         <span class="badge" style="margin-left:auto;">${total}</span>
       </div>
       ${itens}
@@ -1155,19 +1694,26 @@ async function abrirDetalhe(id, nome, idade) {
   const coroinhaObj = coroinhas.find(x => x.id === id) || {};
   const telCoroinha = coroinhaObj.telefone || '';
   const telResp = coroinhaObj.telefone_responsavel || '';
-  const telHTML = (telCoroinha || telResp) ? `
-    <div style="margin-top:8px;display:flex;flex-direction:column;gap:4px;">
-      ${telCoroinha ? `<div style="font-size:13px;color:var(--text-muted);">Telefone: ${telCoroinha}</div>` : ''}
-      ${telResp ? `<div style="font-size:13px;color:var(--text-muted);">Responsável: ${telResp}</div>` : ''}
-    </div>` : '';
+  // Ficha em cartão: capa na cor do cargo, foto grande e contatos
+  const primeiroNome = (nome || '').split(' ')[0];
+  const zap = (tel, rotulo, texto) => {
+    const link = linkWhatsApp(tel, texto);
+    return link ? `<a class="ficha-contato" href="${link}" target="_blank" rel="noopener"><span>💬</span><span><b>${rotulo}</b><small>${tel}</small></span></a>` : '';
+  };
+  const contatos = zap(telCoroinha, primeiroNome, `Oi, ${primeiroNome}! Aqui é da equipe dos coroinhas. `) +
+                   zap(telResp, 'Responsável', `Olá! Aqui é da equipe dos coroinhas da Paróquia Santa Edwiges, sobre ${primeiroNome}. `);
+  window.scrollTo({ top: 0 });
   document.getElementById('detalhe-header').innerHTML = `
-    <div class="detail-header">
+    <div class="ficha" style="--cargo:${corDoCargo(coroinhaObj)};">
+      <div class="ficha-capa"></div>
       ${avatarHtml(coroinhaObj, 'detail-avatar')}
-      <div>
-        <div class="detail-nome">${nome}</div>
-        <div class="detail-sub">${idade ? idade + ' anos' : 'Idade não informada'}</div>
-        ${telHTML}
+      <div class="ficha-nome">${nome}</div>
+      <div class="ficha-info">
+        <span>${idade ? idade + ' anos' : 'Idade não informada'}</span>
+        ${coroinhaObj.cargo ? `<span class="ficha-cargo">${coroinhaObj.cargo}</span>` : ''}
       </div>
+      <div class="ficha-numeros" id="ficha-numeros"></div>
+      ${contatos ? `<div class="ficha-contatos">${contatos}</div>` : ''}
     </div>`;
   const el = document.getElementById('detalhe-historico');
   const elStats = document.getElementById('detalhe-stats');
@@ -1231,6 +1777,18 @@ async function abrirDetalhe(id, nome, idade) {
 
     const todasMissas = Object.values(todasMissasMap)
       .sort((a, b) => b.data_missa.localeCompare(a.data_missa));
+
+    // Números da ficha: missas servidas (só as que já aconteceram), última vez e função mais feita
+    const hojeISO = isoDia(new Date()); // dia de Brasília (o UTC já virou o dia depois das 21h)
+    const passadas = todasMissas.filter(m => m.data_missa <= hojeISO);
+    const contaFuncao = {};
+    detalheHistAll.forEach(h => h.funcao.split(',').map(f => f.trim()).filter(Boolean).forEach(f => { contaFuncao[f] = (contaFuncao[f] || 0) + 1; }));
+    const favorita = Object.entries(contaFuncao).sort((a, b) => b[1] - a[1])[0];
+    const fichaNum = document.getElementById('ficha-numeros');
+    if (fichaNum) fichaNum.innerHTML = `
+      <div><b>${passadas.length}</b><small>missa${passadas.length === 1 ? '' : 's'}</small></div>
+      <div><b>${passadas[0] ? formatarData(passadas[0].data_missa).slice(0, 5) : '—'}</b><small>última vez</small></div>
+      <div><b>${favorita ? favorita[0] : '—'}</b><small>mais faz</small></div>`;
 
     if (!todasMissas.length && !detalheHistAll.length) {
       elStats.innerHTML = '<div class="empty"><p>Nenhuma estatística ainda.</p></div>';
@@ -1396,7 +1954,7 @@ function renderListaCoroinhasFuncao() {
 
   const ordenada = lista.slice().sort((a, b) => a.nome.localeCompare(b.nome));
 
-  listaEl.className = 'lista-individual';
+  listaEl.className = 'lista-individual compacto'; // só as funções escolhidas; "Trocar" abre todas
   listaEl.innerHTML = ordenada.map(c => renderCoroinhaIndividualRow(c, funcoesPorCoroinha[c.id] || [], (ultimaFuncaoPorCoroinha || {})[c.id])).join('');
 
   cntEl.style.display = 'none';
@@ -1430,11 +1988,18 @@ function renderCoroinhaIndividualRow(c, funcoesAtuais, ultima) {
       <label class="funcao-chip-mini chip-outro-mini${outroAtual ? ' selecionada' : ''}" onclick="toggleChipOutroIndividual(this)">
         <input type="checkbox" value="__outro__" class="cb-outro-mini" ${outroAtual ? 'checked' : ''}><span class="outro-label-mini">${outroAtual ? outroAtual : '+ Outro'}</span>
       </label>
+      <button type="button" class="btn-trocar" onclick="alternarTrocar(this)"><span class="t-trocar">✎ Trocar</span><span class="t-escolher">+ Escolher função</span><span class="t-pronto">✓ Pronto</span></button>
     </div>
     <div class="campo-outro-individual" style="display:${outroAtual ? 'block' : 'none'};">
       <input type="text" class="outro-texto-individual" placeholder="Descreva a função..." value="${outroAtual.replace(/"/g, '&quot;')}" oninput="atualizarOutroLabelIndividual(this)">
     </div>
   </div>`;
+}
+
+// Abre/fecha todas as opções de função de um coroinha
+function alternarTrocar(btn) {
+  const item = btn.closest('.individual-item');
+  item.classList.toggle('aberto');
 }
 
 function atualizarChipIndividual(el) {
@@ -2057,7 +2622,9 @@ async function carregarStats() {
   }
 
   try {
-    const hist = await api('/historico_funcoes?select=coroinha_id,funcao,horario,data_missa' + filtro);
+    // "Tudo": busca em páginas (o Supabase devolve no máximo 1000 linhas por vez)
+    const hist = statMesOffset === -1 ? await buscarHistoricoCompleto()
+      : await api('/historico_funcoes?select=coroinha_id,funcao,horario,data_missa' + filtro);
 
     // Horários fixos (sem missas especiais)
     const horariosFixos = ['Sábado 17h','Domingo 7h','Domingo 9h','Domingo 17h'];
@@ -2069,6 +2636,17 @@ async function carregarStats() {
       if (!missasUnicas[chave]) missasUnicas[chave] = h;
     });
     const histDedup = Object.values(missasUnicas);
+
+    // Resumo do período (só as missas da semana; as outras missas têm a aba delas)
+    const histSemana = hist.filter(h => horariosFixos.includes(h.horario));
+    const nMissas = new Set(histSemana.map(h => h.data_missa + '|' + h.horario)).size;
+    const nCoroinhas = new Set(histSemana.map(h => h.coroinha_id)).size;
+    const nFuncoes = histSemana.reduce((t, h) => t + String(h.funcao || '').split(',').filter(f => f.trim()).length, 0);
+    const tile = (n, txt) => `<div class="stat-tile"><b>${n}</b><span>${txt}</span></div>`;
+    document.getElementById('stat-resumo').innerHTML =
+      tile(nMissas, nMissas === 1 ? 'missa' : 'missas') +
+      tile(nCoroinhas, nCoroinhas === 1 ? 'coroinha serviu' : 'coroinhas serviram') +
+      tile(nFuncoes, nFuncoes === 1 ? 'função feita' : 'funções feitas');
 
     // Para cada horário, montar ranking de coroinhas
     const container = document.getElementById('stat-horarios-container');
@@ -2106,82 +2684,11 @@ async function carregarStats() {
     histDedup.forEach(h => { cCount[h.coroinha_id]=(cCount[h.coroinha_id]||0)+1; });
     const cSorted = Object.entries(cCount).sort((a,b) => b[1]-a[1]).slice(0,5);
     const cMax = cSorted[0]?.[1] || 1;
-    document.getElementById('stat-coroinhas').innerHTML = cSorted.length ? cSorted.map(([id,v]) => {
+    document.getElementById('stat-coroinhas').innerHTML = cSorted.length ? cSorted.map(([id,v], i) => {
       const c = coroinhas.find(x => x.id === id);
       const nome = c ? c.nome : 'Desconhecido';
-      return `<div class="stat-row"><span class="stat-label">${nome}</span><div class="stat-bar-wrap"><div class="stat-bar" style="width:${Math.round(v/cMax*100)}%"></div></div><span class="stat-count">${v}</span></div>`;
+      return `<div class="stat-row stat-rank"><span class="stat-pos">${i + 1}</span><span class="stat-label">${nome}</span><div class="stat-bar-wrap"><div class="stat-bar" style="width:${Math.round(v/cMax*100)}%"></div></div><span class="stat-count">${v}</span></div>`;
     }).join('') : '<div class="stat-empty">Sem registros no período.</div>';
-
-    // Tempo sem servir — só exibe no modo "Tudo"
-    document.getElementById('stat-inativos').parentElement.style.display = statMesOffset === -1 ? 'block' : 'none';
-    if (statMesOffset === -1) try {
-      const histTudo = await api('/historico_funcoes?select=coroinha_id,data_missa&order=data_missa.desc');
-      const ultimaData = {};
-      histTudo.forEach(h => {
-        if (!ultimaData[h.coroinha_id]) ultimaData[h.coroinha_id] = h.data_missa;
-      });
-
-      const hoje = new Date();
-
-      const lista = coroinhas
-        .filter(c => !ehEquipe(c))
-        .map(c => {
-          const ultima = ultimaData[c.id];
-          const dias = ultima
-            ? Math.floor((hoje - new Date(ultima + 'T12:00:00')) / 86400000)
-            : null;
-          return { nome: c.nome, dias, ultima };
-        })
-        .filter(x => x.dias === null || x.dias >= 11)
-        .sort((a, b) => {
-          // Quem nunca serviu vai para o final
-          if (a.dias === null && b.dias === null) return a.nome.localeCompare(b.nome);
-          if (a.dias === null) return 1;
-          if (b.dias === null) return -1;
-          return b.dias - a.dias;
-        });
-
-      const maxDias = Math.max(...lista.map(x => x.dias || 0), 1);
-
-      const cor = dias => {
-        if (dias === null) return '#ccc';
-        if (dias <= 14) return '#5aac7a';   // verde — serviu recentemente
-        if (dias <= 30) return '#C9A84C';   // dourado — um mês
-        if (dias <= 60) return '#d4813a';   // laranja — dois meses
-        return '#9B3A3A';                   // vermelho — mais de dois meses
-      };
-
-      const label = dias => {
-        if (dias === null) return 'nunca serviu';
-        const sem = Math.floor(dias / 7);
-        if (sem === 0) return 'esta semana';
-        if (sem === 1) return '1 semana';
-        return sem + ' semanas';
-      };
-
-      // ordenar por semanas
-      lista.forEach(x => { x.semanas = x.dias !== null ? Math.floor(x.dias / 7) : null; });
-      lista.sort((a, b) => {
-        if (a.semanas === null && b.semanas === null) return a.nome.localeCompare(b.nome);
-        if (a.semanas === null) return 1;
-        if (b.semanas === null) return -1;
-        return b.semanas - a.semanas;
-      });
-      const maxSem = Math.max(...lista.map(x => x.semanas || 0), 1);
-
-      document.getElementById('stat-inativos').innerHTML = lista.length ? lista.map(x => `
-        <div class="stat-row" style="margin-bottom:12px;">
-          <span class="stat-label" style="min-width:130px;">${x.nome}</span>
-          <div class="stat-bar-wrap">
-            <div class="stat-bar" style="width:${x.semanas !== null ? Math.round(x.semanas/maxSem*100) : 100}%;"></div>
-          </div>
-          <span class="stat-count" style="min-width:72px;text-align:right;">${label(x.dias)}</span>
-        </div>`).join('')
-        : '<div class="stat-empty">Nenhum coroinha cadastrado.</div>';
-    } catch(e) {
-      document.getElementById('stat-inativos').innerHTML = '<div class="stat-empty">Erro ao carregar.</div>';
-    }
-
   } catch(e) {
     document.getElementById('stat-horarios-container').innerHTML = '<div class="card" style="margin-bottom:12px;"><div class="stat-empty">Erro ao carregar.</div></div>';
     document.getElementById('stat-coroinhas').innerHTML = '<div class="stat-empty">Erro ao carregar.</div>';
@@ -2192,21 +2699,23 @@ async function carregarStats() {
 let statMiniAtual = 'geral';
 
 function setStatMini(painel) {
+  // 3 subabas: Resumo (missas da semana | outras missas), Funções e Presença (sem servir + faltas)
+  if (painel === 'sumidos') painel = 'presenca';
   statMiniAtual = painel;
-  document.getElementById('stat-mini-geral').classList.toggle('active', painel === 'geral');
-  document.getElementById('stat-mini-especiais').classList.toggle('active', painel === 'especiais');
-  document.getElementById('stat-painel-geral').style.display = painel === 'geral' ? 'block' : 'none';
-  document.getElementById('stat-painel-especiais').style.display = painel === 'especiais' ? 'block' : 'none';
-  const _be = document.getElementById('stat-mini-equilibrio'); if (_be) _be.classList.toggle('active', painel === 'equilibrio');
-  const _pe = document.getElementById('stat-painel-equilibrio'); if (_pe) _pe.style.display = painel === 'equilibrio' ? 'block' : 'none';
+  const aba = painel === 'especiais' ? 'geral' : painel;
+  for (const b of ['geral', 'equilibrio', 'presenca']) document.getElementById('stat-mini-' + b).classList.toggle('active', aba === b);
+  document.getElementById('stat-resumo-tipo').style.display = aba === 'geral' ? 'flex' : 'none';
+  document.getElementById('stat-tipo-semana').classList.toggle('active', painel === 'geral');
+  document.getElementById('stat-tipo-outras').classList.toggle('active', painel === 'especiais');
+  const mostra = (id, sim) => { document.getElementById(id).style.display = sim ? 'block' : 'none'; };
+  mostra('stat-painel-geral', painel === 'geral');
+  mostra('stat-painel-especiais', painel === 'especiais');
+  mostra('stat-painel-equilibrio', painel === 'equilibrio');
+  mostra('stat-painel-sumidos', painel === 'presenca');
+  mostra('stat-painel-presenca', painel === 'presenca');
   if (painel === 'especiais') carregarStatEspeciais();
-  for (const p of ['presenca', 'sumidos']) {
-    document.getElementById('stat-mini-' + p).classList.toggle('active', painel === p);
-    document.getElementById('stat-painel-' + p).style.display = painel === p ? 'block' : 'none';
-  }
   if (painel === 'equilibrio') abrirEquilibrioStats();
-  if (painel === 'presenca') renderPresenca();
-  if (painel === 'sumidos') renderSumidos();
+  if (painel === 'presenca') { renderSumidos(); renderPresenca(); }
 }
 
 async function carregarStatEspeciais() {
@@ -2261,7 +2770,7 @@ async function carregarStatEspeciais() {
             const nome = c ? c.nome : 'Desconhecido';
             const ehMembro = ehEquipe(c);
             const equipeBadge = (r.is_equipe && ehMembro)
-              ? `<span style="font-size:10px;font-weight:600;background:var(--brown-dark);color:var(--gold-light);padding:1px 7px;border-radius:50px;margin-left:4px;">equipe</span>`
+              ? `<span class="tag-equipe">equipe</span>`
               : '';
             const funcoesReg = historico.filter(h =>
               h.coroinha_id === r.coroinha_id && h.data_missa === e.data &&
@@ -2319,6 +2828,186 @@ function toggleStatEspecial(uid, header) {
   if (chevron) chevron.style.transform = aberto ? '' : 'rotate(90deg)';
 }
 
+// ---------- Tela inicial do painel da Equipe ----------
+const TITULOS_PAINEL = {
+  gerenciar: 'Coroinhas', cadastrar: 'Novo coroinha', funcao: 'Registrar função', 'escala-admin': 'Escala da semana',
+  'criar-escala': 'Outras missas', stats: 'Estatísticas', avisos: 'Avisos e aniversários', dev: 'Dev'
+};
+const ICONES_PAINEL = {
+  escala: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 14.5l2 2 4-4"/>',
+  especial: '<path d="M12 3v18M7 8h10"/><path d="M5 21h14"/>',
+  pessoas: '<circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c.5-.1 1-.2 1.5-.2 2.5 0 4.5 1.7 4.5 4.3"/>',
+  mais: '<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c0-3.6 2.9-6 6.5-6 1.3 0 2.5.3 3.5.9"/><path d="M18 14v6M15 17h6"/>',
+  funcao: '<path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6M9 18h3"/>',
+  grafico: '<path d="M4 20h16"/><rect x="6" y="11" width="3" height="7" rx="1"/><rect x="11" y="6" width="3" height="12" rx="1"/><rect x="16" y="13" width="3" height="5" rx="1"/>',
+  sumidos: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/><path d="M11 8v3.5M11 14h.01"/>',
+  aviso: '<path d="M4 10v4h3l6 4V6L7 10H4z"/><path d="M17 9a4 4 0 010 6"/>',
+  dev: '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>'
+};
+function cartaoPainel({ id, ir, icone, cor, titulo, numero, sub, largo, extra }) {
+  return `<button class="painel-card${largo ? ' largo' : ''}" onclick="${ir}" style="--cor:${cor};">
+    <div class="painel-card-topo">
+      <span class="painel-icone"><svg viewBox="0 0 24 24">${ICONES_PAINEL[icone]}</svg></span>
+      <span class="painel-seta">›</span>
+    </div>
+    <div class="painel-card-titulo">${titulo}</div>
+    <div class="painel-numero" id="${id}-n">${numero ?? '<span class="painel-pisca"></span>'}</div>
+    <div class="painel-sub" id="${id}-s">${sub || ''}</div>
+    ${extra || ''}
+  </button>`;
+}
+
+// ---------- Painel: cartão "Próximo passo" (diz o que fazer agora) ----------
+async function preencherProximoPasso() {
+  const box = document.getElementById('pi-passo');
+  if (!box) return;
+  const cartao = (tipo, icone, titulo, texto, botao, acao) => {
+    box.className = 'passo-card ' + tipo;
+    box.innerHTML = `<div class="passo-card-icone">${icone}</div>
+      <div class="passo-card-corpo"><div class="passo-card-rotulo">Próximo passo</div>
+        <div class="passo-card-titulo">${titulo}</div>${texto ? `<div class="passo-card-texto">${texto}</div>` : ''}
+        ${botao ? `<button class="passo-card-btn" onclick="${acao}">${botao} ›</button>` : ''}</div>`;
+  };
+  try {
+    if (inscricoesAbertas()) {
+      cartao('aberto', '🟢', 'Inscrições abertas', 'Os coroinhas podem se inscrever até sábado às 15h. Depois disso, é hora de definir as funções.',
+        'Ver quem se inscreveu', "showAdminTab('escala-admin', null)");
+      return;
+    }
+    // Missas do fim de semana atual (a semana começa na sexta)
+    const semana = getSemanaKey();
+    const dataDe = h => isoDia(inicioMissaSemanal(semana, h));
+    const datas = [...new Set(MISSAS.map(dataDe))];
+    const [insc, funcs] = await Promise.all([
+      api('/escala_inscricoes?semana_key=eq.' + semana + '&select=horario'),
+      api('/historico_funcoes?data_missa=in.(' + datas.join(',') + ')&select=horario,data_missa')
+    ]);
+    const temInscritos = new Set((insc || []).map(r => r.horario));
+    const temFuncao = new Set((funcs || []).map(r => r.horario + '|' + r.data_missa));
+    const agora = Date.now();
+    const missas = MISSAS.map(h => ({ h, inicio: inicioMissaSemanal(semana, h) }))
+      .filter(m => temInscritos.has(m.h) && agora < m.inicio.getTime() + 3 * 864e5); // como no Registrar função: até 3 dias depois
+    const semFuncao = missas.filter(m => !temFuncao.has(m.h + '|' + dataDe(m.h)));
+    const vindo = semFuncao.find(m => m.inicio.getTime() > agora);
+    const passou = semFuncao.find(m => m.inicio.getTime() <= agora);
+    const ir = m => `abrirFuncaoDaMissa('${semana}','${m.h}')`;
+    if (vindo) {
+      const falta = textoFalta(vindo.inicio);
+      cartao('alerta', '✍️', `Definir as funções da missa de ${vindo.h}`,
+        `${textoQuandoMissa(vindo.inicio)}${falta ? ' · ' + falta : ''}. As inscrições já fecharam: sorteie ou escolha as funções e salve.`,
+        'Definir agora', ir(vindo));
+    } else if (passou) {
+      cartao('alerta', '📝', `Registrar as funções da missa de ${passou.h}`,
+        'A missa já aconteceu e as funções não foram salvas. Registre para o histórico e o sorteio ficarem certos.',
+        'Registrar agora', ir(passou));
+    } else {
+      const proxima = missas.find(m => m.inicio.getTime() > agora);
+      const { dow } = agoraBrasilia();
+      cartao('ok', '✓', 'Tudo em dia',
+        proxima ? `Funções definidas. Próxima missa: ${proxima.h}, ${textoQuandoMissa(proxima.inicio).toLowerCase()}. Lembre de mandar a escala no WhatsApp.`
+          : dow === 5 ? 'As inscrições abrem hoje às 15h.' : 'As inscrições da próxima semana abrem sexta às 15h.',
+        proxima ? 'Ver escala' : '', "showAdminTab('escala-admin', null)");
+    }
+  } catch (e) {
+    box.style.display = 'none';
+  }
+}
+
+// Abre o Registrar função já na missa escolhida
+async function abrirFuncaoDaMissa(semana, horario) {
+  showAdminTab('funcao', null);
+  setFuncModo('recente'); // o atalho é sempre de uma missa da semana
+  const sel = document.getElementById('func-escala-select');
+  for (let i = 0; i < 40; i++) { // espera a lista de missas carregar (até ~6s)
+    const opt = [...sel.options].find(o => { try { const v = JSON.parse(o.value); return v.semana_key === semana && v.horario === horario; } catch (e) { return false; } });
+    if (opt) { sel.value = opt.value; carregarCoroinhasEscala(); return; }
+    await new Promise(r => setTimeout(r, 150));
+  }
+}
+
+async function renderPainelInicio() {
+  const el = document.getElementById('admin-sub-inicio');
+  const ehDev = meuPerfil && meuPerfil.papel === 'dev';
+  const nome = meuPerfil && meuPerfil.usuario ? meuPerfil.usuario : 'equipe';
+  const hojeTxt = FMT_BR({ weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+  const { key: semana, isProxima } = getSemanaParaExibicao();
+  const statusEscala = inscricoesAbertas() ? '🟢 Inscrições abertas até sábado 15h'
+    : agoraBrasilia().dow === 5 ? '🔒 Abrem hoje às 15h' : isProxima ? '🔒 Abrem sexta às 15h' : '🔒 Inscrições encerradas';
+
+  el.innerHTML = `
+    <div class="painel-ola">
+      <div class="painel-ola-nome">Olá, ${nome}! 👋</div>
+      <div class="painel-ola-data">${hojeTxt.charAt(0).toUpperCase() + hojeTxt.slice(1)}</div>
+    </div>
+    <div id="pi-passo" class="passo-card carregando"></div>
+    <div class="painel-grid">
+      ${cartaoPainel({ id: 'pi-escala', ir: "showAdminTab('escala-admin', null)", icone: 'escala', cor: 'var(--lit)', largo: true, numero: '',
+        titulo: (isProxima ? 'Próxima semana' : 'Escala da semana'), sub: statusEscala, extra: '<div class="painel-missas" id="pi-escala-missas"></div><div class="painel-dica">Adicionar, tirar e marcar faltas</div>' })}
+      ${cartaoPainel({ id: 'pi-fun', ir: "showAdminTab('funcao', null)", icone: 'funcao', cor: '#2E6DA4', titulo: 'Registrar função', numero: '', sub: 'Depois que as inscrições fecham', extra: '<div class="painel-dica">Sortear e definir funções</div>' })}
+      ${cartaoPainel({ id: 'pi-esp', ir: "showAdminTab('criar-escala', null)", icone: 'especial', cor: '#8E5BC4', titulo: 'Outras missas', extra: '<div class="painel-dica">Criar, abrir e fechar</div>' })}
+      ${cartaoPainel({ id: 'pi-cor', ir: "showAdminTab('gerenciar', null)", icone: 'pessoas', cor: '#3E7D4F', titulo: 'Coroinhas',
+        numero: coroinhas.length, sub: 'cadastrados' })}
+      ${cartaoPainel({ id: 'pi-est', ir: "showAdminTab('stats', null)", icone: 'grafico', cor: '#B08A2E', titulo: 'Estatísticas' })}
+    </div>
+    <div class="painel-secao">Mais</div>
+    <div class="painel-acoes">
+      <button onclick="showAdminTab('avisos', null)"><span class="painel-icone" style="--cor:#C77A2E"><svg viewBox="0 0 24 24">${ICONES_PAINEL.aviso}</svg></span><span class="painel-acao-nome">Avisos e aniversários</span><span class="painel-badge" id="pa-aviso"></span></button>
+      <button onclick="showAdminTab('stats', null);setStatMini('presenca')"><span class="painel-icone" style="--cor:#A8322D"><svg viewBox="0 0 24 24">${ICONES_PAINEL.sumidos}</svg></span><span class="painel-acao-nome">Sem servir</span><span class="painel-badge" id="pa-sum"></span></button>
+      <button onclick="showAdminTab('cadastrar', null)"><span class="painel-icone" style="--cor:#3E7D4F"><svg viewBox="0 0 24 24">${ICONES_PAINEL.mais}</svg></span><span class="painel-acao-nome">Novo coroinha</span></button>
+      ${ehDev ? `<button onclick="showAdminTab('dev', null)"><span class="painel-icone" style="--cor:#555"><svg viewBox="0 0 24 24">${ICONES_PAINEL.dev}</svg></span>Dev</button>` : ''}
+    </div>`;
+
+  const por = (id, n, s) => {
+    const a = document.getElementById(id + '-n'), b = document.getElementById(id + '-s');
+    if (a && n !== undefined) a.innerHTML = n;
+    if (b && s !== undefined) b.innerHTML = s;
+  };
+
+  preencherProximoPasso();
+
+  // Escala da semana: vagas por missa
+  api('/escala_inscricoes?semana_key=eq.' + semana + '&select=horario,is_equipe').then(rows => {
+    const cont = {}; (rows || []).forEach(r => { if (!r.is_equipe) cont[r.horario] = (cont[r.horario] || 0) + 1; });
+    const box = document.getElementById('pi-escala-missas');
+    if (box) box.innerHTML = MISSAS.map(h => `<div class="painel-missa"><span>${h.replace('Domingo', 'Dom').replace('Sábado', 'Sáb')}</span>${htmlVagas(Math.min(cont[h] || 0, LIMITE_MISSA), LIMITE_MISSA)}</div>`).join('');
+  }).catch(() => por('pi-escala', undefined, 'Erro ao carregar'));
+
+  // Outras missas: próximas e abertas
+  carregarEscalasEspeciaisPublico().then(lista => {
+    const abertas = lista.filter(e => e._estaAberta).length;
+    por('pi-esp', lista.length, lista.length ? (abertas ? `${abertas} com inscrição aberta` : 'nenhuma aberta agora') : 'nenhuma marcada');
+  });
+
+  // Avisos no mural + aniversariantes dos próximos 7 dias
+  const periodoAntes = anivPeriodo; anivPeriodo = 'semana';
+  const aniv = aniversariantesDoPeriodo(); anivPeriodo = periodoAntes;
+  const badge = (id, txt) => { const b = document.getElementById(id); if (b) { b.textContent = txt; b.style.display = txt ? '' : 'none'; } };
+  badge('pa-aviso', aniv.length ? '🎂 ' + aniv.length : '');
+  api('/avisos?select=id,expira_em').then(av => {
+    const ativos = (av || []).filter(a => !a.expira_em || new Date(a.expira_em) > new Date()).length;
+    badge('pa-aviso', [ativos ? '📢 ' + ativos : '', aniv.length ? '🎂 ' + aniv.length : ''].filter(Boolean).join('  '));
+  }).catch(() => {});
+
+  // Sumidos (mesma regra da aba Estatísticas › Sumidos)
+  buscarHistoricoCompleto().then(hist => {
+    const ultima = {};
+    hist.forEach(h => { if (!ultima[h.coroinha_id] || h.data_missa > ultima[h.coroinha_id]) ultima[h.coroinha_id] = h.data_missa; });
+    const lim = sumidosSemanas * 7, agora = Date.now();
+    const n = coroinhas.filter(c => !ehEquipe(c)).filter(c => {
+      const u = ultima[c.id];
+      if (u) return (agora - new Date(u + 'T12:00:00-03:00')) / 864e5 >= lim;
+      return c.criado_em ? (agora - new Date(c.criado_em)) / 864e5 >= lim : true;
+    }).length;
+    badge('pa-sum', n ? String(n) : '');
+
+    // Estatísticas: missas registradas neste mês
+    const mes = isoDia(new Date()).slice(0, 7);
+    const missasMes = new Set(hist.filter(h => (h.data_missa || '').startsWith(mes)).map(h => h.data_missa + '|' + h.horario)).size;
+    const nomeMes = FMT_BR({ month: 'long' }).format(new Date());
+    por('pi-est', missasMes, `missa${missasMes === 1 ? '' : 's'} registrada${missasMes === 1 ? '' : 's'} em ${nomeMes}`);
+  }).catch(() => { por('pi-est', '—', 'Erro ao carregar'); });
+}
+
 function showAdminTab(tab, btn) {
   document.querySelectorAll('.admin-subpage').forEach(p => { p.classList.remove('active'); p.style.display = 'none'; });
   document.querySelectorAll('.admin-subtab').forEach(t => t.classList.remove('active'));
@@ -2337,9 +3026,135 @@ function showAdminTab(tab, btn) {
   }
   if (tab === 'avisos') { carregarAvisosAdmin(); renderAnivAdmin(); }
   if (tab === 'dev') { carregarContasDev(); carregarHistoricoAlteracoes(true); }
+  // "‹ Painel" no topo das seções; a tela inicial monta os cartões
+  const voltar = document.getElementById('painel-voltar');
+  if (voltar) {
+    voltar.style.display = tab === 'inicio' ? 'none' : 'flex';
+    document.getElementById('painel-titulo').textContent = TITULOS_PAINEL[tab] || '';
+  }
+  if (tab === 'inicio') renderPainelInicio();
+  if (document.getElementById('page-admin').classList.contains('active')) window.scrollTo({ top: 0 });
 }
 
+// ---------- Tempo litúrgico: a cor do site acompanha o calendário da Igreja ----------
+function pascoaDoAno(a) { // algoritmo de Meeus/Jones/Butcher
+  const b = Math.floor(a / 100), c = a % 100, d = (19 * (a % 19) + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+  const e = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - d - (c % 4)) % 7;
+  const f = d + e - 7 * Math.floor(((a % 19) + 11 * d + 22 * e) / 451) + 114;
+  return new Date(a, Math.floor(f / 31) - 1, (f % 31) + 1);
+}
+function tempoLiturgico(hoje = new Date()) {
+  const dia = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+  const ano = dia.getFullYear();
+  const mais = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const igual = (a, b) => a.getTime() === b.getTime();
+  const T = (cor, nome, sobre) => ({ cor, nome, sobre });
+
+  // Advento: 4 domingos antes do Natal
+  const natal = new Date(ano, 11, 25);
+  const domAntesNatal = mais(natal, -(natal.getDay() || 7));
+  const advento = mais(domAntesNatal, -21);
+  const cristoRei = mais(advento, -7);
+  // Batismo do Senhor (no Brasil a Epifania é no domingo entre 2 e 8 de janeiro)
+  const jan2 = new Date(ano, 0, 2);
+  const epifania = mais(jan2, (7 - jan2.getDay()) % 7);
+  const batismo = epifania.getDate() >= 7 ? mais(epifania, 1) : mais(epifania, 7);
+  // Ciclo da Páscoa
+  const pascoa = pascoaDoAno(ano);
+  const cinzas = mais(pascoa, -46), pentecostes = mais(pascoa, 49);
+
+  if (dia >= advento && dia < natal) {
+    if (igual(dia, mais(advento, 14))) return T('rosa', '3º Domingo do Advento', 'Cor rosa: domingo da alegria (Gaudete), o Natal está perto.');
+    return T('roxo', 'Tempo do Advento', 'Cor roxa: tempo de preparação e espera pelo Natal.');
+  }
+  if (dia >= natal || dia <= batismo) return T('branco', 'Tempo do Natal', 'Cor branca: celebração do nascimento de Jesus.');
+  if (dia >= cinzas && dia < pascoa) {
+    const q = Math.round((pascoa - dia) / 864e5); // dias até a Páscoa
+    if (q === 21) return T('rosa', '4º Domingo da Quaresma', 'Cor rosa: domingo da alegria (Laetare), no meio da Quaresma.');
+    if (q === 7) return T('vermelho', 'Domingo de Ramos', 'Cor vermelha: entrada de Jesus em Jerusalém e começo da Paixão.');
+    if (q === 3) return T('branco', 'Quinta-feira Santa', 'Cor branca: Ceia do Senhor.');
+    if (q === 2) return T('vermelho', 'Sexta-feira da Paixão', 'Cor vermelha: Paixão do Senhor.');
+    if (q === 1) return T('roxo', 'Sábado Santo', 'Vigília Pascal à noite.');
+    return T('roxo', q < 7 ? 'Semana Santa' : 'Quaresma', 'Cor roxa: tempo de conversão e penitência.');
+  }
+  if (igual(dia, pentecostes)) return T('vermelho', 'Pentecostes', 'Cor vermelha: o Espírito Santo, como línguas de fogo.');
+  if (dia >= pascoa && dia < pentecostes) {
+    return T('branco', igual(dia, pascoa) ? 'Domingo de Páscoa' : 'Tempo Pascal', 'Cor branca: alegria da Ressurreição.');
+  }
+  if (igual(dia, mais(pentecostes, 7))) return T('branco', 'Santíssima Trindade', 'Cor branca: solenidade da Santíssima Trindade.');
+  if (igual(dia, mais(pascoa, 60))) return T('branco', 'Corpus Christi', 'Cor branca: solenidade do Corpo e Sangue de Cristo.');
+  if (igual(dia, cristoRei)) return T('branco', 'Cristo Rei', 'Cor branca: último domingo do ano litúrgico.');
+  if (dia.getMonth() === 9 && dia.getDate() === 12) return T('branco', 'Nossa Senhora Aparecida', 'Cor branca: padroeira do Brasil.');
+  if (dia.getMonth() === 9 && dia.getDate() === 16) return T('branco', 'Santa Edwiges', 'Cor branca: festa da nossa padroeira! 🎉');
+  return T('verde', 'Tempo Comum', 'Cor verde: tempo de crescer na fé, no dia a dia.');
+}
+function aplicarTempoLiturgico() {
+  const t = tempoLiturgico();
+  const teste = new URLSearchParams(location.search).get('tempo'); // ex.: index-novo.html?tempo=verde
+  document.documentElement.dataset.tempo = teste || t.cor;
+  document.getElementById('tempo-nome').textContent = teste ? 'Prévia: ' + teste : t.nome;
+  document.getElementById('tempo-chip').title = t.sobre;
+}
+aplicarTempoLiturgico();
+
+// ---------- Janelas de baixo: arrastar para baixo fecha ----------
+// Começa a arrastar pela parte de cima da janela (onde fica a alça) ou, se a
+// janela não estiver rolada, por qualquer lugar fora de campos e botões.
+(() => {
+  let caixa = null, y0 = 0, dy = 0, t0 = 0;
+  const comecar = (alvo, y) => {
+    const box = alvo.closest && alvo.closest('.modal-box');
+    if (!box) return;
+    const topo = y - box.getBoundingClientRect().top < 48;
+    // só conta campo/botão DENTRO da janela (o fundo escuro também tem onclick)
+    const interativo = alvo.closest('input,textarea,select,button,a,label,[onclick]');
+    if (!topo && (box.scrollTop > 0 || (interativo && box.contains(interativo)))) return;
+    caixa = box; y0 = y; dy = 0; t0 = Date.now();
+  };
+  const mover = (y, ev) => {
+    if (!caixa) return;
+    if (y < y0 - 4 && dy === 0) { caixa = null; return; } // rolando para cima: deixa rolar
+    dy = Math.max(0, y - y0);
+    if (dy > 6) {
+      if (ev.cancelable) ev.preventDefault(); // não rola a página enquanto arrasta
+      caixa.classList.add('arrastando'); caixa.style.transform = `translateY(${dy}px)`;
+    }
+  };
+  document.addEventListener('touchstart', ev => comecar(ev.target, ev.touches[0].clientY), { passive: true });
+  document.addEventListener('touchmove', ev => mover(ev.touches[0].clientY, ev), { passive: false });
+  document.addEventListener('touchend', () => soltar());
+  document.addEventListener('touchcancel', () => soltar());
+  document.addEventListener('mousedown', ev => { if (ev.button === 0) comecar(ev.target, ev.clientY); });
+  document.addEventListener('mousemove', ev => { if (caixa && !(ev.buttons & 1)) { soltar(); return; } mover(ev.clientY, ev); }); // soltou fora da janela
+  document.addEventListener('mouseup', () => soltar());
+  window.addEventListener('blur', () => soltar());
+  function soltar() {
+    if (!caixa) return;
+    const box = caixa; caixa = null;
+    box.classList.remove('arrastando');
+    const rapido = dy > 40 && dy / Math.max(1, Date.now() - t0) > 0.6;
+    if (dy > 110 || rapido) {
+      const fundo = box.closest('.modal-overlay');
+      fundo.click(); // usa o fechar de cada janela (as que não podem fechar ignoram)
+      setTimeout(() => {
+        if (getComputedStyle(fundo).display === 'none') box.style.transform = '';
+        else { box.classList.add('voltando'); box.style.transform = ''; setTimeout(() => box.classList.remove('voltando'), 260); }
+      }, 30);
+    } else if (dy > 0) {
+      box.classList.add('voltando'); box.style.transform = '';
+      setTimeout(() => box.classList.remove('voltando'), 260);
+    }
+  }
+})();
+
+// Barra fina do topo: aparece quando o cabeçalho sai da tela
+window.addEventListener('scroll', () => {
+  const h = document.querySelector('header');
+  document.getElementById('topo-mini').classList.toggle('visivel', window.scrollY > (h ? h.offsetHeight : 80));
+}, { passive: true });
+
 function showTab(tab, btn) {
+  if (btn && !btn.classList.contains('active')) window.scrollTo({ top: 0 });
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   document.getElementById('page-' + tab).classList.add('active');
@@ -2356,6 +3171,8 @@ function showTab(tab, btn) {
     } else {
       document.getElementById('admin-pin-screen').style.display = 'none';
       document.getElementById('admin-painel').style.display = 'block';
+      const aberta = [...document.querySelectorAll('.admin-subpage')].some(p => p.style.display === 'block');
+      if (!aberta) showAdminTab('inicio', null);
     }
   }
 }
@@ -2552,38 +3369,25 @@ async function carregarEscala() {
     const pad = n => String(n).padStart(2,'0');
     const fmtFull = d => `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;
 
+    // Cabeçalho enxuto: uma linha com a semana e a situação das inscrições
     let statusHtml = '';
     if (padrao) {
-      statusHtml = `<div style="background:#d4edda;border:1px solid #a3d9a5;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:13px;color:#276130;font-weight:500;">
-        Inscrições abertas — até sábado às 15h
-      </div>`;
+      statusHtml = `<span class="status-pill aberta">● Abertas até sábado 15h</span>`;
     } else {
       const { dow, h: hBr, min: minBr } = agoraBrasilia();
-      let msgF = '';
+      let msgF = 'Inscrições encerradas';
       if (dow === 5 && hBr < 15) {
-        // sexta antes das 15h: mostra contagem regressiva
         const minRestantes = 15*60 - (hBr*60 + minBr);
         const h = Math.floor(minRestantes/60), m = minRestantes % 60;
-        msgF = `As inscrições abrem hoje às 15h (faltam ${h > 0 ? h+'h' : ''}${m > 0 ? m+'min' : ''}).`;
-      } else if (dow === 6 && hBr >= 15) {
-        msgF = 'Inscrições encerradas para esta semana.';
-      } else if (dow === 0) {
-        msgF = 'Inscrições encerradas — confira abaixo quem está escalado hoje.';
-      } else if (dow === 5 && hBr < 15) {
-        const minRestantes = 15*60 - (hBr*60 + minBr);
-        const h = Math.floor(minRestantes/60), m = minRestantes % 60;
-        msgF = `Inscrições abrem hoje às 15h (faltam ${h > 0 ? h+'h' : ''}${m > 0 ? m+'min' : ''}).`;
-      } else {
-        msgF = 'Inscrições encerradas.';
+        msgF = `Abrem hoje às 15h (faltam ${h > 0 ? h+'h' : ''}${m > 0 ? m+'min' : ''})`;
+      } else if (dow >= 1 && dow <= 4) {
+        msgF = 'Abrem sexta às 15h';
       }
-      statusHtml = `<div style="background:var(--gold-pale);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:13px;color:var(--text-muted);">
-        🔒 ${msgF}
-      </div>`;
+      statusHtml = `<span class="status-pill fechada">🔒 ${msgF}</span>`;
     }
 
-    const semanaLabel = isProxima
-      ? `Próxima semana · ${fmtFull(sabado)} – ${fmtFull(domingo)}`
-      : `Semana atual · ${fmtFull(sabado)} – ${fmtFull(domingo)}`;
+    const fmtCurto = d => `${pad(d.getDate())}/${pad(d.getMonth()+1)}`;
+    const semanaLabel = (isProxima ? 'Próxima semana' : 'Esta semana') + ` · ${fmtCurto(sabado)} e ${fmtCurto(domingo)}`;
 
     const blocosSemanais = renderEscalaSemana(semanaExibir, !isProxima, true);
 
@@ -2598,13 +3402,14 @@ async function carregarEscala() {
     const sextraAntesAbertura = (dowAtual === 5); // sexta (antes ou depois das 15h já cai em padrao)
     const mostrarBlocoSemanal = padrao || sextraAntesAbertura || blocosSemanais.trim() !== '';
     const htmlPadrao = mostrarBlocoSemanal
-      ? `<div class="semana-badge">${semanaLabel}</div>` + statusHtml + blocosSemanais
+      ? `<div class="escala-cabecalho"><span class="semana-badge">${semanaLabel}</span>${statusHtml}</div>` + blocosSemanais
       : '';
 
     // Escalas especiais — reutiliza a lista já carregada (sem nova chamada à API)
     const htmlEspecial = await renderEscalasEspeciaisPublico(null, escalasEspeciais);
 
     const htmlFinal = htmlPadrao + (htmlEspecial ? '<div style="margin-top:8px;">' + htmlEspecial + '</div>' : '');
+    renderProximaMissa(semanaExibir, escalasEspeciais).catch(e => console.error(e));
 
     if (!htmlFinal.trim()) {
       // Nada a mostrar: escala fechada e sem missas pendentes
@@ -2620,7 +3425,7 @@ async function carregarEscala() {
       document.getElementById('escala-semana-atual').innerHTML = `
         <div style="text-align:center;padding:40px 20px;">
           <div style="font-size:32px;margin-bottom:12px;">🔒</div>
-          <div style="font-family:'Playfair Display',serif;font-size:17px;color:var(--brown-dark);margin-bottom:8px;">Escala fechada</div>
+          <div style="font-family:'Playfair Display',serif;font-size:17px;color:var(--titulo);margin-bottom:8px;">Escala fechada</div>
           <div style="font-size:13px;color:var(--text-muted);line-height:1.6;">${msgVazia}</div>
         </div>`;
       return;
@@ -2699,7 +3504,7 @@ function renderEscalaSemana(semanaKey, isAtual, returnOnly) {
       const c = coroinhas.find(x => x.id === r.coroinha_id);
       const ehMembroReal = ehEquipe(c);
       const badge = (isEquipeMembro && ehMembroReal)
-        ? `<span style="font-size:10px;font-weight:600;background:var(--brown-dark);color:var(--gold-light);padding:2px 7px;border-radius:50px;margin-left:6px;">equipe</span>`
+        ? `<span class="tag-equipe">equipe</span>`
         : '';
       return `<div class="escala-inscrito">
         ${avatarHtml(c, 'avatar')}
@@ -2724,7 +3529,7 @@ function renderEscalaSemana(semanaKey, isAtual, returnOnly) {
            </button>
          </div>`
       : `<div class="escala-footer" style="display:flex;align-items:center;justify-content:space-between;">
-           <span style="font-size:12px;color:var(--text-muted);">${inscritos.length}/${LIMITE_MISSA} inscritos</span>
+           <span style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-muted);">${htmlVagas(Math.min(inscritos.length, LIMITE_MISSA), LIMITE_MISSA)}${inscritos.length}/${LIMITE_MISSA}</span>
            ${cheio ? '<span style="font-size:12px;font-weight:600;color:var(--danger);">✕ Lotado</span>' : ''}
          </div>`;
 
@@ -2745,6 +3550,103 @@ function renderEscalaSemana(semanaKey, isAtual, returnOnly) {
       statusHtml + blocos;
   }
   return blocos;
+}
+
+// ---------- Cartão "Próxima missa" (topo da aba Escala) ----------
+function htmlVagas(n, limite) {
+  let s = '';
+  for (let i = 0; i < limite; i++) s += `<span class="vaga${i < n ? ' cheia' : ''}"></span>`;
+  return `<span class="vagas" title="${n} de ${limite} vagas">${s}</span>`;
+}
+const FMT_BR = (op) => new Intl.DateTimeFormat('pt-BR', Object.assign({ timeZone: 'America/Sao_Paulo' }, op));
+function textoQuandoMissa(inicio) {
+  const dia = d => FMT_BR({ year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+  const hoje = new Date(), amanha = new Date(Date.now() + 864e5);
+  const hora = FMT_BR({ hour: '2-digit', minute: '2-digit' }).format(inicio).replace(/^0/, '').replace(':00', 'h').replace(':', 'h');
+  if (dia(inicio) === dia(hoje)) return 'Hoje às ' + hora;
+  if (dia(inicio) === dia(amanha)) return 'Amanhã às ' + hora;
+  const sem = FMT_BR({ weekday: 'long' }).format(inicio);
+  return sem.charAt(0).toUpperCase() + sem.slice(1) + ', ' + FMT_BR({ day: '2-digit', month: '2-digit' }).format(inicio) + ' às ' + hora;
+}
+function textoFalta(inicio) {
+  const min = Math.round((inicio - Date.now()) / 60000);
+  if (min <= 0) return null; // já começou
+  if (min < 60) return 'começa em ' + min + ' min';
+  const h = Math.floor(min / 60), m = min % 60;
+  if (h < 24) return 'faltam ' + h + 'h' + (m ? String(m).padStart(2, '0') : '');
+  const d = Math.floor(h / 24);
+  return 'faltam ' + d + (d === 1 ? ' dia' : ' dias');
+}
+
+async function renderProximaMissa(semanaExibir, especiais) {
+  const el = document.getElementById('hero-missa');
+  if (!el) return;
+  const agora = Date.now(), HORA = 3600000;
+  const candidatas = [];
+
+  // Missas da semana (a semana mostrada e, se for outra, a atual)
+  // + a semana seguinte: na sexta antes das 15h, getSemanaKey() ainda é a semana passada
+  [...new Set([getSemanaKey(), semanaExibir, getSemanaKey(new Date(Date.now() + 7 * 864e5))])].forEach(sk => {
+    MISSAS.forEach(horario => {
+      const inicio = inicioMissaSemanal(sk, horario);
+      if (inicio.getTime() + HORA < agora) return; // já terminou
+      const todos = (escalaCache[sk] || {})[horario] || [];
+      const aberta = sk === getSemanaKey() && inscricoesAbertas();
+      candidatas.push({
+        titulo: horario, inicio, limite: LIMITE_MISSA, todos, aberta,
+        espera: ((esperaCache[sk] || {})[horario] || []).length,
+        fechadaMsg: (sk === getSemanaKey() || inscricoesAbertas()) ? 'Inscrições encerradas' : 'Abrem sexta às 15h',
+        acao: `abrirModalEscala('${horario}','${sk}')`
+      });
+    });
+  });
+  // Outras missas (com hora definida)
+  (especiais || []).forEach(e => {
+    const q = inicioMissaEspecial(e);
+    if (!q.inicio || q.inicio.getTime() + HORA < agora) return;
+    candidatas.push({ titulo: e.nome, inicio: q.inicio, limite: e.limite || LIMITE_MISSA, especial: e, aberta: !!e._estaAberta,
+      fechadaMsg: e.abre_em && new Date(e.abre_em) > new Date() ? 'Abrem ' + textoQuandoMissa(new Date(e.abre_em)).toLowerCase() : 'Inscrições encerradas',
+      acao: `abrirModalEscalaEspecial('${e.id}')` });
+  });
+
+  if (!candidatas.length) { el.innerHTML = ''; return; }
+  candidatas.sort((a, b) => a.inicio - b.inicio);
+  const m = candidatas[0];
+
+  if (m.especial) { // inscritos da outra missa
+    try { m.todos = await api('/escala_especial_inscricoes?escala_especial_id=eq.' + m.especial.id + '&select=coroinha_id,is_equipe') || []; }
+    catch (e) { m.todos = []; }
+  }
+  const inscritos = m.todos.filter(r => !r.is_equipe);
+  const n = inscritos.length, cheia = n >= m.limite;
+  const falta = textoFalta(m.inicio);
+  const eu = meuNomeSalvo();
+  const euVou = eu && m.todos.some(r => r.coroinha_id === eu);
+  const euNome = eu && (coroinhas.find(c => c.id === eu) || {}).nome;
+
+  const status = m.aberta ? (cheia ? '<span class="hero-status lotada">● Lotada</span>' : '<span class="hero-status aberta">● Inscrições abertas</span>')
+                          : `<span class="hero-status fechada">🔒 ${m.fechadaMsg}</span>`;
+  const pessoas = m.todos.map(r => coroinhas.find(c => c.id === r.coroinha_id)).filter(Boolean);
+  const avatares = pessoas.length
+    ? `<div class="hero-avatares">${pessoas.slice(0, 6).map(c => avatarHtml(c, 'avatar')).join('')}${pessoas.length > 6 ? `<span class="hero-avatares-mais">+${pessoas.length - 6}</span>` : ''}</div>` : '';
+  const botao = euVou ? ''
+    : (m.aberta && !cheia) ? `<button class="hero-botao" onclick="${m.acao}">🙋 Quero servir nesta missa</button>`
+    : (m.aberta && cheia) ? `<button class="hero-botao secundario" onclick="${m.acao}">⏳ Entrar na lista de espera${m.espera ? ' (' + m.espera + ' na fila)' : ''}</button>`
+    : '';
+
+  el.innerHTML = `<div class="hero-missa">
+    <div class="hero-rotulo">Próxima missa</div>
+    <div class="hero-titulo">${m.titulo}</div>
+    <div class="hero-quando">${textoQuandoMissa(m.inicio)}</div>
+    <div class="hero-falta${falta ? '' : ' agora'}">${falta ? '⏱ ' + falta : '⛪ Acontecendo agora'}</div>
+    <div class="hero-linha">
+      <div style="display:flex;align-items:center;gap:8px;">${htmlVagas(Math.min(n, m.limite), m.limite)}<span class="vagas-texto">${cheia ? 'completa' : (m.limite - n) + (m.limite - n === 1 ? ' vaga' : ' vagas')}</span></div>
+      ${status}
+    </div>
+    ${avatares}
+    ${euVou ? `<div class="hero-eu">✓ ${euNome ? euNome.split(' ')[0] + ', você' : 'Você'} está escalado(a) nesta missa!</div>` : ''}
+    ${botao}
+  </div>`;
 }
 
 async function abrirModalEscala(horario, semanaKey) {
@@ -2903,7 +3805,7 @@ function htmlBotaoFalta(coroinhaId, dataISO, horario, missaJaComecou, tipo) {
   const h = horario.replace(/'/g, "\\'");
   return f
     ? `<button class="btn-mini marcado" onclick="alternarFalta('${coroinhaId}','${dataISO}','${h}','${f.id}','${tipo}')" title="Desmarcar falta">✗ faltou</button>`
-    : `<button class="btn-mini" onclick="alternarFalta('${coroinhaId}','${dataISO}','${h}','','${tipo}')" title="Marcar que faltou">faltou?</button>`;
+    : `<button class="btn-mini" onclick="alternarFalta('${coroinhaId}','${dataISO}','${h}','','${tipo}')" title="Marcar que faltou">Faltou</button>`;
 }
 async function alternarFalta(coroinhaId, dataISO, horario, faltaId, tipo) {
   try {
@@ -3015,7 +3917,7 @@ function renderEscalaAdmin(semanaKey, datas, historico) {
 
       const ehMembroRealAdm = ehEquipe(c);
       const badge = (isEquipeMembro && ehMembroRealAdm)
-        ? `<span style="font-size:10px;font-weight:600;background:var(--brown-dark);color:var(--gold-light);padding:2px 7px;border-radius:50px;margin-left:4px;">equipe</span>`
+        ? `<span class="tag-equipe">equipe</span>`
         : '';
 
       const btnRemover = `<button onclick="removerInscricaoAdmin('${r.id}','${semanaKey}','${horario}')" style="background:none;border:none;color:var(--danger);font-size:20px;cursor:pointer;padding:0 0 0 8px;line-height:1;flex-shrink:0;" title="Remover da escala">×</button>`;
@@ -3047,12 +3949,12 @@ function renderEscalaAdmin(semanaKey, datas, historico) {
       <div class="escala-footer" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
         <span style="font-size:12px;color:var(--text-muted);">${normais.length}/${LIMITE_MISSA} coroinhas · ${equipe.length} equipe</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button onclick="apagarFuncoesSemanal('${horario}','${dataISO}')" style="background:var(--white);color:#b3402e;border:1.5px solid #b3402e;border-radius:var(--radius-sm);padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;" title="Apagar todas as funções desta missa">🗑 Apagar funções</button>
-          <button onclick="voltarFuncoesSemanal('${horario}','${dataISO}')" style="${bkEstilo(`S|${horario}|${dataISO}`)}background:var(--white);color:var(--brown-mid);border:1.5px solid var(--brown-mid);border-radius:var(--radius-sm);padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;" title="Restaurar as funções apagadas desta missa">↩ Voltar funções</button>
-          <button onclick="copiarPorPessoaSemanal('${horario}','${semanaKey}')" style="background:var(--white);color:var(--brown-mid);border:1.5px solid var(--brown-mid);border-radius:var(--radius-sm);padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;" title="Copiar a escala listando cada pessoa com suas funções">👤 Por pessoa</button>
-          <button onclick="copiarEscalaSemanal('${horario}','${semanaKey}')" style="background:var(--white);color:var(--brown-mid);border:1.5px solid var(--gold);border-radius:var(--radius-sm);padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;" title="Copiar a escala em texto para o WhatsApp">📋 Copiar</button>
+          <button onclick="apagarFuncoesSemanal('${horario}','${dataISO}')" style="background:var(--white);color:#b3402e;border:1.5px solid #b3402e;border-radius:var(--radius-sm);padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;" title="Apagar todas as funções desta missa">🗑 Limpar funções</button>
+          <button onclick="voltarFuncoesSemanal('${horario}','${dataISO}')" style="${bkEstilo(`S|${horario}|${dataISO}`)}background:var(--white);color:var(--brown-mid);border:1.5px solid var(--brown-mid);border-radius:var(--radius-sm);padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;" title="Restaurar as funções apagadas desta missa">↩ Recuperar apagadas</button>
+          <button onclick="copiarPorPessoaSemanal('${horario}','${semanaKey}')" style="background:var(--white);color:var(--brown-mid);border:1.5px solid var(--brown-mid);border-radius:var(--radius-sm);padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;" title="Copiar a escala listando cada pessoa com suas funções">👤 Copiar por pessoa</button>
+          <button onclick="copiarEscalaSemanal('${horario}','${semanaKey}')" style="background:var(--white);color:var(--brown-mid);border:1.5px solid var(--gold);border-radius:var(--radius-sm);padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;" title="Copiar a escala em texto para o WhatsApp">📋 Copiar escala</button>
           <button onclick="abrirModalForcarEscala('${horario}','${semanaKey}')" style="background:var(--gold);color:var(--brown-dark);border:none;border-radius:var(--radius-sm);padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;">+ Coroinha</button>
-          <button onclick="abrirModalEquipeEscala('${horario}','${semanaKey}')" style="background:var(--brown-dark);color:var(--gold-light);border:none;border-radius:var(--radius-sm);padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;">+ Equipe</button>
+          <button onclick="abrirModalEquipeEscala('${horario}','${semanaKey}')" style="background:var(--brown-dark);color:var(--gold-light);border:none;border-radius:var(--radius-sm);padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;" title="Membro da equipe: não ocupa vaga de coroinha">+ Equipe (sem vaga)</button>
         </div>
       </div>
     </div>`;
@@ -3581,12 +4483,12 @@ async function carregarEscalaAdminEspeciais() {
         <div class="escala-footer" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
           <span style="font-size:12px;color:var(--text-muted);">${inscritos.length}/${e.limite} inscritos${equipe.length ? ` + ${equipe.length} equipe` : ''}</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button onclick="apagarFuncoesEspecial('${e.id}')" style="background:var(--white);color:#b3402e;border:1.5px solid #b3402e;border-radius:var(--radius-sm);padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;" title="Apagar todas as funções desta missa">🗑 Apagar funções</button>
-          <button onclick="voltarFuncoesEspecial('${e.id}')" style="${bkEstilo(`E|${e.id}`)}background:var(--white);color:var(--brown-mid);border:1.5px solid var(--brown-mid);border-radius:var(--radius-sm);padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;" title="Restaurar as funções apagadas desta missa">↩ Voltar funções</button>
-          <button onclick="copiarPorPessoaEspecial('${e.id}')" style="background:var(--white);color:var(--brown-mid);border:1.5px solid var(--brown-mid);border-radius:var(--radius-sm);padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;" title="Copiar a escala listando cada pessoa com suas funções">👤 Por pessoa</button>
-          <button onclick="copiarEscalaEspecial('${e.id}')" style="background:var(--white);color:var(--brown-mid);border:1.5px solid var(--gold);border-radius:var(--radius-sm);padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;" title="Copiar a escala em texto para o WhatsApp">📋 Copiar</button>
+            <button onclick="apagarFuncoesEspecial('${e.id}')" style="background:var(--white);color:#b3402e;border:1.5px solid #b3402e;border-radius:var(--radius-sm);padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;" title="Apagar todas as funções desta missa">🗑 Limpar funções</button>
+          <button onclick="voltarFuncoesEspecial('${e.id}')" style="${bkEstilo(`E|${e.id}`)}background:var(--white);color:var(--brown-mid);border:1.5px solid var(--brown-mid);border-radius:var(--radius-sm);padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;" title="Restaurar as funções apagadas desta missa">↩ Recuperar apagadas</button>
+          <button onclick="copiarPorPessoaEspecial('${e.id}')" style="background:var(--white);color:var(--brown-mid);border:1.5px solid var(--brown-mid);border-radius:var(--radius-sm);padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;" title="Copiar a escala listando cada pessoa com suas funções">👤 Copiar por pessoa</button>
+          <button onclick="copiarEscalaEspecial('${e.id}')" style="background:var(--white);color:var(--brown-mid);border:1.5px solid var(--gold);border-radius:var(--radius-sm);padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;" title="Copiar a escala em texto para o WhatsApp">📋 Copiar escala</button>
             <button onclick="abrirModalForcarEscalaEspecialAdmin('${e.id}')" style="background:var(--gold);color:var(--brown-dark);border:none;border-radius:var(--radius-sm);padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;">+ Coroinha</button>
-            <button onclick="abrirModalEquipeEscalaEspecialAdmin('${e.id}')" style="background:var(--brown-dark);color:var(--gold-light);border:none;border-radius:var(--radius-sm);padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;">+ Equipe</button>
+            <button onclick="abrirModalEquipeEscalaEspecialAdmin('${e.id}')" style="background:var(--brown-dark);color:var(--gold-light);border:none;border-radius:var(--radius-sm);padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;" title="Membro da equipe: não ocupa vaga de coroinha">+ Equipe (sem vaga)</button>
           </div>
         </div>
       </div>`;
@@ -3726,6 +4628,7 @@ async function carregarEscalasEspeciais() {
       const dtMissa = new Date(e.data + 'T' + String(hh).padStart(2,'0') + ':' + String(mm).padStart(2,'0') + ':00-03:00');
       return agora < dtMissa.getTime() + 24 * 60 * 60 * 1000;
     });
+    if (!lista.length) document.getElementById('criar-escala-form-card').open = true;
     if (!lista.length) {
       el.innerHTML = '<div class="empty"><div class="empty-icon"></div><p>Nenhuma escala ativa. Escalas passadas ficam no histórico em Estatísticas.</p></div>';
       return;
@@ -3789,7 +4692,7 @@ function renderEscalaEspecialAdminCard(e) {
   return `<div class="card" style="margin-bottom:12px;">
     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;">
       <div style="flex:1;min-width:0;">
-        <div style="font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--brown-dark);margin-bottom:4px;">${e.nome}</div>
+        <div style="font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--titulo);margin-bottom:4px;">${e.nome}</div>
         <div style="font-size:12px;color:var(--text-muted);"> ${dataFmt} ·  ${e.horario || '—'} · Limite: ${e.limite}</div>
         ${agendaHtml}
       </div>
@@ -3819,7 +4722,7 @@ async function carregarInscritosEscalaEspecial(escalaId) {
       const nome = c ? c.nome : 'Desconhecido';
       const ehMembro = ehEquipe(c);
       const badge = (r.is_equipe && ehMembro)
-        ? ` <span style="font-size:10px;font-weight:600;background:var(--brown-dark);color:var(--gold-light);padding:1px 6px;border-radius:50px;">equipe</span>`
+        ? ` <span class="tag-equipe">equipe</span>`
         : (r.is_equipe ? ` <span style="font-size:10px;font-weight:600;background:var(--gold-pale);color:var(--brown-mid);border:1px solid var(--gold);padding:1px 6px;border-radius:50px;">forçado</span>` : '');
       return nome + badge;
     });
@@ -3828,6 +4731,12 @@ async function carregarInscritosEscalaEspecial(escalaId) {
   } catch(err) {
     el.textContent = 'Erro ao carregar inscritos.';
   }
+}
+
+// botões − e + do limite de coroinhas
+function mudarLimiteCe(d) {
+  const el = document.getElementById('ce-limite');
+  el.value = Math.min(50, Math.max(1, (parseInt(el.value) || 7) + d));
 }
 
 async function criarEscalaEspecial() {
@@ -3857,6 +4766,7 @@ async function criarEscalaEspecial() {
     document.getElementById('ce-limite').value = '7';
     document.getElementById('ce-abre-em').value = '';
     document.getElementById('ce-fecha-em').value = '';
+    document.getElementById('criar-escala-form-card').open = false;
     await carregarEscalasEspeciaisComInscritos();
   } catch(err) {
     toast('Erro ao criar escala. Verifique a conexão.', true);
@@ -3991,7 +4901,7 @@ async function renderEscalasEspeciaisPublico(container, listaPreCarregada) {
           const c = coroinhas.find(x => x.id === r.coroinha_id);
           const ehMemPub = ehEquipe(c);
           const badgePub = (r.is_equipe && ehMemPub)
-            ? `<span style="font-size:10px;font-weight:600;background:var(--brown-dark);color:var(--gold-light);padding:2px 7px;border-radius:50px;margin-left:6px;">equipe</span>`
+            ? `<span class="tag-equipe">equipe</span>`
             : '';
           return `<div class="escala-inscrito">
             ${avatarHtml(c, 'avatar')}
@@ -4177,7 +5087,7 @@ function desbloquearAdmin() {
   adminDesbloqueado = true;
   document.getElementById('admin-pin-screen').style.display = 'none';
   document.getElementById('admin-painel').style.display = 'block';
-  showAdminTab('gerenciar', document.querySelector('.admin-subtab'));
+  showAdminTab('inicio', null);
 }
 
 async function fazerLogin() {
@@ -5669,7 +6579,7 @@ async function bkSincronizarDoBanco() {
 async function apagarComBackup(chave, rows, rotulo) {
   if (!rows.length) { toast('Essa missa não tem funções registradas', true); return false; }
   const n = new Set(rows.map(r => r.coroinha_id)).size;
-  if (!confirm('Apagar as funções de ' + n + ' coroinha(s) em ' + rotulo + '?\n\nVocê pode restaurar depois com "Voltar funções".')) return false;
+  if (!confirm('Apagar as funções de ' + n + ' coroinha(s) em ' + rotulo + '?\n\nVocê pode restaurar depois com "Recuperar apagadas".')) return false;
   const copia = rows.map(r => ({ coroinha_id: r.coroinha_id, funcao: r.funcao, horario: r.horario, data_missa: r.data_missa, observacao: r.observacao || null }));
   const bk = bkLer(); bk[chave] = { ts: Date.now(), rows: copia };
   try { localStorage.setItem(BK_FUNCOES_KEY, JSON.stringify(bk)); } catch (e) {}
@@ -5743,21 +6653,21 @@ async function renderEquilibrio(alvo) {
       .sort((a, b) => (a.u ? 1 : 0) - (b.u ? 1 : 0) || a.u.localeCompare(b.u) || a.c.nome.localeCompare(b.c.nome, 'pt-BR'));
 
     const chip = (ativo, rot, fn) => '<button class="btn-ordem' + (ativo ? ' active' : '') + '" style="flex:0 0 auto;white-space:nowrap;" onclick="' + fn + '">' + rot + '</button>';
-    let h = '<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;-webkit-overflow-scrolling:touch;">' +
+    let h = '<div class="chips-rolar eq-funcs">' +
       EQ_FUNCOES.map(f => chip(f === st.f, f, "eqSet('" + alvo + "','f','" + f + "')")).join('') + '</div>';
     h += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">' +
       (temMissa ? chip(st.escopo === 'todos', 'Todos', "eqSet('" + alvo + "','escopo','todos')") +
                   chip(st.escopo === 'inscritos', 'Inscritos da missa (' + funcListaCache.lista.length + ')', "eqSet('" + alvo + "','escopo','inscritos')") : '') +
-      chip(st.soPodem, st.soPodem ? '✓ Só quem pode' : 'Só quem pode', "eqSet('" + alvo + "','soPodem'," + (!st.soPodem) + ")") + '</div>';
+      chip(st.soPodem, st.soPodem ? '✓ Só quem pode fazer' : 'Só quem pode fazer', "eqSet('" + alvo + "','soPodem'," + (!st.soPodem) + ")") + '</div>';
     h += '<div style="font-size:13px;color:var(--text-muted);margin-bottom:8px;line-height:1.4;">Quem está há mais tempo sem fazer <strong style="color:var(--brown-mid);">' + st.f + '</strong>' +
       (st.soPodem ? ' (pelas regras do sorteio)' : '') + '. Quem nunca fez aparece primeiro.</div>';
-    h += '<div style="border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--white);">' +
+    h += '<div class="eq-lista">' +
       (linhas.length ? linhas.map(({ c, n, u }) => {
         const dias = u ? Math.floor((Date.now() - new Date(u + 'T12:00:00').getTime()) / 86400000) : null;
-        return '<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:48px;border-bottom:1px solid var(--border);' + (u ? '' : 'background:var(--gold-pale);') + '">' +
+        return '<div class="eq-linha' + (u ? '' : ' eq-nunca') + '">' + avatarHtml(c, 'avatar') +
           '<div style="flex:1;min-width:0;"><div style="font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + nomeCurtoZap(c.nome) + '</div>' +
           '<div style="font-size:12px;color:var(--text-muted);">' + (!u ? 'Nunca fez' : dias < 0 ? 'Já escalado em ' + formatarData(u) : 'Última vez ' + formatarData(u) + ' · ' + (dias === 0 ? 'hoje' : 'há ' + dias + (dias === 1 ? ' dia' : ' dias'))) + '</div></div>' +
-          '<div style="font-size:13px;font-weight:700;color:var(--brown-mid);white-space:nowrap;">' + n + '×</div></div>';
+          '<div class="eq-vezes">' + n + '×</div></div>';
       }).join('') : '<div style="padding:14px;font-size:13px;color:var(--text-muted);text-align:center;">Ninguém elegível para esta função' + (st.soPodem ? ' (confira o sexo no cadastro).' : '.') + '</div>') + '</div>';
     box.innerHTML = alvo === 'stat-painel-equilibrio' ? '<div class="card">' + h + '</div>' : h;
   } catch (e) { box.innerHTML = '<div style="color:#b3402e;font-size:13px;">Não consegui carregar o histórico.</div>'; console.error(e); }
@@ -6033,7 +6943,8 @@ async function carregarMinhaEscala() {
     const porMissa = {};
     hist.forEach(h => { const k = h.data_missa + '|' + h.horario; (porMissa[k] = porMissa[k] || { ...h, fs: [] }).fs.push(h.funcao); });
     const funcoes = Object.values(porMissa).slice(0, 6).map(h =>
-      `<div class="linha-item"><div class="info"><div class="titulo" style="font-weight:500;">${h.fs.join(', ')}</div><div class="sub">${formatarData(h.data_missa)} · ${h.horario}</div></div></div>`).join('');
+      `<div class="linha-item minha-funcao"><div class="minha-funcao-data"><b>${formatarData(h.data_missa).slice(0, 5)}</b><span>${h.horario}</span></div>
+        <div class="info">${h.fs.join(',').split(',').map(f => f.trim()).filter(Boolean).map(f => `<span class="funcao-tag">${f}</span>`).join('')}</div></div>`).join('');
 
     corpo.innerHTML = `
       <div class="section-title" style="font-size:15px;margin-bottom:6px;">Próximas missas</div>
@@ -6103,7 +7014,7 @@ async function carregarAvisosAdmin() {
       return `<div class="linha-item" style="${expirou ? 'opacity:.55;' : ''}">
         <div class="info"><div class="titulo" style="font-weight:500;white-space:pre-wrap;">${a.texto}</div>
           <div class="sub">Publicado ${formatarDataHora(a.criado_em)} · ${a.expira_em ? (expirou ? 'saiu do mural ' : 'sai do mural ') + formatarDataHora(a.expira_em) : 'fica até apagar'}</div></div>
-        <div class="acoes"><button class="btn-mini ouro" onclick="copiarAviso(${i})" title="Copiar para mandar no WhatsApp">📋 Copiar</button><button class="btn-mini perigo" onclick="apagarAviso('${a.id}')">Apagar</button></div>
+        <div class="acoes"><button class="btn-mini ouro" onclick="copiarAviso(${i})" title="Copiar para mandar no WhatsApp">📋 Copiar aviso</button><button class="btn-mini perigo" onclick="apagarAviso('${a.id}')">Apagar</button></div>
       </div>`;
     }).join('') + '</div>' : '<div class="stat-empty">Nenhum aviso publicado.</div>';
   } catch (e) {
@@ -6168,11 +7079,17 @@ function aniversariantesDoPeriodo() {
 const pad2 = n => String(n).padStart(2, '0');
 function renderAnivAdmin() {
   const lista = aniversariantesDoPeriodo();
+  const hoje0 = new Date(); hoje0.setHours(0, 0, 0, 0);
+  const falta = d => {
+    const n = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - hoje0) / 86400000);
+    return n === 0 ? '🎂 hoje' : n === 1 ? 'amanhã' : n > 1 ? 'em ' + n + ' dias' : 'já passou';
+  };
   document.getElementById('aniv-lista').innerHTML = lista.length ? lista.map(x => `
     <div class="linha-item">
       ${avatarHtml(x.c, 'avatar')}
       <div class="info"><div class="titulo">${x.c.nome}</div>
-        <div class="sub">${pad2(x.dia.getDate())}/${pad2(x.dia.getMonth() + 1)} · faz ${x.idade} anos${x.hoje ? ' · hoje 🎂' : ''}</div></div>
+        <div class="sub">${pad2(x.dia.getDate())}/${pad2(x.dia.getMonth() + 1)} · faz ${x.idade} anos</div></div>
+      <span class="aniv-falta${x.hoje ? ' hoje' : ''}">${falta(x.dia)}</span>
     </div>`).join('')
     : `<div class="stat-empty">Ninguém faz aniversário ${anivPeriodo === 'semana' ? 'nos próximos 7 dias' : 'este mês'}.</div>`;
 }
@@ -6211,10 +7128,10 @@ async function renderPresenca() {
 
     const botoes = [[30, '30 dias'], [90, '3 meses'], [0, 'Tudo']].map(([d, t]) =>
       `<button class="btn-ordem ${presencaDias === d ? 'active' : ''}" onclick="presencaDias=${d};renderPresenca()">${t}</button>`).join('');
-    el.innerHTML = `<div style="display:flex;gap:6px;margin-bottom:12px;">${botoes}</div>
+    el.innerHTML = `<div class="section-title" style="margin-top:22px;">Faltas</div>
+      <div class="chips-rolar" style="margin-bottom:12px;">${botoes}</div>
       <div class="card">
-        <div style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;">Faltas</div>
-        <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">Marque as faltas em Equipe › Escala, no botão "faltou?" ao lado de cada nome (aparece depois que a missa começa).</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">Marque as faltas em Equipe › Escala, no botão "Faltou" ao lado de cada nome (aparece depois que a missa começa).</div>
         ${lista.length ? lista.map(x => `<div class="linha-item"><div class="info"><div class="titulo">${x.nome}</div>
             <div class="sub">${x.f} falta${x.f > 1 ? 's' : ''} · serviu ${x.s} vez${x.s === 1 ? '' : 'es'} · presença ${x.pct}%</div></div>
             <span class="badge" style="${x.pct < 70 ? 'background:var(--danger);color:#fff;border-color:var(--danger);' : ''}">${x.pct}%</span></div>`).join('')
@@ -6270,14 +7187,15 @@ async function renderSumidos() {
         </div>
       </div>`;
     }).join('');
-    el.innerHTML = `<div style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">Quem não serve há mais de:</div>
-      <div style="display:flex;gap:6px;margin-bottom:12px;">${botoes}</div>
+    el.innerHTML = `<div class="section-title">Sem servir há um tempo</div>
+      <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">Quem não serve há mais de:</div>
+      <div class="chips-rolar" style="margin-bottom:12px;">${botoes}</div>
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
           <div style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.8px;">⚠ ${lista.length} coroinha${lista.length === 1 ? '' : 's'}</div>
           ${lista.length ? '<button class="btn-mini ouro" onclick="copiarSumidos()">📋 Copiar lista</button>' : ''}
         </div>
-        ${linhas || '<div class="stat-empty">Ninguém sumido. 🙌</div>'}
+        ${linhas || '<div class="stat-empty">Todo mundo serviu nesse período. 🙌</div>'}
       </div>`;
   } catch (e) {
     console.error(e);
@@ -6362,7 +7280,11 @@ function mostrarAbaDev(sim) {
   const b = document.getElementById('admin-subtab-dev');
   if (b) b.style.display = sim ? '' : 'none';
   const pag = document.getElementById('admin-sub-dev');
-  if (!sim && pag && pag.style.display === 'block') showAdminTab('gerenciar', document.querySelector('.admin-subtab'));
+  if (!sim && pag && pag.style.display === 'block') showAdminTab('inicio', null);
+  // cartão Dev aparece/some na tela inicial: só remonta se isso mudou (renovar o login não recarrega tudo)
+  const ini = document.getElementById('admin-sub-inicio');
+  if (ini && ini.style.display === 'block' && mostrarAbaDev.ultimo !== !!sim) renderPainelInicio();
+  mostrarAbaDev.ultimo = !!sim;
 }
 
 // Chamado a cada login/renovação: descobre o papel e se a conta ainda está ativa.
