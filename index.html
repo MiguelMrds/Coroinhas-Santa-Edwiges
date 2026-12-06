@@ -323,6 +323,7 @@
       <input type="password" id="login-senha" autocomplete="current-password" placeholder="Senha" style="width:100%;max-width:320px;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:15px;color:var(--text);background:var(--cream);outline:none;margin-bottom:10px;" onkeydown="if(event.key==='Enter')fazerLogin()">
       <p id="pin-erro" style="color:var(--danger);font-size:13px;min-height:18px;margin-bottom:8px;"></p>
       <button class="btn btn-primary" id="btn-login" onclick="fazerLogin()" style="width:100%;max-width:320px;">Entrar</button>
+      <p style="font-size:12px;color:var(--text-muted);margin:12px auto 0;max-width:320px;line-height:1.5;">Primeiro acesso? Use o código que você recebeu no lugar da senha.</p>
     </div>
   </div>
 
@@ -629,14 +630,13 @@
       <div class="card">
         <label>Usuário</label>
         <input type="text" id="dev-novo-usuario" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ex: joao.silva">
-        <label>Senha provisória</label>
-        <input type="text" id="dev-novo-senha" autocomplete="off" placeholder="mínimo 6 caracteres">
         <label>Papel</label>
         <select id="dev-novo-papel" style="width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:15px;color:var(--text);background:var(--cream);outline:none;">
           <option value="equipe">Equipe</option>
           <option value="dev">Dev</option>
         </select>
         <button class="btn btn-primary" id="dev-btn-criar" onclick="criarContaDev()">✚ Criar conta</button>
+        <p style="font-size:12px;color:var(--text-muted);margin-top:10px;line-height:1.5;">O site gera um código de 6 números para você mandar à pessoa. No primeiro acesso ela entra com o usuário e o código e cria a senha dela.</p>
       </div>
       <div id="dev-contas"></div>
 
@@ -773,6 +773,37 @@
   </div>
 </div>
 
+<!-- Código de primeiro acesso (aba Dev) -->
+<div class="modal-overlay" id="modal-codigo" style="display:none;z-index:210;">
+  <div class="modal-box" style="max-width:360px;text-align:center;">
+    <div class="modal-title" id="modal-codigo-titulo"></div>
+    <p style="font-size:13px;color:var(--text-muted);margin:6px 0 10px;">Código de primeiro acesso:</p>
+    <div id="modal-codigo-numero" style="font-size:34px;font-weight:700;letter-spacing:6px;color:var(--brown-mid);margin-bottom:10px;"></div>
+    <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;line-height:1.5;">Ele só aparece agora. Mande para a pessoa: ela entra com o usuário e esse código e cria a senha dela.</p>
+    <button class="btn btn-primary" style="margin-top:0;" onclick="copiarCodigoAcesso()">📋 Copiar mensagem para o WhatsApp</button>
+    <div class="modal-btns" style="margin-top:12px;">
+      <button class="btn-outline btn-sm" onclick="document.getElementById('modal-codigo').style.display='none'">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Primeiro acesso: criar a senha (não dá para fechar sem criar ou sair) -->
+<div class="modal-overlay" id="modal-criar-senha" style="display:none;z-index:220;">
+  <div class="modal-box" style="max-width:360px;">
+    <div class="modal-title">Crie sua senha</div>
+    <p style="font-size:13px;color:var(--text-muted);margin:6px 0 14px;line-height:1.5;">Bem-vindo(a), <b id="criar-senha-usuario"></b>! Você entrou com o código de primeiro acesso. Agora crie a sua senha para os próximos logins.</p>
+    <label>Nova senha</label>
+    <input type="password" id="criar-senha-1" autocomplete="new-password" placeholder="mínimo 6 caracteres">
+    <label>Repita a senha</label>
+    <input type="password" id="criar-senha-2" autocomplete="new-password" onkeydown="if(event.key==='Enter')salvarNovaSenha()">
+    <p id="criar-senha-erro" style="color:var(--danger);font-size:13px;min-height:18px;margin:8px 0 4px;"></p>
+    <button class="btn btn-primary" id="criar-senha-btn" style="margin-top:0;" onclick="salvarNovaSenha()">Salvar senha</button>
+    <div class="modal-btns" style="margin-top:12px;">
+      <button class="btn-outline btn-sm" onclick="document.getElementById('modal-criar-senha').style.display='none';sairAdmin()">Sair</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -781,7 +812,7 @@ const SUPA_STORAGE = 'https://gehccrknzobcurclbnpt.supabase.co/storage/v1/object
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdlaGNjcmtuem9iY3VyY2xibnB0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkyOTA1ODksImV4cCI6MjA5NDg2NjU4OX0.7cb1EbKn_XtOTM6PkxxoktQV7qGtYQ7kd_okJ9jhUVA';
 const HEADERS = { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' };
 const HEADERS_DELETE = { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' };
-let authToken = null, authTimer = null; // login da equipe (ver LOGIN DO ADMIN)
+let authToken = null, authTimer = null, authVenceEm = 0; // login da equipe (ver LOGIN DO ADMIN)
 let meuPerfil = null; // { user_id, usuario, papel: 'dev'|'equipe', ativo } da conta logada
 
 async function api(path, method='GET', body=null, jaRenovou=false) {
@@ -4126,10 +4157,12 @@ function aplicarSessao(s) {
   HEADERS.Authorization = 'Bearer ' + authToken;
   HEADERS_DELETE.Authorization = 'Bearer ' + authToken;
   try { localStorage.setItem('coroinhas_refresh', s.refresh_token); } catch (e) {}
+  const validade = Math.max(60, (s.expires_in || 3600) - 120);
+  authVenceEm = Date.now() + validade * 1000;
   clearTimeout(authTimer);
-  authTimer = setTimeout(renovarSessao, Math.max(60, (s.expires_in || 3600) - 120) * 1000);
-}
+  authTimer = setTimeout(renovarSessao, validade * 1000);
   carregarMeuPerfil(s); // papel (dev/equipe) e se a conta continua ativa
+}
 
 async function pedirToken(grant, body) {
   const r = await fetch(SUPA_AUTH + '/token?grant_type=' + grant, {
@@ -4164,16 +4197,32 @@ async function fazerLogin() {
   } finally { btn.disabled = false; }
 }
 
-async function renovarSessao() {
+// O login fica guardado neste navegador (localStorage) até clicar em Sair ou
+// limpar os dados do site. Fechar a página ou o navegador não desloga.
+let renovando = null; // várias chamadas ao mesmo tempo usam a mesma renovação
+function renovarSessao() {
+  if (!renovando) renovando = renovarSessaoAgora().finally(() => { renovando = null; });
+  return renovando;
+}
+
+async function renovarSessaoAgora(tentativa = 0) {
   let rt = null;
   try { rt = localStorage.getItem('coroinhas_refresh'); } catch (e) {}
   if (!rt) return sairAdmin();
   try { aplicarSessao(await pedirToken('refresh_token', { refresh_token: rt })); adminDesbloqueado = true; }
   catch (e) {
+    let atual = null; try { atual = localStorage.getItem('coroinhas_refresh'); } catch (x) {}
+    // Outra aba já renovou com esse mesmo código: usa o novo em vez de sair.
+    if (atual && atual !== rt && tentativa < 2) return renovarSessaoAgora(tentativa + 1);
     if (e.status === 400 || e.status === 401 || e.status === 403 || e.status === 422) sairAdmin(); // sessão inválida: pede login
     else { clearTimeout(authTimer); authTimer = setTimeout(renovarSessao, 30000); } // sem internet/instabilidade: mantém e tenta de novo
   }
 }
+
+// Celular/aba parados: o timer atrasa. Ao voltar para a página, renova se já venceu.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && authToken && Date.now() >= authVenceEm) renovarSessao();
+});
 
 function sairAdmin() {
   authToken = null; adminDesbloqueado = false;
@@ -4190,7 +4239,14 @@ function atualizarDots() {} // resto do antigo teclado de PIN (não usado)
 // Mantém o login neste navegador até clicar em Sair
 (async () => {
   let rt = null; try { rt = localStorage.getItem('coroinhas_refresh'); } catch (e) {}
-  if (rt) { await renovarSessao(); if (authToken) adminDesbloqueado = true; }
+  if (rt) {
+    await renovarSessao();
+    if (authToken) {
+      adminDesbloqueado = true;
+      // Se a pessoa já abriu a aba Equipe enquanto o login era restaurado, abre o painel
+      if (document.getElementById('page-admin').classList.contains('active')) desbloquearAdmin();
+    }
+  }
 })();
 // ===================== FIM LOGIN DO ADMIN =====================
 
@@ -6323,6 +6379,66 @@ async function carregarMeuPerfil(s) {
     return;
   }
   mostrarAbaDev(!!(meuPerfil && meuPerfil.papel === 'dev'));
+  if (meuPerfil && meuPerfil.trocar_senha) abrirCriarSenha();
+}
+
+// ---------- Primeiro acesso: criar a própria senha ----------
+function abrirCriarSenha() {
+  if (document.getElementById('modal-criar-senha').style.display === 'flex') return; // já aberto (renovação do login)
+  document.getElementById('criar-senha-usuario').textContent = meuPerfil ? meuPerfil.usuario : '';
+  document.getElementById('criar-senha-1').value = '';
+  document.getElementById('criar-senha-2').value = '';
+  document.getElementById('criar-senha-erro').textContent = '';
+  document.getElementById('modal-criar-senha').style.display = 'flex';
+  setTimeout(() => document.getElementById('criar-senha-1').focus(), 100);
+}
+
+async function salvarNovaSenha() {
+  const s1 = document.getElementById('criar-senha-1').value;
+  const s2 = document.getElementById('criar-senha-2').value;
+  const erro = document.getElementById('criar-senha-erro');
+  if (s1.length < 6) { erro.textContent = 'A senha precisa ter pelo menos 6 caracteres.'; return; }
+  if (/^\d{6}$/.test(s1)) { erro.textContent = 'Não use só 6 números: misture letras e números.'; return; }
+  if (s1 !== s2) { erro.textContent = 'As duas senhas não são iguais.'; return; }
+  const btn = document.getElementById('criar-senha-btn'); btn.disabled = true; erro.textContent = '';
+  try {
+    // a própria pessoa troca a senha dela (Supabase Auth, com o login dela)
+    const r = await fetch(SUPA_AUTH + '/user', {
+      method: 'PUT',
+      headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + authToken, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: s1 })
+    });
+    if (!r.ok) {
+      const j = await r.json().catch(() => ({}));
+      const msg = j.error_code === 'same_password' ? 'Escolha uma senha diferente do código.'
+        : j.error_code === 'weak_password' ? 'Senha fraca demais. Tente outra.'
+        : (r.status === 401 ? 'Sua sessão expirou. Saia e entre de novo com o código.' : 'Não foi possível salvar. Tente de novo.');
+      throw new Error(msg);
+    }
+    await api('/rpc/senha_criada', 'POST', {});
+    if (meuPerfil) meuPerfil.trocar_senha = false;
+    document.getElementById('modal-criar-senha').style.display = 'none';
+    toast('✓ Senha criada! Use ela nos próximos logins.');
+  } catch (e) { erro.textContent = e.message; }
+  finally { btn.disabled = false; }
+}
+
+// ---------- Código de primeiro acesso (aba Dev) ----------
+let codigoAcesso = null; // { usuario, codigo }
+function mostrarCodigoAcesso(usuario, codigo, novo) {
+  codigoAcesso = { usuario, codigo };
+  document.getElementById('modal-codigo-titulo').textContent = (novo ? '✓ Conta criada: ' : '🔑 Novo código: ') + usuario;
+  document.getElementById('modal-codigo-numero').textContent = codigo;
+  document.getElementById('modal-codigo').style.display = 'flex';
+}
+function copiarCodigoAcesso() {
+  if (!codigoAcesso) return;
+  const site = location.origin + location.pathname;
+  copiarTexto('🔐 *Acesso da equipe dos coroinhas*\n\n' +
+    'Usuário: ' + codigoAcesso.usuario + '\n' +
+    'Código de primeiro acesso: ' + codigoAcesso.codigo + '\n\n' +
+    'Entre em ' + site + ' → aba *Equipe*, use o código no lugar da senha e crie a sua senha.',
+    'Mensagem copiada! Cole no WhatsApp.');
 }
 
 async function chamarContas(dados, jaRenovou) {
@@ -6350,9 +6466,9 @@ async function carregarContasDev() {
       const souEu = p.user_id === eu;
       return `<div class="linha-item" style="${p.ativo ? '' : 'opacity:.55;'}">
         <div class="info"><div class="titulo">${p.usuario}${souEu ? ' (você)' : ''}</div>
-          <div class="sub">${p.papel === 'dev' ? '🛠 dev' : 'equipe'} · ${p.ativo ? 'ativa' : 'desativada'}${p.criado_em ? ' · desde ' + formatarData(p.criado_em.slice(0, 10)) : ''}</div></div>
+          <div class="sub">${p.papel === 'dev' ? '🛠 dev' : 'equipe'} · ${p.ativo ? (p.trocar_senha ? 'aguardando 1º acesso' : 'ativa') : 'desativada'}${p.criado_em ? ' · desde ' + formatarData(p.criado_em.slice(0, 10)) : ''}</div></div>
         <div class="acoes">
-          <button class="btn-mini" onclick="trocarSenhaDev(${i})">🔑 Senha</button>
+          ${souEu ? '' : `<button class="btn-mini" onclick="trocarSenhaDev(${i})">🔑 Novo código</button>`}
           ${souEu ? '' : `<button class="btn-mini" onclick="mudarPapelDev(${i})">${p.papel === 'dev' ? '→ equipe' : '→ dev'}</button>
           <button class="btn-mini ${p.ativo ? 'perigo' : 'ouro'}" onclick="alternarAtivoDev(${i})">${p.ativo ? 'Desativar' : 'Ativar'}</button>`}
         </div>
@@ -6372,16 +6488,15 @@ async function carregarContasDev() {
 
 async function criarContaDev() {
   const usuario = document.getElementById('dev-novo-usuario').value.trim().toLowerCase();
-  const senha = document.getElementById('dev-novo-senha').value;
   const papel = document.getElementById('dev-novo-papel').value;
-  if (!usuario || !senha) { toast('Preencha usuário e senha.', true); return; }
+  if (!usuario) { toast('Preencha o usuário.', true); return; }
   const btn = document.getElementById('dev-btn-criar'); btn.disabled = true;
   try {
-    await chamarContas({ acao: 'criar', usuario, senha, papel });
+    const r = await chamarContas({ acao: 'criar', usuario, papel });
     document.getElementById('dev-novo-usuario').value = '';
-    document.getElementById('dev-novo-senha').value = '';
     document.getElementById('dev-novo-papel').value = 'equipe';
-    toast('✓ Conta "' + usuario + '" criada.');
+    if (r.codigo) mostrarCodigoAcesso(usuario, r.codigo, true);
+    else toast('Conta criada, mas a função "contas" no Supabase é a antiga: publique a nova.', true);
     carregarContasDev(); carregarHistoricoAlteracoes(true);
   } catch (e) { toast(e.message, true); }
   finally { btn.disabled = false; }
@@ -6389,10 +6504,13 @@ async function criarContaDev() {
 
 async function trocarSenhaDev(i) {
   const p = devContas[i]; if (!p) return;
-  const senha = prompt('Nova senha para "' + p.usuario + '" (mínimo 6 caracteres):');
-  if (!senha) return;
-  try { await chamarContas({ acao: 'senha', user_id: p.user_id, senha }); toast('✓ Senha de "' + p.usuario + '" trocada.'); }
-  catch (e) { toast(e.message, true); }
+  if (!confirm('Gerar um novo código para "' + p.usuario + '"?\nA senha atual dessa pessoa deixa de funcionar e ela vai criar outra no próximo login.')) return;
+  try {
+    const r = await chamarContas({ acao: 'senha', user_id: p.user_id });
+    if (r.codigo) mostrarCodigoAcesso(p.usuario, r.codigo, false);
+    else toast('A função "contas" no Supabase é a antiga: publique a nova.', true);
+    carregarContasDev();
+  } catch (e) { toast(e.message, true); }
 }
 
 async function mudarPapelDev(i) {

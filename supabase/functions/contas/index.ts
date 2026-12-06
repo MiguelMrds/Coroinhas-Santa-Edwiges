@@ -1,12 +1,16 @@
-// Edge Function "contas" — criar conta, trocar senha, ativar/desativar e mudar papel.
+// Edge Function "contas" — criar conta, novo código de acesso, ativar/desativar e mudar papel.
 // Só funciona para quem está logado com papel "dev" (tabela perfis).
+//
+// Contas novas e "novo código" recebem um código de 6 números como senha
+// provisória; no primeiro acesso o site obriga a pessoa a criar a senha dela
+// (coluna perfis.trocar_senha, ver supabase/primeiro-acesso.sql).
 //
 // Por que existe: criar conta e trocar a senha de outra pessoa exigem a chave
 // secreta (service_role) do Supabase, que nunca pode ficar no site. Ela só
 // existe aqui dentro, no servidor do Supabase.
 //
-// Como publicar (uma vez): Supabase → Edge Functions → Deploy a new function →
-// "Via Editor" → nome: contas → colar este arquivo → Deploy.
+// Como publicar: Supabase → Edge Functions → contas → Code → colar este
+// arquivo inteiro no lugar do antigo → Deploy.
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -20,6 +24,13 @@ const BANIDO = '876000h'; // ~100 anos = conta desativada
 
 function resposta(status: number, corpo: unknown) {
   return new Response(JSON.stringify(corpo), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
+}
+
+// Código de primeiro acesso: 6 números aleatórios
+function gerarCodigo() {
+  const n = new Uint32Array(1);
+  crypto.getRandomValues(n);
+  return String(n[0] % 1000000).padStart(6, '0');
 }
 
 Deno.serve(async (req) => {
@@ -43,7 +54,6 @@ Deno.serve(async (req) => {
     if (!eu || eu.papel !== 'dev' || !eu.ativo) return resposta(403, { erro: 'Só o dev pode fazer isso.' });
 
     const b = await req.json();
-    const senhaOk = (s: unknown) => typeof s === 'string' && s.length >= 6;
     const naoEuMesmo = () => b.user_id && b.user_id !== user.id;
 
     switch (b.acao) {
@@ -52,27 +62,31 @@ Deno.serve(async (req) => {
         if (!/^[a-z0-9._-]{3,30}$/.test(usuario)) {
           return resposta(400, { erro: 'Usuário: 3 a 30 letras minúsculas, números, ponto, traço ou _ (sem espaço e sem acento).' });
         }
-        if (!senhaOk(b.senha)) return resposta(400, { erro: 'A senha precisa ter pelo menos 6 caracteres.' });
+        const codigo = gerarCodigo();
         const { data, error } = await admin.auth.admin.createUser({
-          email: usuario + DOMINIO, password: b.senha, email_confirm: true, user_metadata: { usuario },
+          email: usuario + DOMINIO, password: codigo, email_confirm: true, user_metadata: { usuario },
         });
         if (error) {
           const jaExiste = /already|registered|exists/i.test(error.message);
           return resposta(400, { erro: jaExiste ? 'Já existe uma conta com esse usuário.' : error.message });
         }
-        // o perfil "equipe" é criado pelo gatilho do banco; aqui só ajusta o papel se pediu dev
-        if (b.papel === 'dev') {
-          await comoDev.from('perfis').update({ papel: 'dev' }).eq('user_id', data.user.id);
-        }
-        return resposta(200, { ok: true });
+        // o perfil é criado pelo gatilho do banco; aqui marca "criar senha" e o papel
+        const r = await comoDev.from('perfis')
+          .update({ trocar_senha: true, papel: b.papel === 'dev' ? 'dev' : 'equipe' })
+          .eq('user_id', data.user.id);
+        if (r.error) return resposta(400, { erro: 'Conta criada, mas: ' + r.error.message });
+        return resposta(200, { ok: true, codigo });
       }
 
       case 'senha': {
+        // novo código de primeiro acesso (para quem esqueceu a senha)
         if (!b.user_id) return resposta(400, { erro: 'Conta não informada.' });
-        if (!senhaOk(b.senha)) return resposta(400, { erro: 'A senha precisa ter pelo menos 6 caracteres.' });
-        const { error } = await admin.auth.admin.updateUserById(b.user_id, { password: b.senha });
+        const codigo = gerarCodigo();
+        const { error } = await admin.auth.admin.updateUserById(b.user_id, { password: codigo });
         if (error) return resposta(400, { erro: error.message });
-        return resposta(200, { ok: true });
+        const r = await comoDev.from('perfis').update({ trocar_senha: true }).eq('user_id', b.user_id);
+        if (r.error) return resposta(400, { erro: r.error.message });
+        return resposta(200, { ok: true, codigo });
       }
 
       case 'ativo': {
