@@ -656,19 +656,41 @@ const SUPA_STORAGE = 'https://gehccrknzobcurclbnpt.supabase.co/storage/v1/object
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdlaGNjcmtuem9iY3VyY2xibnB0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkyOTA1ODksImV4cCI6MjA5NDg2NjU4OX0.7cb1EbKn_XtOTM6PkxxoktQV7qGtYQ7kd_okJ9jhUVA';
 const HEADERS = { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' };
 const HEADERS_DELETE = { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' };
+let authToken = null, authTimer = null; // login da equipe (ver LOGIN DO ADMIN)
 
-async function api(path, method='GET', body=null) {
+async function api(path, method='GET', body=null, jaRenovou=false) {
   const headers = (method === 'DELETE' || method === 'PATCH') ? HEADERS_DELETE : HEADERS;
   const opts = { method, headers };
   if (body) opts.body = JSON.stringify(body);
   const r = await fetch(SUPA_URL + path, opts);
+  // Celular parado por mais de 1h: o login da equipe vence e o timer de renovação
+  // não roda. Renova e tenta de novo uma vez, em vez de falhar.
+  if (r.status === 401 && authToken && !jaRenovou) {
+    await renovarSessao();
+    if (authToken) return api(path, method, body, true);
+  }
   if (!r.ok) {
     const errText = await r.text();
     console.error('Supabase error:', method, path, r.status, errText);
     throw new Error(errText);
   }
   if (r.status === 204 || method === 'DELETE' || method === 'PATCH') return null;
-  return r.json();
+  return limparTextosBanco(await r.json());
+}
+
+// Tudo que vem do banco é exibido com innerHTML. Para um nome como
+// <img onerror=...> não virar código na página, troca os caracteres que
+// abrem HTML por sinais parecidos (nomes reais nunca têm esses caracteres).
+const TROCAS_HTML = { '<': '‹', '>': '›', '"': '”', '`': '´' };
+function limparTextosBanco(v) {
+  if (typeof v === 'string') return v.replace(/[<>"`]/g, ch => TROCAS_HTML[ch]);
+  if (Array.isArray(v)) return v.map(limparTextosBanco);
+  if (v && typeof v === 'object') {
+    const o = {};
+    for (const k in v) o[k] = limparTextosBanco(v[k]);
+    return o;
+  }
+  return v;
 }
 
 function toast(msg, err=false) {
@@ -731,6 +753,12 @@ function formatarData(d) {
   if (!d) return '';
   const [y,m,dia] = d.split('-');
   return dia+'/'+m+'/'+y;
+}
+
+// Quem é da equipe (não conta no limite das missas). Um lugar só para manter a lista.
+const CARGOS_EQUIPE = ['equipe', 'coordenador', 'vice-coordenador', 'vice coordenador', 'cerimonário', 'cerimonario'];
+function ehEquipe(c) {
+  return !!(c && c.cargo && CARGOS_EQUIPE.some(k => c.cargo.toLowerCase().includes(k)));
 }
 
 let coroinhas = [];
@@ -1937,8 +1965,6 @@ async function carregarStats() {
       });
 
       const hoje = new Date();
-      const CARGOS_EQUIPE = ['equipe', 'coordenador', 'vice-coordenador', 'vice coordenador', 'cerimonário', 'cerimonario'];
-      const ehEquipe = c => c.cargo && CARGOS_EQUIPE.some(k => c.cargo.toLowerCase().includes(k));
 
       const lista = coroinhas
         .filter(c => !ehEquipe(c))
@@ -2070,8 +2096,7 @@ async function carregarStatEspeciais() {
         ? todos.map(r => {
             const c = coroinhas.find(x => x.id === r.coroinha_id);
             const nome = c ? c.nome : 'Desconhecido';
-            const CARGOS_EQ = ['equipe', 'coordenador', 'vice-coordenador', 'vice coordenador', 'cerimonário', 'cerimonario'];
-            const ehMembro = c && c.cargo && CARGOS_EQ.some(k => c.cargo.toLowerCase().includes(k));
+            const ehMembro = ehEquipe(c);
             const equipeBadge = (r.is_equipe && ehMembro)
               ? `<span style="font-size:10px;font-weight:600;background:var(--brown-dark);color:var(--gold-light);padding:1px 7px;border-radius:50px;margin-left:4px;">equipe</span>`
               : '';
@@ -2473,8 +2498,7 @@ function renderEscalaSemana(semanaKey, isAtual, returnOnly) {
 
     const renderLinha = (r, isEquipeMembro) => {
       const c = coroinhas.find(x => x.id === r.coroinha_id);
-      const CARGOS_EQUIPE_R = ['equipe', 'coordenador', 'vice-coordenador', 'vice coordenador', 'cerimonário', 'cerimonario'];
-      const ehMembroReal = c && c.cargo && CARGOS_EQUIPE_R.some(k => c.cargo.toLowerCase().includes(k));
+      const ehMembroReal = ehEquipe(c);
       const badge = (isEquipeMembro && ehMembroReal)
         ? `<span style="font-size:10px;font-weight:600;background:var(--brown-dark);color:var(--gold-light);padding:2px 7px;border-radius:50px;margin-left:6px;">equipe</span>`
         : '';
@@ -2531,8 +2555,6 @@ async function abrirModalEscala(horario, semanaKey) {
 
   document.getElementById('modal-escala-titulo').textContent = horario;
   const sel = document.getElementById('modal-escala-nome');
-  const CARGOS_EQUIPE = ['equipe', 'coordenador', 'vice-coordenador', 'vice coordenador', 'cerimonário', 'cerimonario'];
-  const ehEquipe = c => c.cargo && CARGOS_EQUIPE.some(k => c.cargo.toLowerCase().includes(k));
 
   sel.innerHTML = '<option value="">Selecione seu nome...</option>' +
     coroinhas
@@ -2553,6 +2575,18 @@ function fecharModalEscala() {
   document.getElementById('modal-escala').style.display = 'none';
   escalaModalHorario = null;
   escalaModalSemana = null;
+}
+
+// Depois de gravar uma inscrição, diz se ela sobrou (missa passou do limite ou a
+// pessoa já estava inscrita). `linhas` vem ordenada por created_at e id, então dois
+// celulares que gravaram ao mesmo tempo chegam à mesma conclusão: fica quem chegou primeiro.
+function inscricaoSobrando(linhas, minha, limite) {
+  const normais = (linhas || []).filter(r => !r.is_equipe);
+  const pos = normais.findIndex(r => r.id === minha.id);
+  if (pos === -1) return null;
+  if (normais.slice(0, pos).some(r => r.coroinha_id === minha.coroinha_id)) return 'Você já estava inscrito(a) nesta missa.';
+  if (pos >= limite) return 'Esta missa lotou agora há pouco. Escolha outra.';
+  return null;
 }
 
 async function confirmarInscricaoEscala() {
@@ -2615,6 +2649,22 @@ async function confirmarInscricaoEscala() {
       horario,
       coroinha_id: coroinhaId
     });
+
+    // Duas pessoas podem se inscrever no mesmo segundo e as duas passarem pela
+    // checagem acima. Confere de novo já com a inscrição gravada.
+    const minha = resultado && resultado[0];
+    if (minha && minha.id) {
+      const agoraNoBanco = await api('/escala_inscricoes?semana_key=eq.' + semanaKey +
+        '&horario=eq.' + encodeURIComponent(horario) + '&order=created_at.asc,id.asc');
+      const motivo = inscricaoSobrando(agoraNoBanco, minha, LIMITE_MISSA);
+      if (motivo) {
+        await api('/escala_inscricoes?id=eq.' + minha.id, 'DELETE');
+        fecharModalEscala();
+        toast(motivo, true);
+        carregarEscala();
+        return;
+      }
+    }
 
     // Atualiza cache local
     if (!escalaCache[semanaKey]) escalaCache[semanaKey] = {};
@@ -2736,8 +2786,7 @@ function renderEscalaAdmin(semanaKey, datas, historico) {
           }).join('')
         : `<span class="escala-admin-sem-funcao">sem função</span>`;
 
-      const CARGOS_EQUIPE_ADM = ['equipe', 'coordenador', 'vice-coordenador', 'vice coordenador', 'cerimonário', 'cerimonario'];
-      const ehMembroRealAdm = c && c.cargo && CARGOS_EQUIPE_ADM.some(k => c.cargo.toLowerCase().includes(k));
+      const ehMembroRealAdm = ehEquipe(c);
       const badge = (isEquipeMembro && ehMembroRealAdm)
         ? `<span style="font-size:10px;font-weight:600;background:var(--brown-dark);color:var(--gold-light);padding:2px 7px;border-radius:50px;margin-left:4px;">equipe</span>`
         : '';
@@ -2813,12 +2862,7 @@ function abrirModalEquipeEscala(horario, semanaKey) {
 
   document.getElementById('modal-equipe-titulo').textContent = horario;
 
-  const CARGOS_EQUIPE = ['equipe', 'coordenador', 'vice-coordenador', 'vice coordenador', 'cerimonário', 'cerimonario'];
-  const ehMembroEquipe = c => {
-    if (!c.cargo) return false;
-    const cargo = c.cargo.toLowerCase();
-    return CARGOS_EQUIPE.some(k => cargo.includes(k));
-  };
+  const ehMembroEquipe = ehEquipe;
 
   const disponiveis = coroinhas
     .filter(c => !jaInscritos.has(c.id) && ehMembroEquipe(c))
@@ -2965,8 +3009,6 @@ function abrirModalForcarEscala(horario, semanaKey) {
   const jaInscritos = new Set((dados[horario] || []).map(r => r.coroinha_id));
 
   document.getElementById('modal-forcar-titulo').textContent = horario;
-  const CARGOS_EQUIPE = ['equipe', 'coordenador', 'vice-coordenador', 'vice coordenador', 'cerimonário', 'cerimonario'];
-  const ehEquipe = c => c.cargo && CARGOS_EQUIPE.some(k => c.cargo.toLowerCase().includes(k));
 
   const disponiveis = coroinhas
     .filter(c => !jaInscritos.has(c.id) && !ehEquipe(c))
@@ -3252,9 +3294,7 @@ async function carregarEscalaAdminEspeciais() {
       const equipe    = todos.filter(r => r.is_equipe);    // equipe/forçados (não contam)
       const dataFmt = e.data ? formatarData(e.data) : '—';
       const rec = eeRecolhidas.has(String(e.id));
-      const agora = new Date();
-      const autoAberta = e.abre_em && e.fecha_em && agora >= new Date(e.abre_em) && agora < new Date(e.fecha_em);
-      const estaAberta = e.aberta || autoAberta;
+      const estaAberta = escalaEspecialEstaAberta(e);
 
       const statusBadge = estaAberta
         ? `<span style="font-size:10px;font-weight:600;background:#d4edda;color:#276130;border:1px solid #a3d9a5;padding:2px 8px;border-radius:50px;">🟢 Aberta</span>`
@@ -3264,8 +3304,7 @@ async function carregarEscalaAdminEspeciais() {
         ? todos.map(r => {
             const c = coroinhas.find(x => x.id === r.coroinha_id);
             const nome = c ? c.nome : 'Desconhecido';
-            const CARGOS_EQ_ESP = ['equipe', 'coordenador', 'vice-coordenador', 'vice coordenador', 'cerimonário', 'cerimonario'];
-            const ehMembroEsp = c && c.cargo && CARGOS_EQ_ESP.some(k => c.cargo.toLowerCase().includes(k));
+            const ehMembroEsp = ehEquipe(c);
             const extraBadge = (r.is_equipe && ehMembroEsp)
               ? `<span style="font-size:10px;font-weight:600;background:var(--gold-pale);color:var(--brown-mid);border:1px solid var(--gold);padding:1px 7px;border-radius:50px;margin-left:4px;">equipe</span>`
               : '';
@@ -3361,8 +3400,6 @@ async function removerFuncaoEspecialEscala(histId, funcaoNome, escalaId) {
 async function abrirModalForcarEscalaEspecialAdmin(escalaId) {
   forcarEspecialAdminId = escalaId;
   document.getElementById('modal-forcar-titulo').textContent = 'Adicionar coroinha';
-  const CARGOS_EQUIPE = ['equipe', 'coordenador', 'vice-coordenador', 'vice coordenador', 'cerimonário', 'cerimonario'];
-  const ehEquipe = c => c.cargo && CARGOS_EQUIPE.some(k => c.cargo.toLowerCase().includes(k));
   let jaInscritos = new Set();
   try {
     const ins = await api('/escala_especial_inscricoes?escala_especial_id=eq.' + escalaId);
@@ -3390,8 +3427,6 @@ async function abrirModalForcarEscalaEspecialAdmin(escalaId) {
 async function abrirModalEquipeEscalaEspecialAdmin(escalaId) {
   forcarEspecialAdminId = escalaId;
   document.getElementById('modal-equipe-titulo').textContent = 'Adicionar membro da equipe';
-  const CARGOS_EQUIPE = ['equipe', 'coordenador', 'vice-coordenador', 'vice coordenador', 'cerimonário', 'cerimonario'];
-  const ehEquipe = c => c.cargo && CARGOS_EQUIPE.some(k => c.cargo.toLowerCase().includes(k));
   // Busca já inscritos para filtrar
   let jaInscritos = new Set();
   try {
@@ -3466,11 +3501,16 @@ async function carregarEscalasEspeciais() {
   }
 }
 
-// Verifica se uma escala especial está no período automático de abertura
-function escalaEspecialDeveEstarAberta(e) {
-  if (!e.abre_em || !e.fecha_em) return null; // sem horário automático
-  const agora = new Date();
-  return agora >= new Date(e.abre_em) && agora < new Date(e.fecha_em);
+// Estado das inscrições de uma Outra Missa — ÚNICA regra usada no site inteiro.
+// Quem manda é a janela abre_em → fecha_em. "Abrir agora" e "Fechar agora" mexem
+// nessa janela (ver toggleEscalaEspecial). Antes, cada tela olhava uma coisa
+// diferente (o campo `aberta` OU a janela), e por isso "Fechar agora" não fechava
+// de verdade: a janela continuava aberta até o horário de fechamento.
+// Escalas antigas sem janela usam só o campo `aberta`.
+function escalaEspecialEstaAberta(e, agora = new Date()) {
+  if (!e) return false;
+  if (e.abre_em && e.fecha_em) return agora >= new Date(e.abre_em) && agora < new Date(e.fecha_em);
+  return !!e.aberta;
 }
 
 function formatarDataHora(iso) {
@@ -3481,11 +3521,7 @@ function formatarDataHora(iso) {
 }
 
 function renderEscalaEspecialAdminCard(e) {
-  const autoAberta = escalaEspecialDeveEstarAberta(e);
-  // Estado real: combina automático + manual
-  // Se dentro do período automático → aberta (a menos que manualmente forçado de outro jeito)
-  // O campo `aberta` no banco é atualizado pelo checkEscalasEspeciaisAutomatico
-  const estaAberta = e.aberta;
+  const estaAberta = escalaEspecialEstaAberta(e);
 
   const abertaStyle = estaAberta
     ? 'background:#d4edda;border:1px solid #a3d9a5;color:#276130;'
@@ -3543,11 +3579,10 @@ async function carregarInscritosEscalaEspecial(escalaId) {
     }
     const normais = inscritos.filter(r => !r.is_equipe);
     const equipeM = inscritos.filter(r => r.is_equipe);
-    const CARGOS_EQ = ['equipe', 'coordenador', 'vice-coordenador', 'vice coordenador', 'cerimonário', 'cerimonario'];
     const nomes = inscritos.map(r => {
       const c = coroinhas.find(x => x.id === r.coroinha_id);
       const nome = c ? c.nome : 'Desconhecido';
-      const ehMembro = c && c.cargo && CARGOS_EQ.some(k => c.cargo.toLowerCase().includes(k));
+      const ehMembro = ehEquipe(c);
       const badge = (r.is_equipe && ehMembro)
         ? ` <span style="font-size:10px;font-weight:600;background:var(--brown-dark);color:var(--gold-light);padding:1px 6px;border-radius:50px;">equipe</span>`
         : (r.is_equipe ? ` <span style="font-size:10px;font-weight:600;background:var(--gold-pale);color:var(--brown-mid);border:1px solid var(--gold);padding:1px 6px;border-radius:50px;">forçado</span>` : '');
@@ -3594,32 +3629,50 @@ async function criarEscalaEspecial() {
   }
 }
 
-async function toggleEscalaEspecial(id, aberta) {
+async function toggleEscalaEspecial(id, aberta, jaRenovou = false) {
   try {
-    const patch = { aberta };
     const registros = await api('/escala_especial?id=eq.' + id);
     const e = registros && registros.length ? registros[0] : null;
+    if (!e) { toast('Escala não encontrada.', true); return; }
     const agora = new Date();
+    const agoraISO = agora.toISOString();
+    const patch = { aberta };
 
-    if (!aberta) {
-      // Fechar manualmente: trava o fecha_em no passado para o checker automático não reabrir
-      if (e && e.fecha_em && agora < new Date(e.fecha_em)) {
-        patch.fecha_em = agora.toISOString();
+    // A janela abre_em → fecha_em é o que decide se está aberta (escalaEspecialEstaAberta),
+    // então abrir/fechar à mão ajusta a janela para valer na hora.
+    if (aberta) {
+      if (!e.abre_em || new Date(e.abre_em) > agora) patch.abre_em = agoraISO;
+      if (!e.fecha_em || new Date(e.fecha_em) <= agora) {
+        patch.fecha_em = new Date(agora.getTime() + 24 * 60 * 60 * 1000).toISOString();
       }
     } else {
-      // Abrir manualmente: se fecha_em está no passado, empurra para daqui 24h
-      // para garantir que o checker automático não feche imediatamente
-      if (e && e.fecha_em && agora >= new Date(e.fecha_em)) {
-        const novoFecha = new Date(agora.getTime() + 24 * 60 * 60 * 1000);
-        patch.fecha_em = novoFecha.toISOString();
-      }
+      patch.fecha_em = agoraISO;
+      if (e.abre_em && new Date(e.abre_em) > agora) patch.abre_em = agoraISO; // não deixa abrir sozinha depois
     }
-    await api('/escala_especial?id=eq.' + id, 'PATCH', patch);
+
+    // Confere que o banco gravou mesmo (o Supabase devolve "ok" sem alterar nada
+    // quando a permissão não deixa, e antes isso passava em silêncio)
+    const r = await fetch(SUPA_URL + '/escala_especial?id=eq.' + id, {
+      method: 'PATCH', headers: HEADERS, body: JSON.stringify(patch)
+    });
+    if (r.status === 401 && authToken && !jaRenovou) {
+      await renovarSessao();
+      if (authToken) return toggleEscalaEspecial(id, aberta, true); // renovou: tenta de novo
+      toast('Sua sessão expirou. Entre de novo na Equipe.', true);
+      return;
+    }
+    if (!r.ok) throw new Error(await r.text());
+    const salvo = await r.json();
+    if (!salvo || !salvo.length) {
+      toast('O banco não deixou alterar. Saia e entre de novo na Equipe.', true);
+      return;
+    }
     toast(aberta ? '✓ Inscrições abertas!' : '✓ Inscrições fechadas.');
     await carregarEscalasEspeciaisComInscritos();
     // Recarrega a aba pública de escala se estiver visível
     if (document.getElementById('page-escala').classList.contains('active')) carregarEscala();
   } catch(err) {
+    console.error(err);
     toast('Erro ao atualizar. Tente novamente.', true);
   }
 }
@@ -3658,10 +3711,7 @@ async function carregarEscalasEspeciaisPublico() {
         const dtMissaUTC = new Date(e.data + 'T' + String(hh).padStart(2,'0') + ':' + String(mm).padStart(2,'0') + ':00-03:00');
         return agoraMs < dtMissaUTC.getTime() + 24 * 60 * 60 * 1000;
       })
-      .map(e => {
-        const autoAberta = e.abre_em && e.fecha_em && agora >= new Date(e.abre_em) && agora < new Date(e.fecha_em);
-        return Object.assign({}, e, { _estaAberta: !!(e.aberta || autoAberta) });
-      });
+      .map(e => Object.assign({}, e, { _estaAberta: escalaEspecialEstaAberta(e, agora) }));
   } catch(err) {
     return [];
   }
@@ -3700,8 +3750,7 @@ async function renderEscalasEspeciaisPublico(container, listaPreCarregada) {
     const listaNomes = todos.length
       ? todos.map(r => {
           const c = coroinhas.find(x => x.id === r.coroinha_id);
-          const CARGOS_EQ_PUB = ['equipe', 'coordenador', 'vice-coordenador', 'vice coordenador', 'cerimonário', 'cerimonario'];
-          const ehMemPub = c && c.cargo && CARGOS_EQ_PUB.some(k => c.cargo.toLowerCase().includes(k));
+          const ehMemPub = ehEquipe(c);
           const badgePub = (r.is_equipe && ehMemPub)
             ? `<span style="font-size:10px;font-weight:600;background:var(--brown-dark);color:var(--gold-light);padding:2px 7px;border-radius:50px;margin-left:6px;">equipe</span>`
             : '';
@@ -3768,7 +3817,7 @@ async function abrirModalEscalaEspecial(escalaId) {
     const lista = await api('/escala_especial?id=eq.' + escalaId);
     escala = lista?.[0];
   } catch(err) { toast('Erro ao carregar escala.', true); return; }
-  const agora = new Date(); const autoAberta = escala?.abre_em && escala?.fecha_em && agora >= new Date(escala.abre_em) && agora < new Date(escala.fecha_em); if (!escala || (!escala.aberta && !autoAberta)) { toast('Inscrições encerradas.', true); return; }
+  if (!escalaEspecialEstaAberta(escala)) { toast('Inscrições encerradas.', true); return; }
 
   let inscritos = [];
   try {
@@ -3779,8 +3828,6 @@ async function abrirModalEscalaEspecial(escalaId) {
   if (inscritosNormais.length >= escala.limite) { toast('Esta missa já está lotada!', true); return; }
 
   const jaInscritos = new Set(inscritos.map(r => r.coroinha_id));
-  const CARGOS_EQUIPE = ['equipe', 'coordenador', 'vice-coordenador', 'vice coordenador', 'cerimonário', 'cerimonario'];
-  const ehEquipe = c => c.cargo && CARGOS_EQUIPE.some(k => c.cargo.toLowerCase().includes(k));
 
   document.getElementById('modal-ee-titulo').textContent = escala.nome;
   const sel = document.getElementById('modal-ee-nome');
@@ -3814,7 +3861,7 @@ async function confirmarInscricaoEscalaEspecial() {
       const lista = await api('/escala_especial?id=eq.' + escalaEspecialModalId);
       escala = lista?.[0];
     } catch(err) {}
-    const agora = new Date(); const autoAberta = escala?.abre_em && escala?.fecha_em && agora >= new Date(escala.abre_em) && agora < new Date(escala.fecha_em); if (!escala || (!escala.aberta && !autoAberta)) { toast('Inscrições encerradas.', true); fecharModalEscalaEspecial(); return; }
+    if (!escalaEspecialEstaAberta(escala)) { toast('Inscrições encerradas.', true); fecharModalEscalaEspecial(); return; }
 
     let inscritos = [];
     try { inscritos = await api('/escala_especial_inscricoes?escala_especial_id=eq.' + escalaEspecialModalId); } catch(err) {}
@@ -3825,10 +3872,24 @@ async function confirmarInscricaoEscalaEspecial() {
       fecharModalEscalaEspecial(); return;
     }
 
-    await api('/escala_especial_inscricoes', 'POST', {
+    const gravada = await api('/escala_especial_inscricoes', 'POST', {
       escala_especial_id: escalaEspecialModalId,
       coroinha_id: coroinhaId
     });
+
+    // Mesma conferência da escala semanal (inscrições ao mesmo tempo)
+    const minha = gravada && gravada[0];
+    if (minha && minha.id) {
+      const agoraNoBanco = await api('/escala_especial_inscricoes?escala_especial_id=eq.' + escalaEspecialModalId + '&order=created_at.asc,id.asc');
+      const motivo = inscricaoSobrando(agoraNoBanco, minha, escala.limite);
+      if (motivo) {
+        await api('/escala_especial_inscricoes?id=eq.' + minha.id, 'DELETE');
+        fecharModalEscalaEspecial();
+        toast(motivo, true);
+        carregarEscala();
+        return;
+      }
+    }
 
     fecharModalEscalaEspecial();
     const c = coroinhas.find(x => x.id === coroinhaId);
@@ -3844,38 +3905,16 @@ document.getElementById('modal-escala-especial').addEventListener('click', funct
   if (e.target === this) fecharModalEscalaEspecial();
 });
 
-// ---------- Verificação automática periódica ----------
-// Roda a cada 30 segundos: verifica se alguma escala especial deve abrir ou fechar
-// com base em abre_em / fecha_em e atualiza o campo `aberta` no banco se necessário.
+// ---------- Atualização periódica ----------
+// A cada 30 segundos atualiza a tela de Escala, para as Outras Missas abrirem e
+// fecharem na hora certa. Não grava mais nada no banco: o estado vem direto da
+// janela abre_em → fecha_em (escalaEspecialEstaAberta). Antes, todo visitante
+// ficava gravando o campo `aberta` a cada 30s.
 
 async function checkEscalasEspeciaisAutomatico() {
-  try {
-    const lista = await api('/escala_especial?order=data.asc');
-    if (!lista || !lista.length) return;
-    const agora = new Date();
-    for (const e of lista) {
-      if (!e.abre_em || !e.fecha_em) continue;
-      const abre = new Date(e.abre_em);
-      const fecha = new Date(e.fecha_em);
-      const dentroDoperiodo = agora >= abre && agora < fecha;
-      const deveFechar = agora >= fecha;
-      // Só abre automaticamente se ainda não abriu nenhuma vez (antes do período)
-      // Nunca reabre se foi fechado manualmente durante o período (fecha_em já foi ajustado para passado)
-      if (dentroDoperiodo && !e.aberta) {
-        // Verifica se fecha_em ainda é o original (futuro) — se for, é abertura automática legítima
-        // Se fecha_em já foi setado para passado pelo fechamento manual, não reabre
-        if (fecha > agora) {
-          await api('/escala_especial?id=eq.' + e.id, 'PATCH', { aberta: true });
-        }
-      } else if (deveFechar && e.aberta) {
-        await api('/escala_especial?id=eq.' + e.id, 'PATCH', { aberta: false });
-      }
-    }
-    // Se a aba de escala pública estiver visível, recarrega silenciosamente
-    if (document.getElementById('page-escala').classList.contains('active')) {
-      carregarEscala();
-    }
-  } catch(err) { /* silencioso */ }
+  if (document.getElementById('page-escala').classList.contains('active')) {
+    carregarEscala();
+  }
 }
 
 // Roda imediatamente e depois a cada 30s
@@ -3889,7 +3928,6 @@ setInterval(checkEscalasEspeciaisAutomatico, 30000);
 // ===================== LOGIN DO ADMIN (Supabase Auth) =====================
 const SUPA_AUTH = 'https://gehccrknzobcurclbnpt.supabase.co/auth/v1';
 const LOGIN_DOMINIO = '@coroinhas.app'; // o Supabase exige e-mail: o usuário "equipe" vira equipe@coroinhas.app
-let authToken = null, authTimer = null;
 
 function aplicarSessao(s) {
   authToken = s.access_token;
@@ -4276,7 +4314,8 @@ function toggleEditRegMissaEspecial() {
   if (val !== 'Missa Especial') document.getElementById('edit-reg-nome-especial').value = '';
 }
 
-const FUNCOES_LISTA = ['Ambão','Carrilhão','Cerimonário','Cruz','Naveta','Ofertório','Pasta','Patena','Purificação','Sino de trás','Turíbulo','Vela','Sem-função'];
+// Mesma lista da tela de Registrar Função (antes faltava "Cofres" aqui)
+const FUNCOES_LISTA = FUNCOES_OPCOES.map(o => o.value);
 let editRegistroId = null;
 
 function abrirEditRegistroPorId(id) {
@@ -4427,6 +4466,14 @@ document.getElementById('modal-edit-registro').addEventListener('click', functio
 
 // ===================== EXPORTAR PDF ESTATÍSTICAS =====================
 
+// A fonte padrão do PDF não tem o caractere ✝ (saía um símbolo estranho): desenha a cruz com linhas
+function desenharCruzPDF(doc) {
+  doc.setDrawColor(201, 168, 76);
+  doc.setLineWidth(0.7);
+  doc.line(105, 4.5, 105, 11.5);
+  doc.line(102.3, 6.8, 107.7, 6.8);
+}
+
 // Chamada do botão antigo (usa período da tela de estatísticas)
 async function exportarEstatisticasPDF() {
   const periodos = ['Este mês', 'Mês anterior', 'Tudo'];
@@ -4465,7 +4512,7 @@ async function exportarEstatisticasPDFPeriodo(offset, periodoLabel, dataInicio, 
   doc.setTextColor(goldR, goldG, goldB);
   doc.setFontSize(10);
   doc.setFont('helvetica', 'normal');
-  doc.text('✝', 105, 10, { align: 'center' });
+  desenharCruzPDF(doc);
 
   doc.setFontSize(16);
   doc.setFont('helvetica', 'bold');
@@ -4493,6 +4540,11 @@ async function exportarEstatisticasPDFPeriodo(offset, periodoLabel, dataInicio, 
   let hist = [];
   try { hist = await api('/historico_funcoes?select=coroinha_id,funcao,horario,data_missa' + filtro); }
   catch(e) { toast('Erro ao buscar dados para o PDF.', true); return; }
+
+  // Conta missas, não linhas: mesma regra da tela de Estatísticas
+  const unicas = {};
+  hist.forEach(h => { const k = h.coroinha_id + '|' + h.data_missa + '|' + h.horario; if (!unicas[k]) unicas[k] = h; });
+  hist = Object.values(unicas);
 
   // ---- SECTION: Participações por horário ----
   doc.setFillColor(253, 246, 227);
@@ -4598,8 +4650,6 @@ async function exportarEstatisticasPDFPeriodo(offset, periodoLabel, dataInicio, 
       const ultimaData = {};
       histTudo.forEach(h => { if (!ultimaData[h.coroinha_id]) ultimaData[h.coroinha_id] = h.data_missa; });
 
-      const CARGOS_EQUIPE = ['equipe', 'coordenador', 'vice-coordenador', 'vice coordenador', 'cerimonário', 'cerimonario'];
-      const ehEquipe = c => c.cargo && CARGOS_EQUIPE.some(k => c.cargo.toLowerCase().includes(k));
 
       const lista = coroinhas
         .filter(c => !ehEquipe(c))
@@ -4815,7 +4865,7 @@ async function exportarMissaPDF() {
   doc.line(15, 36, 195, 36);
   doc.setTextColor(goldR, goldG, goldB);
   doc.setFontSize(10); doc.setFont('helvetica', 'normal');
-  doc.text('✝', 105, 10, { align: 'center' });
+  desenharCruzPDF(doc);
   doc.setFontSize(16); doc.setFont('helvetica', 'bold');
   doc.text('Coroinhas da Paróquia Santa Edwiges', 105, 18, { align: 'center' });
   doc.setFontSize(10); doc.setFont('helvetica', 'normal');
@@ -4961,7 +5011,7 @@ async function exportarMissaEspecialPDF() {
     doc.line(15, 36, 195, 36);
     doc.setTextColor(goldR, goldG, goldB);
     doc.setFontSize(10); doc.setFont('helvetica', 'normal');
-    doc.text('✝', 105, 10, { align: 'center' });
+    desenharCruzPDF(doc);
     doc.setFontSize(16); doc.setFont('helvetica', 'bold');
     doc.text('Coroinhas da Paróquia Santa Edwiges', 105, 18, { align: 'center' });
     doc.setFontSize(10); doc.setFont('helvetica', 'normal');
@@ -5102,14 +5152,12 @@ function mascaraTelefone(input) {
 
 // ===================== SORTEIO DE FUNÇÕES =====================
 // Preenche os chips da tela Registrar Função. Nada é gravado até o "Salvar tudo".
-const SORT_EQUIPE = ['equipe', 'coordenador', 'vice-coordenador', 'vice coordenador', 'cerimonário', 'cerimonario'];
 const SORT_EXCLUSIVAS = ['Cerimonário', 'Turíbulo', 'Naveta'];
 const SORT_CONFLITOS = [['Sino de trás', 'Carrilhão'], ['Pasta', 'Purificação'], ['Cofres', 'Ofertório']];
 
 function sortPessoa(c) {
-  const cargo = (c.cargo || '').toLowerCase();
   return { id: String(c.id), nome: c.nome, sexo: c.sexo || null,
-           equipe: SORT_EQUIPE.some(k => cargo.includes(k)), idade: calcularIdade(c.data_nascimento) };
+           equipe: ehEquipe(c), idade: calcularIdade(c.data_nascimento) };
 }
 
 // Funções em ordem de preenchimento (mais restritas primeiro)
