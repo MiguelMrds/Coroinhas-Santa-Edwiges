@@ -50,3 +50,24 @@ self.addEventListener('fetch', ev => {
     })
   );
 });
+
+// Avisos no celular (Edge Function "avisos-push"): mostra a notificação
+self.addEventListener('push', ev => {
+  let d = {};
+  try { d = ev.data ? ev.data.json() : {}; } catch (e) { d = { corpo: ev.data ? ev.data.text() : '' }; }
+  ev.waitUntil(self.registration.showNotification(d.titulo || 'Coroinhas Santa Edwiges', {
+    body: d.corpo || '', icon: './icon-192.png', badge: './icon-192.png',
+    tag: d.tag || undefined, renotify: !!d.tag, data: { url: d.url || './' }
+  }));
+});
+
+// Tocar na notificação: abre o site (ou a aba já aberta) direto no Registrar função
+self.addEventListener('notificationclick', ev => {
+  ev.notification.close();
+  const url = new URL((ev.notification.data && ev.notification.data.url) || './', self.registration.scope).href;
+  ev.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(abertas => {
+    const aba = abertas.find(c => c.url.startsWith(self.registration.scope));
+    if (aba) { aba.postMessage({ tipo: 'abrir-aviso', url }); return aba.focus(); }
+    return clients.openWindow(url);
+  }));
+});

@@ -419,6 +419,9 @@
   .painel-voltar span { font-family: 'Playfair Display', serif; font-size: 16px; color: var(--titulo); font-weight: 600; }
   .painel-ola { margin: 2px 2px 16px; }
   .painel-ola-nome { font-family: 'Playfair Display', serif; font-size: 23px; font-weight: 700; color: var(--titulo); }
+  .painel-ola-nome { cursor: pointer; }
+  .painel-ola-dica { margin-top: 6px; border: 1.5px dashed var(--gold); background: var(--gold-pale); color: var(--brown-mid); border-radius: 50px; padding: 5px 12px; font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; }
+  [data-theme="dark"] .painel-ola-dica { color: var(--gold); }
   .painel-ola-data { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
   .painel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .painel-card {
@@ -723,6 +726,41 @@
   .passo-card.aberto .passo-card-icone { background: rgba(62,125,79,0.12); }
   .passo-card.ok .passo-card-icone { background: rgba(62,125,79,0.14); color: #3E7D4F; font-weight: 800; }
   [data-theme="dark"] .passo-card.ok .passo-card-icone { color: #9BE0AE; }
+
+  /* Painel: convite para ligar os avisos no celular */
+  .push-cartao {
+    display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 12px; margin: -4px 0 14px; border-radius: 16px;
+    background: rgba(46,109,164,0.08); border: 1.5px solid rgba(46,109,164,0.25);
+  }
+  .push-cartao-icone { font-size: 20px; flex-shrink: 0; }
+  .push-cartao-texto { flex: 1; min-width: 0; font-size: 12.5px; line-height: 1.35; color: var(--text-muted); }
+  .push-cartao-texto b { display: block; font-size: 13.5px; color: var(--text); }
+  .push-cartao-btn {
+    border: none; border-radius: 50px; padding: 8px 14px; cursor: pointer; flex-shrink: 0;
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 700; background: #2E6DA4; color: #fff;
+  }
+  .push-cartao-fechar { border: none; background: none; color: var(--text-muted); font-size: 14px; padding: 6px; cursor: pointer; flex-shrink: 0; }
+  [data-theme="dark"] .push-cartao { background: rgba(110,160,210,0.12); border-color: rgba(110,160,210,0.3); }
+
+  #cartao-push-cor { margin: 0 0 14px; }
+  /* Aba inicial: convite para instalar o app */
+  .app-cartao { margin: 0 0 14px; background: var(--gold-pale); border-color: var(--gold); }
+  .app-cartao .push-cartao-btn { background: linear-gradient(180deg, #DDBB62, var(--gold)); color: var(--brown-dark); }
+  [data-theme="dark"] .app-cartao { background: rgba(201,168,76,0.12); border-color: rgba(201,168,76,0.45); }
+  .instalar-passos { margin: 10px 0 6px; padding-left: 22px; font-size: 14px; line-height: 1.5; color: var(--text); }
+  .instalar-passos li { margin-bottom: 8px; }
+  .instalar-icone { display: inline-block; padding: 0 6px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; }
+
+  /* Registrar função: quem mexeu por último */
+  .func-salvo-por { font-size: 12.5px; color: #3E7D4F; font-weight: 600; margin: 2px 0 8px; }
+  [data-theme="dark"] .func-salvo-por { color: #9BE0AE; }
+  /* Aba Dev: cadastro ligado à conta */
+  .dev-cadastro { color: var(--text); }
+  .dev-cadastro.falta { color: var(--text-muted); font-style: italic; }
+  #modal-ligar-select, .select-modal {
+    width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif; font-size: 15px; color: var(--text); background: var(--cream); appearance: none; outline: none;
+  }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -773,6 +811,7 @@
     <div class="card" id="detalhe-historico"></div>
   </div>
   <div id="lista-coroinhas">
+    <div id="cartao-instalar" class="push-cartao app-cartao" style="display:none;"></div>
     <div id="bloco-aniversariantes" style="display:none;margin-bottom:14px;"></div>
     <div class="section-title">Coroinhas</div>
     <input type="text" id="busca-historico" placeholder="Buscar coroinha..." oninput="filtrarLista()" style="margin-bottom:10px;">
@@ -790,6 +829,7 @@
 <!-- ESCALA -->
 <div id="page-escala" class="page">
   <div id="hero-missa"></div>
+  <div id="cartao-push-cor" class="push-cartao" style="display:none;"></div>
   <button class="btn-ordem active" onclick="abrirMinhaEscala()" style="width:100%;margin-bottom:14px;padding:11px;font-size:14px;">👤 Minha escala — ver, desistir ou pôr na agenda</button>
   <div id="escala-semana-atual">
     <div class="loading"><div class="spinner"></div>Carregando escala...</div>
@@ -987,6 +1027,7 @@
         <div class="passo" style="margin-top:20px;"><span>2</span>Funções de cada coroinha <span id="cnt-coroinhas" class="contador" style="display:none"></span></div>
         <div class="func-legenda">Toque em <b>🎲 Sortear</b> para preencher tudo, ou em <b>✎ Trocar</b> para escolher à mão.<br>⟲ = fez essa função na última missa · 🔒 = o sorteio não mexe nessa pessoa</div>
         <div id="escala-funcao-status" style="font-size:13px;color:var(--text-muted);padding:10px 0;display:none;"></div>
+        <div id="func-salvo-por" class="func-salvo-por" style="display:none;"></div>
         <div class="check-lista" id="lista-check-coroinhas" style="display:none;"></div>
 
         <input type="hidden" id="func-horario">
@@ -1319,7 +1360,9 @@
 <div class="modal-overlay" id="modal-criar-senha" style="display:none;z-index:220;">
   <div class="modal-box" style="max-width:360px;">
     <div class="modal-title">Crie sua senha</div>
-    <p style="font-size:13px;color:var(--text-muted);margin:6px 0 14px;line-height:1.5;">Bem-vindo(a), <b id="criar-senha-usuario"></b>! Você entrou com o código de primeiro acesso. Agora crie a sua senha para os próximos logins.</p>
+    <p style="font-size:13px;color:var(--text-muted);margin:6px 0 14px;line-height:1.5;">Bem-vindo(a), <b id="criar-senha-usuario"></b>! Você entrou com o código de primeiro acesso. Agora diga como quer ser chamado(a) e crie a sua senha para os próximos logins.</p>
+    <label>Seu nome</label>
+    <input type="text" id="criar-senha-nome" maxlength="40" autocomplete="name" placeholder="Ex: Ana Souza">
     <label>Nova senha</label>
     <input type="password" id="criar-senha-1" autocomplete="new-password" placeholder="mínimo 6 caracteres">
     <label>Repita a senha</label>
@@ -1328,6 +1371,95 @@
     <button class="btn btn-primary" id="criar-senha-btn" style="margin-top:0;" onclick="salvarNovaSenha()">Salvar senha</button>
     <div class="modal-btns" style="margin-top:12px;">
       <button class="btn-outline btn-sm" onclick="document.getElementById('modal-criar-senha').style.display='none';sairAdmin()">Sair</button>
+    </div>
+  </div>
+</div>
+
+<!-- Nome de exibição (o próprio, pelo painel, ou de outra conta, pela aba Dev) -->
+<div class="modal-overlay" id="modal-nome" style="display:none;z-index:215;" onclick="if(event.target===this)fecharEditarNome()">
+  <div class="modal-box" style="max-width:360px;">
+    <div class="modal-title" id="modal-nome-titulo">Como quer ser chamado(a)?</div>
+    <p id="modal-nome-sub" style="font-size:13px;color:var(--text-muted);margin:6px 0 12px;line-height:1.5;"></p>
+    <label>Nome</label>
+    <input type="text" id="modal-nome-input" maxlength="40" autocomplete="name" placeholder="Ex: Ana Souza" onkeydown="if(event.key==='Enter')salvarEditarNome()">
+    <button class="btn btn-primary" id="modal-nome-btn" style="margin-top:4px;" onclick="salvarEditarNome()">Salvar</button>
+    <div class="modal-btns" style="margin-top:10px;">
+      <button class="btn-outline btn-sm" onclick="fecharEditarNome()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ligar conta ao cadastro de coroinha (aba Dev) -->
+<div class="modal-overlay" id="modal-ligar" style="display:none;z-index:215;" onclick="if(event.target===this)fecharLigarCoroinha()">
+  <div class="modal-box" style="max-width:360px;">
+    <div class="modal-title" id="modal-ligar-titulo">Quem é?</div>
+    <p style="font-size:13px;color:var(--text-muted);margin:6px 0 12px;line-height:1.5;">Escolha o cadastro de coroinha desta pessoa. Assim ela recebe no celular os avisos das missas em que estiver na equipe.</p>
+    <label>Cadastro</label>
+    <div class="select-wrapper" style="position:relative;">
+      <select id="modal-ligar-select"></select>
+      <span style="position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);pointer-events:none;">▾</span>
+    </div>
+    <button class="btn btn-primary" id="modal-ligar-btn" style="margin-top:12px;" onclick="salvarLigarCoroinha()">Salvar</button>
+    <div class="modal-btns" style="margin-top:10px;">
+      <button class="btn-outline btn-sm" onclick="fecharLigarCoroinha()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: avisos no celular para coroinhas (aba Escala, sem login) -->
+<div class="modal-overlay" id="modal-push-cor" style="display:none;z-index:215;" onclick="if(event.target===this)fecharModalPushCoroinha()">
+  <div class="modal-box" style="max-width:380px;">
+    <div class="modal-title">🔔 Avisos no celular</div>
+    <p id="pushcor-status" style="font-size:13.5px;color:var(--text);margin:8px 0 12px;line-height:1.5;"></p>
+    <div id="pushcor-escolher">
+      <label>Quem é você?</label>
+      <div class="select-wrapper" style="position:relative;">
+        <select id="pushcor-nome" class="select-modal"></select>
+        <span style="position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);pointer-events:none;">▾</span>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="pushcor-btn-ativar" style="margin-top:12px;display:none;" onclick="ativarPushCoroinha()">🔔 Ativar avisos</button>
+    <button class="btn btn-primary" id="pushcor-btn-teste" style="margin-top:8px;display:none;" onclick="testarPushCoroinha()">Enviar aviso de teste</button>
+    <div class="modal-btns" style="margin-top:10px;">
+      <button class="btn-outline btn-sm" id="pushcor-btn-desligar" style="display:none;" onclick="desligarPushCoroinha()">Desligar</button>
+      <button class="btn-outline btn-sm" onclick="fecharModalPushCoroinha()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: como instalar o app -->
+<div class="modal-overlay" id="modal-instalar" style="display:none;z-index:215;" onclick="if(event.target===this)fecharModalInstalar()">
+  <div class="modal-box" style="max-width:380px;">
+    <div class="modal-title">📲 Instalar o app</div>
+    <ol id="instalar-ios" class="instalar-passos">
+      <li>Abra este site no <b>Safari</b> (no Chrome do iPhone não funciona).</li>
+      <li>Toque em <b>Compartilhar</b> <span class="instalar-icone">□↑</span> na barra de baixo.</li>
+      <li>Role e toque em <b>Adicionar à Tela de Início</b>.</li>
+      <li>Toque em <b>Adicionar</b>. Pronto: o ícone dos coroinhas aparece na tela de início.</li>
+    </ol>
+    <ol id="instalar-android" class="instalar-passos">
+      <li>Abra este site no <b>Chrome</b>.</li>
+      <li>Toque nos <b>três pontinhos ⋮</b> no canto de cima.</li>
+      <li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li>
+      <li>Confirme. Pronto: o ícone dos coroinhas aparece junto com os outros apps.</li>
+    </ol>
+    <div class="modal-btns" style="margin-top:10px;">
+      <button class="btn-outline btn-sm" onclick="fecharModalInstalar()">Entendi</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: avisos no celular -->
+<div class="modal-overlay" id="modal-push" style="display:none;z-index:215;" onclick="if(event.target===this)fecharModalPush()">
+  <div class="modal-box" style="max-width:380px;">
+    <div class="modal-title">🔔 Avisos no celular</div>
+    <p id="push-status" style="font-size:13.5px;color:var(--text);margin:8px 0 10px;line-height:1.5;"></p>
+    <p id="push-ligacao" style="font-size:12.5px;color:var(--text-muted);margin:0 0 12px;line-height:1.5;"></p>
+    <button class="btn btn-primary" id="push-btn-ativar" style="margin-top:4px;display:none;" onclick="ativarPush()">🔔 Ativar avisos</button>
+    <button class="btn btn-primary" id="push-btn-teste" style="margin-top:4px;display:none;" onclick="testarPush()">Enviar aviso de teste</button>
+    <div class="modal-btns" style="margin-top:10px;">
+      <button class="btn-outline btn-sm" id="push-btn-desligar" style="display:none;" onclick="desligarPush()">Desligar neste celular</button>
+      <button class="btn-outline btn-sm" onclick="fecharModalPush()">Fechar</button>
     </div>
   </div>
 </div>
@@ -1949,6 +2081,7 @@ function renderListaCoroinhasFuncao() {
   if (!lista || !lista.length) {
     listaEl.innerHTML = '';
     listaEl.style.display = 'none';
+    mostrarSalvoPor();
     return;
   }
 
@@ -1959,6 +2092,7 @@ function renderListaCoroinhasFuncao() {
 
   cntEl.style.display = 'none';
   listaEl.style.display = 'block';
+  mostrarSalvoPor();
 }
 
 function renderCoroinhaIndividualRow(c, funcoesAtuais, ultima) {
@@ -2430,6 +2564,7 @@ function setFuncModo(modo) {
   document.getElementById('escala-funcao-status').style.display = 'none';
   document.getElementById('cnt-coroinhas').style.display = 'none';
   document.getElementById('func-horario').value = '';
+  document.getElementById('func-salvo-por').style.display = 'none';
   document.getElementById('func-data').value = '';
   document.getElementById('campo-missa-especial').style.display = 'none';
   document.getElementById('func-escala-select').value = '';
@@ -2842,7 +2977,8 @@ const ICONES_PAINEL = {
   grafico: '<path d="M4 20h16"/><rect x="6" y="11" width="3" height="7" rx="1"/><rect x="11" y="6" width="3" height="12" rx="1"/><rect x="16" y="13" width="3" height="5" rx="1"/>',
   sumidos: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/><path d="M11 8v3.5M11 14h.01"/>',
   aviso: '<path d="M4 10v4h3l6 4V6L7 10H4z"/><path d="M17 9a4 4 0 010 6"/>',
-  dev: '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>'
+  dev: '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
+  sino: '<path d="M6 10a6 6 0 0112 0v4l2 3H4l2-3z"/><path d="M10 20a2 2 0 004 0"/>'
 };
 function cartaoPainel({ id, ir, icone, cor, titulo, numero, sub, largo, extra }) {
   return `<button class="painel-card${largo ? ' largo' : ''}" onclick="${ir}" style="--cor:${cor};">
@@ -2904,9 +3040,9 @@ async function preencherProximoPasso() {
       const proxima = missas.find(m => m.inicio.getTime() > agora);
       const { dow } = agoraBrasilia();
       cartao('ok', '✓', 'Tudo em dia',
-        proxima ? `Funções definidas. Próxima missa: ${proxima.h}, ${textoQuandoMissa(proxima.inicio).toLowerCase()}. Lembre de mandar a escala no WhatsApp.`
+        proxima ? `Funções definidas. Próxima missa: ${proxima.h}, ${textoQuandoMissa(proxima.inicio).toLowerCase()}. Mande o lembrete no grupo do WhatsApp.`
           : dow === 5 ? 'As inscrições abrem hoje às 15h.' : 'As inscrições da próxima semana abrem sexta às 15h.',
-        proxima ? 'Ver escala' : '', "showAdminTab('escala-admin', null)");
+        proxima ? 'Copiar lembrete' : '', proxima ? `copiarLembreteSemanal('${proxima.h}','${semana}')` : '');
     }
   } catch (e) {
     box.style.display = 'none';
@@ -2928,7 +3064,7 @@ async function abrirFuncaoDaMissa(semana, horario) {
 async function renderPainelInicio() {
   const el = document.getElementById('admin-sub-inicio');
   const ehDev = meuPerfil && meuPerfil.papel === 'dev';
-  const nome = meuPerfil && meuPerfil.usuario ? meuPerfil.usuario : 'equipe';
+  const nome = nomeDaConta(meuPerfil) || 'equipe';
   const hojeTxt = FMT_BR({ weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
   const { key: semana, isProxima } = getSemanaParaExibicao();
   const statusEscala = inscricoesAbertas() ? '🟢 Inscrições abertas até sábado 15h'
@@ -2936,10 +3072,12 @@ async function renderPainelInicio() {
 
   el.innerHTML = `
     <div class="painel-ola">
-      <div class="painel-ola-nome">Olá, ${nome}! 👋</div>
+      <div class="painel-ola-nome" id="painel-ola-nome" onclick="abrirEditarNome()" title="Mudar como você é chamado(a)">Olá, ${nome}! 👋</div>
       <div class="painel-ola-data">${hojeTxt.charAt(0).toUpperCase() + hojeTxt.slice(1)}</div>
+      <button class="painel-ola-dica" id="painel-ola-dica" onclick="abrirEditarNome()" style="${meuPerfil && !meuPerfil.nome ? '' : 'display:none;'}">✎ Escolher como quer ser chamado(a)</button>
     </div>
     <div id="pi-passo" class="passo-card carregando"></div>
+    <div id="pi-push" class="push-cartao" style="display:none;"></div>
     <div class="painel-grid">
       ${cartaoPainel({ id: 'pi-escala', ir: "showAdminTab('escala-admin', null)", icone: 'escala', cor: 'var(--lit)', largo: true, numero: '',
         titulo: (isProxima ? 'Próxima semana' : 'Escala da semana'), sub: statusEscala, extra: '<div class="painel-missas" id="pi-escala-missas"></div><div class="painel-dica">Adicionar, tirar e marcar faltas</div>' })}
@@ -2954,6 +3092,7 @@ async function renderPainelInicio() {
       <button onclick="showAdminTab('avisos', null)"><span class="painel-icone" style="--cor:#C77A2E"><svg viewBox="0 0 24 24">${ICONES_PAINEL.aviso}</svg></span><span class="painel-acao-nome">Avisos e aniversários</span><span class="painel-badge" id="pa-aviso"></span></button>
       <button onclick="showAdminTab('stats', null);setStatMini('presenca')"><span class="painel-icone" style="--cor:#A8322D"><svg viewBox="0 0 24 24">${ICONES_PAINEL.sumidos}</svg></span><span class="painel-acao-nome">Sem servir</span><span class="painel-badge" id="pa-sum"></span></button>
       <button onclick="showAdminTab('cadastrar', null)"><span class="painel-icone" style="--cor:#3E7D4F"><svg viewBox="0 0 24 24">${ICONES_PAINEL.mais}</svg></span><span class="painel-acao-nome">Novo coroinha</span></button>
+      <button onclick="abrirModalPush()"><span class="painel-icone" style="--cor:#2E6DA4"><svg viewBox="0 0 24 24">${ICONES_PAINEL.sino}</svg></span><span class="painel-acao-nome">Avisos no celular</span><span class="painel-badge" id="pa-push" style="display:none;"></span></button>
       ${ehDev ? `<button onclick="showAdminTab('dev', null)"><span class="painel-icone" style="--cor:#555"><svg viewBox="0 0 24 24">${ICONES_PAINEL.dev}</svg></span>Dev</button>` : ''}
     </div>`;
 
@@ -2964,6 +3103,7 @@ async function renderPainelInicio() {
   };
 
   preencherProximoPasso();
+  atualizarPush();
 
   // Escala da semana: vagas por missa
   api('/escala_inscricoes?semana_key=eq.' + semana + '&select=horario,is_equipe').then(rows => {
@@ -3161,6 +3301,7 @@ function showTab(tab, btn) {
   btn.classList.add('active');
   if (tab === 'historico') fecharDetalhe();
   if (tab === 'escala') carregarEscala();
+  if (tab === 'escala') atualizarPushCoroinha();
   if (tab === 'admin') {
     if (!adminDesbloqueado) {
       document.getElementById('admin-pin-screen').style.display = 'block';
@@ -3953,6 +4094,7 @@ function renderEscalaAdmin(semanaKey, datas, historico) {
           <button onclick="voltarFuncoesSemanal('${horario}','${dataISO}')" style="${bkEstilo(`S|${horario}|${dataISO}`)}background:var(--white);color:var(--brown-mid);border:1.5px solid var(--brown-mid);border-radius:var(--radius-sm);padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;" title="Restaurar as funções apagadas desta missa">↩ Recuperar apagadas</button>
           <button onclick="copiarPorPessoaSemanal('${horario}','${semanaKey}')" style="background:var(--white);color:var(--brown-mid);border:1.5px solid var(--brown-mid);border-radius:var(--radius-sm);padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;" title="Copiar a escala listando cada pessoa com suas funções">👤 Copiar por pessoa</button>
           <button onclick="copiarEscalaSemanal('${horario}','${semanaKey}')" style="background:var(--white);color:var(--brown-mid);border:1.5px solid var(--gold);border-radius:var(--radius-sm);padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;" title="Copiar a escala em texto para o WhatsApp">📋 Copiar escala</button>
+          <button onclick="copiarLembreteSemanal('${horario}','${semanaKey}')" style="background:var(--white);color:var(--brown-mid);border:1.5px solid var(--gold);border-radius:var(--radius-sm);padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;" title="Copiar um lembrete da missa para o grupo do WhatsApp">🔔 Copiar lembrete</button>
           <button onclick="abrirModalForcarEscala('${horario}','${semanaKey}')" style="background:var(--gold);color:var(--brown-dark);border:none;border-radius:var(--radius-sm);padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;">+ Coroinha</button>
           <button onclick="abrirModalEquipeEscala('${horario}','${semanaKey}')" style="background:var(--brown-dark);color:var(--gold-light);border:none;border-radius:var(--radius-sm);padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;" title="Membro da equipe: não ocupa vaga de coroinha">+ Equipe (sem vaga)</button>
         </div>
@@ -4299,6 +4441,24 @@ async function copiarEscalaSemanal(horario, semanaKey) {
   } catch (err) {
     console.error(err);
     toast('Não consegui copiar a escala.', true);
+  }
+}
+// Lembrete da missa para o grupo do WhatsApp (funções + quem serve + recado)
+async function copiarLembreteSemanal(horario, semanaKey) {
+  try {
+    const dataTxt = datasSemanaMissa(semanaKey)[horario];
+    const [d, m, a] = dataTxt.split('/');
+    const insc = await api('/escala_inscricoes?semana_key=eq.' + semanaKey + '&horario=eq.' + encodeURIComponent(horario) + '&order=created_at.asc');
+    const hist = (await api('/historico_funcoes?data_missa=eq.' + a + '-' + m + '-' + d)).filter(h => h.horario === horario);
+    const quando = textoQuandoMissa(inicioMissaSemanal(semanaKey, horario));
+    // "Amanhã às 9h (07/12)" ou "Sábado, 12/12 às 17h" (esse já tem a data)
+    const sub = /^(Hoje|Amanhã)/.test(quando) ? quando + ' (' + dataTxt.slice(0, 5) + ')' : quando;
+    const texto = montarTextoEscalaWhatsApp('⛪ Lembrete: missa ' + horario, sub, hist, insc) +
+      '\n\nChegue com antecedência. Se não puder ir, avise a equipe o quanto antes. 🙏';
+    await copiarTexto(texto, 'Lembrete copiado! Cole no grupo do WhatsApp.');
+  } catch (err) {
+    console.error(err);
+    toast('Não consegui copiar o lembrete.', true);
   }
 }
 let escalaAdminBuscaTimer = null;
@@ -5088,6 +5248,7 @@ function desbloquearAdmin() {
   document.getElementById('admin-pin-screen').style.display = 'none';
   document.getElementById('admin-painel').style.display = 'block';
   showAdminTab('inicio', null);
+  abrirAvisoPendente(); // veio de um aviso no celular
 }
 
 async function fazerLogin() {
@@ -7301,6 +7462,7 @@ async function carregarMeuPerfil(s) {
     return;
   }
   mostrarAbaDev(!!(meuPerfil && meuPerfil.papel === 'dev'));
+  if (meuPerfil && religarPushDoLogin.uid !== meuPerfil.user_id) { religarPushDoLogin.uid = meuPerfil.user_id; religarPushDoLogin(); }
   if (meuPerfil && meuPerfil.trocar_senha) abrirCriarSenha();
 }
 
@@ -7308,17 +7470,20 @@ async function carregarMeuPerfil(s) {
 function abrirCriarSenha() {
   if (document.getElementById('modal-criar-senha').style.display === 'flex') return; // já aberto (renovação do login)
   document.getElementById('criar-senha-usuario').textContent = meuPerfil ? meuPerfil.usuario : '';
+  document.getElementById('criar-senha-nome').value = (meuPerfil && meuPerfil.nome) || '';
   document.getElementById('criar-senha-1').value = '';
   document.getElementById('criar-senha-2').value = '';
   document.getElementById('criar-senha-erro').textContent = '';
   document.getElementById('modal-criar-senha').style.display = 'flex';
-  setTimeout(() => document.getElementById('criar-senha-1').focus(), 100);
+  setTimeout(() => document.getElementById('criar-senha-nome').focus(), 100);
 }
 
 async function salvarNovaSenha() {
   const s1 = document.getElementById('criar-senha-1').value;
   const s2 = document.getElementById('criar-senha-2').value;
   const erro = document.getElementById('criar-senha-erro');
+  const nome = document.getElementById('criar-senha-nome').value.trim();
+  if (!nome) { erro.textContent = 'Escreva como quer ser chamado(a).'; return; }
   if (s1.length < 6) { erro.textContent = 'A senha precisa ter pelo menos 6 caracteres.'; return; }
   if (s1 !== s2) { erro.textContent = 'As duas senhas não são iguais.'; return; }
   const btn = document.getElementById('criar-senha-btn'); btn.disabled = true; erro.textContent = '';
@@ -7338,10 +7503,364 @@ async function salvarNovaSenha() {
     }
     await api('/rpc/senha_criada', 'POST', {});
     if (meuPerfil) meuPerfil.trocar_senha = false;
+    try { await api('/rpc/definir_meu_nome', 'POST', { p_nome: nome }); if (meuPerfil) meuPerfil.nome = limparTextosBanco(nome); atualizarNomePainel(); }
+    catch (e) { console.error('nome de exibição: rode supabase/nome-exibicao.sql', e); }
     document.getElementById('modal-criar-senha').style.display = 'none';
     toast('✓ Senha criada! Use ela nos próximos logins.');
   } catch (e) { erro.textContent = e.message; }
   finally { btn.disabled = false; }
+}
+
+// ---------- Nome de exibição (perfis.nome; ver supabase/nome-exibicao.sql) ----------
+function nomeDaConta(p) { return p ? (p.nome || p.usuario || '') : ''; }
+
+function atualizarNomePainel() {
+  const el = document.getElementById('painel-ola-nome');
+  if (el) el.textContent = 'Olá, ' + (nomeDaConta(meuPerfil) || 'equipe') + '! 👋';
+  const dica = document.getElementById('painel-ola-dica');
+  if (dica) dica.style.display = meuPerfil && !meuPerfil.nome ? '' : 'none';
+}
+
+let nomeEditando = null; // perfil cuja conta está sendo renomeada
+function abrirEditarNome(p) {
+  p = p || meuPerfil; if (!p) return;
+  nomeEditando = p;
+  const proprio = meuPerfil && p.user_id === meuPerfil.user_id;
+  document.getElementById('modal-nome-titulo').textContent = proprio ? 'Como quer ser chamado(a)?' : 'Nome de ' + p.usuario;
+  document.getElementById('modal-nome-sub').textContent = proprio
+    ? 'Esse nome aparece no painel no lugar do seu usuário de login (' + p.usuario + '). O login continua o mesmo.'
+    : 'Aparece no lugar do usuário "' + p.usuario + '". O login da pessoa não muda.';
+  document.getElementById('modal-nome-input').value = p.nome || '';
+  document.getElementById('modal-nome').style.display = 'flex';
+  setTimeout(() => document.getElementById('modal-nome-input').focus(), 100);
+}
+function fecharEditarNome() { document.getElementById('modal-nome').style.display = 'none'; nomeEditando = null; }
+
+async function salvarEditarNome() {
+  const p = nomeEditando; if (!p) return;
+  const nome = document.getElementById('modal-nome-input').value.trim().slice(0, 40);
+  const proprio = meuPerfil && p.user_id === meuPerfil.user_id;
+  const btn = document.getElementById('modal-nome-btn'); btn.disabled = true;
+  try {
+    if (proprio) await api('/rpc/definir_meu_nome', 'POST', { p_nome: nome });
+    else await api('/perfis?user_id=eq.' + p.user_id, 'PATCH', { nome: nome || null }); // regra "dev altera perfis"
+    p.nome = nome ? limparTextosBanco(nome) : null;
+    if (proprio && meuPerfil !== p) meuPerfil.nome = p.nome;
+    atualizarNomePainel();
+    fecharEditarNome();
+    toast('✓ Nome salvo.');
+    if (document.getElementById('admin-sub-dev').style.display === 'block') { carregarContasDev(); carregarHistoricoAlteracoes(true); }
+  } catch (e) {
+    console.error(e);
+    toast(/nome|definir_meu_nome|column|function/i.test(e.message) ? 'Falta rodar o supabase/nome-exibicao.sql no Supabase.' : 'Não foi possível salvar. Tente de novo.', true);
+  } finally { btn.disabled = false; }
+}
+
+// ---------- Conta ligada ao cadastro de coroinha (aba Dev; ver supabase/avisos-push.sql) ----------
+let ligarEditando = null;
+function abrirLigarCoroinha(i) {
+  const p = devContas[i]; if (!p) return;
+  ligarEditando = p;
+  document.getElementById('modal-ligar-titulo').textContent = 'Quem é ' + nomeDaConta(p) + '?';
+  const ord = coroinhas.slice().sort((a, b) => a.nome.localeCompare(b.nome));
+  const op = c => `<option value="${c.id}">${c.nome}${c.cargo ? ' — ' + c.cargo : ''}</option>`;
+  const sel = document.getElementById('modal-ligar-select');
+  sel.innerHTML = '<option value="">Nenhum</option>' +
+    `<optgroup label="Equipe">${ord.filter(ehEquipe).map(op).join('')}</optgroup>` +
+    `<optgroup label="Outros cadastros">${ord.filter(c => !ehEquipe(c)).map(op).join('')}</optgroup>`;
+  sel.value = p.coroinha_id || '';
+  document.getElementById('modal-ligar').style.display = 'flex';
+}
+function fecharLigarCoroinha() { document.getElementById('modal-ligar').style.display = 'none'; ligarEditando = null; }
+
+async function salvarLigarCoroinha() {
+  const p = ligarEditando; if (!p) return;
+  const id = document.getElementById('modal-ligar-select').value || null;
+  const outro = id && devContas.find(x => x.coroinha_id === id && x.user_id !== p.user_id);
+  if (outro && !confirm('Esse cadastro já está ligado à conta "' + nomeDaConta(outro) + '". Ligar também a esta?')) return;
+  const btn = document.getElementById('modal-ligar-btn'); btn.disabled = true;
+  try {
+    await api('/perfis?user_id=eq.' + p.user_id, 'PATCH', { coroinha_id: id }); // regra "dev altera perfis"
+    p.coroinha_id = id;
+    if (meuPerfil && meuPerfil.user_id === p.user_id) meuPerfil.coroinha_id = id;
+    fecharLigarCoroinha();
+    toast('✓ Cadastro ligado.');
+    carregarContasDev(); carregarHistoricoAlteracoes(true);
+  } catch (e) {
+    console.error(e);
+    toast(/coroinha_id|column/i.test(e.message) ? 'Falta rodar o supabase/avisos-push.sql no Supabase.' : 'Não foi possível salvar. Tente de novo.', true);
+  } finally { btn.disabled = false; }
+}
+
+// ---------- Registrar função: quem mexeu por último ----------
+function haQuanto(d) {
+  const min = Math.floor((Date.now() - d.getTime()) / 60000);
+  if (min < 1) return 'agora';
+  if (min < 60) return 'há ' + min + ' min';
+  if (min < 24 * 60) return 'há ' + Math.floor(min / 60) + ' h';
+  return textoQuando(d);
+}
+let salvoPorSeq = 0;
+async function mostrarSalvoPor() {
+  const el = document.getElementById('func-salvo-por'); if (!el) return;
+  const seq = ++salvoPorSeq;
+  el.style.display = 'none';
+  const temFuncao = Object.values(funcListaCache.funcoesPorCoroinha || {}).some(f => f && f.length);
+  const data = document.getElementById('func-data').value;
+  const horario = resolverHorarioFuncao();
+  if (!temFuncao || !data || !horario || !authToken) return;
+  try {
+    const r = await api('/rpc/quem_salvou_funcoes', 'POST', { p_data: data, p_horarios: [horario, 'Missa Especial'] });
+    if (seq !== salvoPorSeq || !r || !r[0]) return;
+    const eu = meuPerfil && r[0].nome === nomeDaConta(meuPerfil);
+    el.textContent = '✓ Última alteração: ' + (eu ? 'você' : r[0].nome) + ' · ' + haQuanto(new Date(r[0].quando));
+    el.style.display = '';
+  } catch (e) {} // SQL ainda não rodado: só não mostra
+}
+
+// ---------- Avisos no celular (ver supabase/avisos-push.sql e supabase/functions/avisos-push) ----------
+const ehIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function ehAppInstalado() { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; }
+function suportaPush() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && location.protocol === 'https:'; }
+
+async function chamarAvisosPush(dados) {
+  const r = await fetch(SUPA_FUNCS + '/avisos-push', {
+    method: 'POST',
+    headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + (authToken || KEY), 'Content-Type': 'application/json' },
+    body: JSON.stringify(dados)
+  });
+  if (r.status === 404) throw new Error('A função "avisos-push" ainda não foi publicada no Supabase.');
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (!r.ok || !j.ok) throw new Error(j.erro || j.message || j.msg || ('Erro ' + r.status));
+  return j;
+}
+async function minhaInscricaoPush() {
+  if (!suportaPush()) return null;
+  try { const reg = await navigator.serviceWorker.getRegistration(); return reg ? await reg.pushManager.getSubscription() : null; }
+  catch (e) { return null; }
+}
+function chaveParaBytes(b64) {
+  const s = atob((b64 + '='.repeat((4 - b64.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from(s, c => c.charCodeAt(0));
+}
+// Pede a permissão e devolve a inscrição de avisos deste celular (a mesma para equipe e coroinha)
+async function inscricaoPushDoCelular() {
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') throw new Error(perm === 'denied' ? 'As notificações estão bloqueadas. Libere nas configurações do celular para este site.' : 'Você não permitiu as notificações.');
+  const { chave } = await chamarAvisosPush({ acao: 'chave' });
+  const reg = await navigator.serviceWorker.ready;
+  return await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: chaveParaBytes(chave) });
+}
+async function guardarInscricaoPush(sub) {
+  const j = sub.toJSON();
+  await api('/rpc/salvar_push', 'POST', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth });
+}
+// A cada login: o celular passa a receber os avisos da conta que entrou
+async function religarPushDoLogin() {
+  if (!suportaPush() || Notification.permission !== 'granted') return;
+  const sub = await minhaInscricaoPush();
+  if (sub) guardarInscricaoPush(sub).catch(() => {});
+}
+
+async function estadoPush() {
+  if (!suportaPush()) return ehIOS && !ehAppInstalado() ? 'ios' : 'sem';
+  if (Notification.permission === 'denied') return 'bloqueado';
+  return (Notification.permission === 'granted' && await minhaInscricaoPush()) ? 'ligado' : 'desligado';
+}
+
+async function ativarPush() {
+  const btn = document.getElementById('push-btn-ativar'); if (btn) btn.disabled = true;
+  try {
+    const sub = await inscricaoPushDoCelular();
+    await guardarInscricaoPush(sub);
+    toast('🔔 Avisos ligados neste celular!');
+    chamarAvisosPush({ acao: 'teste' }).catch(() => {});
+  } catch (e) {
+    console.error(e);
+    toast(/salvar_push|push_config|avisos-push\.sql/.test(e.message) ? 'Falta rodar o supabase/avisos-push.sql no Supabase.' : e.message, true);
+  } finally { if (btn) btn.disabled = false; atualizarPush(); }
+}
+
+async function testarPush() {
+  try {
+    const r = await chamarAvisosPush({ acao: 'teste' });
+    toast(r.enviados ? '✓ Aviso de teste enviado. Deve chegar em instantes.' : 'Este celular não está registrado. Toque em "Ativar avisos".', !r.enviados);
+  } catch (e) { toast(e.message, true); }
+}
+
+async function desligarPush() {
+  const sub = await minhaInscricaoPush();
+  if (sub) {
+    try { await api('/rpc/remover_push', 'POST', { p_endpoint: sub.endpoint }); } catch (e) {}
+    try { await sub.unsubscribe(); } catch (e) {}
+  }
+  toast('Avisos desligados neste celular.');
+  atualizarPush();
+}
+
+function dispensarCartaoPush() {
+  try { localStorage.setItem('coroinhas_push_dispensado', '1'); } catch (e) {}
+  atualizarPush();
+}
+
+// Atualiza o cartão do painel, o botão "Avisos no celular" e a janela de avisos
+async function atualizarPush() {
+  const estado = await estadoPush();
+  let dispensado = false; try { dispensado = !!localStorage.getItem('coroinhas_push_dispensado'); } catch (e) {}
+
+  const badge = document.getElementById('pa-push');
+  if (badge) { badge.textContent = estado === 'ligado' ? 'ligado' : ''; badge.style.display = estado === 'ligado' ? '' : 'none'; }
+
+  const card = document.getElementById('pi-push');
+  if (card) {
+    const mostrar = !dispensado && (estado === 'desligado' || estado === 'ios');
+    card.style.display = mostrar ? '' : 'none';
+    if (mostrar) card.innerHTML = `<span class="push-cartao-icone">🔔</span>
+      <div class="push-cartao-texto"><b>Avisos no celular</b><span>Receba a hora de definir as funções das suas missas.</span></div>
+      <button class="push-cartao-btn" onclick="${estado === 'ios' ? 'abrirModalPush()' : 'ativarPush()'}">${estado === 'ios' ? 'Como?' : 'Ativar'}</button>
+      <button class="push-cartao-fechar" onclick="dispensarCartaoPush()" aria-label="Agora não">✕</button>`;
+  }
+
+  if (document.getElementById('modal-push').style.display !== 'flex') return;
+  const txt = {
+    ligado: '✓ <b>Ligados neste celular.</b> Quando as inscrições fecharem e as funções da sua missa ainda não estiverem definidas, chega um aviso aqui.',
+    desligado: 'Receba um aviso quando for a hora de definir as funções das missas em que você está na equipe.',
+    bloqueado: '⚠ As notificações deste site estão <b>bloqueadas</b>. Libere nas configurações do celular (Notificações → este site) e volte aqui.',
+    ios: 'No iPhone, os avisos só funcionam pelo app: toque em <b>Compartilhar</b> (□↑) → <b>Adicionar à Tela de Início</b>, abra o app pelo ícone, entre na Equipe e ative aqui.',
+    sem: 'Este navegador não recebe avisos. No Android, use o Chrome; no iPhone, instale o app (Compartilhar → Adicionar à Tela de Início).'
+  };
+  document.getElementById('push-status').innerHTML = txt[estado];
+  const cad = meuPerfil && meuPerfil.coroinha_id ? coroinhas.find(c => c.id === meuPerfil.coroinha_id) : null;
+  const dev = meuPerfil && meuPerfil.papel === 'dev';
+  document.getElementById('push-ligacao').innerHTML = !meuPerfil || !('coroinha_id' in meuPerfil) ? ''
+    : (cad ? `Você recebe os avisos das missas em que <b>${cad.nome}</b> está escalado(a) na equipe.`
+           : '⚠ Sua conta ainda não está ligada ao seu cadastro de coroinha, então não chegam avisos das suas missas. Peça ao dev: aba Dev → 👤 Coroinha.')
+      + (dev ? '<br>Como dev, você também recebe quando ninguém da equipe da missa tiver conta ligada.' : '');
+  document.getElementById('push-btn-ativar').style.display = estado === 'desligado' ? '' : 'none';
+  document.getElementById('push-btn-teste').style.display = estado === 'ligado' ? '' : 'none';
+  document.getElementById('push-btn-desligar').style.display = estado === 'ligado' ? '' : 'none';
+}
+function abrirModalPush() { document.getElementById('modal-push').style.display = 'flex'; atualizarPush(); }
+function fecharModalPush() { document.getElementById('modal-push').style.display = 'none'; }
+
+// ---------- Avisos para os coroinhas (sem login: escolhem o próprio nome na aba Escala) ----------
+function pushCoroinhaId() { try { return localStorage.getItem('coroinhas_push_cor') || ''; } catch (e) { return ''; } }
+async function estadoPushCoroinha() {
+  if (!suportaPush()) return ehIOS && !ehAppInstalado() ? 'ios' : 'sem';
+  if (Notification.permission === 'denied') return 'bloqueado';
+  return (Notification.permission === 'granted' && pushCoroinhaId() && await minhaInscricaoPush()) ? 'ligado' : 'desligado';
+}
+
+async function atualizarPushCoroinha() {
+  const estado = await estadoPushCoroinha();
+  let dispensadoAte = 0; try { dispensadoAte = +localStorage.getItem('coroinhas_pushcor_dispensado') || 0; } catch (e) {}
+  const card = document.getElementById('cartao-push-cor');
+  if (card) {
+    const mostrar = Date.now() > dispensadoAte && (estado === 'desligado' || estado === 'ios');
+    card.style.display = mostrar ? '' : 'none';
+    if (mostrar) card.innerHTML = `<span class="push-cartao-icone">🔔</span>
+      <div class="push-cartao-texto"><b>Avisos no celular</b><span>Saiba quando abrirem as inscrições e lembre da sua missa.</span></div>
+      <button class="push-cartao-btn" onclick="${estado === 'ios' ? 'abrirModalInstalar()' : 'abrirModalPushCoroinha()'}">${estado === 'ios' ? 'Como?' : 'Ativar'}</button>
+      <button class="push-cartao-fechar" onclick="dispensarPushCoroinha()" aria-label="Agora não">✕</button>`;
+  }
+  if (document.getElementById('modal-push-cor').style.display !== 'flex') return;
+  const txt = {
+    ligado: '✓ <b>Ligados neste celular.</b> Você recebe quando abrirem as inscrições, na véspera da sua missa (com a sua função) e quando sair da lista de espera.',
+    desligado: 'Receba um aviso quando abrirem as inscrições (sexta às 15h), na véspera da sua missa, com a sua função, e quando sair da lista de espera.',
+    bloqueado: '⚠ As notificações deste site estão <b>bloqueadas</b>. Libere nas configurações do celular (Notificações → este site) e volte aqui.',
+    ios: 'No iPhone, os avisos só funcionam pelo app: toque em <b>Compartilhar</b> (□↑) → <b>Adicionar à Tela de Início</b>, abra o app pelo ícone e ative aqui.',
+    sem: 'Este navegador não recebe avisos. No Android, use o Chrome; no iPhone, instale o app (Compartilhar → Adicionar à Tela de Início).'
+  };
+  document.getElementById('pushcor-status').innerHTML = txt[estado];
+  const podeEscolher = estado === 'desligado' || estado === 'ligado';
+  document.getElementById('pushcor-escolher').style.display = podeEscolher ? '' : 'none';
+  const btn = document.getElementById('pushcor-btn-ativar');
+  btn.style.display = podeEscolher ? '' : 'none';
+  btn.textContent = estado === 'ligado' ? 'Salvar nome' : '🔔 Ativar avisos';
+  document.getElementById('pushcor-btn-teste').style.display = estado === 'ligado' ? '' : 'none';
+  document.getElementById('pushcor-btn-desligar').style.display = estado === 'ligado' ? '' : 'none';
+}
+
+function abrirModalPushCoroinha() {
+  const sel = document.getElementById('pushcor-nome');
+  sel.innerHTML = '<option value="">Escolha o seu nome...</option>' +
+    coroinhas.slice().sort((a, b) => a.nome.localeCompare(b.nome)).map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
+  sel.value = pushCoroinhaId() || meuNomeSalvo() || '';
+  document.getElementById('modal-push-cor').style.display = 'flex';
+  atualizarPushCoroinha();
+}
+function fecharModalPushCoroinha() { document.getElementById('modal-push-cor').style.display = 'none'; }
+function dispensarPushCoroinha() { // some por 7 dias
+  try { localStorage.setItem('coroinhas_pushcor_dispensado', String(Date.now() + 7 * 864e5)); } catch (e) {}
+  atualizarPushCoroinha();
+}
+
+async function ativarPushCoroinha() {
+  const id = document.getElementById('pushcor-nome').value;
+  if (!id) { toast('Escolha o seu nome.', true); return; }
+  const btn = document.getElementById('pushcor-btn-ativar'); btn.disabled = true;
+  const eraLigado = (await estadoPushCoroinha()) === 'ligado';
+  try {
+    const j = (await inscricaoPushDoCelular()).toJSON();
+    await api('/rpc/salvar_push_coroinha', 'POST', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_coroinha_id: id });
+    try { localStorage.setItem('coroinhas_push_cor', id); } catch (e) {}
+    lembrarMeuNome(id);
+    toast(eraLigado ? '✓ Nome salvo.' : '🔔 Avisos ligados neste celular!');
+    if (!eraLigado) chamarAvisosPush({ acao: 'teste_coroinha', endpoint: j.endpoint }).catch(() => {});
+  } catch (e) {
+    console.error(e);
+    toast(/salvar_push_coroinha|push_config|avisos-push\.sql/.test(e.message) ? 'Os avisos ainda não foram configurados. Fale com a equipe.' : e.message, true);
+  } finally { btn.disabled = false; atualizarPushCoroinha(); }
+}
+
+async function testarPushCoroinha() {
+  const sub = await minhaInscricaoPush();
+  if (!sub) { toast('Este celular não está com os avisos ligados.', true); return; }
+  try {
+    const r = await chamarAvisosPush({ acao: 'teste_coroinha', endpoint: sub.endpoint });
+    toast(r.enviados ? '✓ Aviso de teste enviado. Deve chegar em instantes.' : 'Este celular não está registrado. Toque em "Ativar avisos".', !r.enviados);
+  } catch (e) { toast(e.message, true); }
+}
+
+async function desligarPushCoroinha() {
+  // não cancela a inscrição do celular: ela pode ser usada também pelos avisos da equipe
+  const sub = await minhaInscricaoPush();
+  if (sub) { try { await api('/rpc/remover_push_coroinha', 'POST', { p_endpoint: sub.endpoint }); } catch (e) {} }
+  try { localStorage.removeItem('coroinhas_push_cor'); } catch (e) {}
+  toast('Avisos de coroinha desligados neste celular.');
+  atualizarPushCoroinha();
+}
+
+// Tocar no aviso abre a tela certa:
+//   ?funcoes=AAAA-MM-DD|Domingo 9h → Registrar função daquela missa (equipe)
+//   ?abrir=escala | minha | escala-admin
+let avisoPendente = null;
+function lerAvisoDaUrl(url) {
+  try {
+    const p = new URL(url, location.href).searchParams;
+    const abrir = p.get('abrir');
+    if (['escala', 'minha', 'escala-admin'].includes(abrir)) { avisoPendente = { abrir }; return true; }
+    const v = p.get('funcoes');
+    if (!v) return false;
+    const [semana, horario] = v.split('|');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(semana) || !MISSAS.includes(horario)) return false;
+    avisoPendente = { semana, horario };
+    return true;
+  } catch (e) { return false; }
+}
+function abrirAvisoPendente() {
+  if (!avisoPendente) return;
+  if (avisoPendente.abrir === 'escala' || avisoPendente.abrir === 'minha') {
+    const ehMinha = avisoPendente.abrir === 'minha'; avisoPendente = null;
+    showTab('escala', document.querySelector('.tab[onclick*="\'escala\'"]'));
+    if (ehMinha) abrirMinhaEscala();
+    return;
+  }
+  if (!document.getElementById('page-admin').classList.contains('active')) showTab('admin', document.querySelector('.tab-admin'));
+  if (!adminDesbloqueado) return; // sem login ainda: abre depois de entrar (desbloquearAdmin chama de novo)
+  const a = avisoPendente; avisoPendente = null;
+  if (a.abrir === 'escala-admin') showAdminTab('escala-admin', null);
+  else abrirFuncaoDaMissa(a.semana, a.horario);
 }
 
 // ---------- Código de primeiro acesso (aba Dev) ----------
@@ -7385,10 +7904,14 @@ async function carregarContasDev() {
     const eu = meuPerfil && meuPerfil.user_id;
     el.innerHTML = '<div class="card">' + devContas.map((p, i) => {
       const souEu = p.user_id === eu;
+      const cad = p.coroinha_id ? coroinhas.find(c => c.id === p.coroinha_id) : null;
       return `<div class="linha-item" style="${p.ativo ? '' : 'opacity:.55;'}">
-        <div class="info"><div class="titulo">${p.usuario}${souEu ? ' (você)' : ''}</div>
-          <div class="sub">${p.papel === 'dev' ? '🛠 dev' : 'equipe'} · ${p.ativo ? (p.trocar_senha ? 'aguardando 1º acesso' : 'ativa') : 'desativada'}${p.criado_em ? ' · desde ' + formatarData(p.criado_em.slice(0, 10)) : ''}</div></div>
+        <div class="info"><div class="titulo">${p.nome || p.usuario}${souEu ? ' (você)' : ''}</div>
+          <div class="sub">${p.nome ? '@' + p.usuario + ' · ' : ''}${p.papel === 'dev' ? '🛠 dev' : 'equipe'} · ${p.ativo ? (p.trocar_senha ? 'aguardando 1º acesso' : 'ativa') : 'desativada'}${p.criado_em ? ' · desde ' + formatarData(p.criado_em.slice(0, 10)) : ''}</div>
+          ${'coroinha_id' in p ? `<div class="sub dev-cadastro${cad ? '' : ' falta'}">${cad ? '👤 ' + cad.nome : '👤 Sem cadastro ligado: não recebe avisos das missas'}</div>` : ''}</div>
         <div class="acoes">
+          <button class="btn-mini" onclick="abrirEditarNome(devContas[${i}])">✎ Nome</button>
+          <button class="btn-mini" onclick="abrirLigarCoroinha(${i})">👤 Coroinha</button>
           ${souEu ? '' : `<button class="btn-mini" onclick="trocarSenhaDev(${i})">🔑 Novo código</button>`}
           ${souEu ? '' : `<button class="btn-mini" onclick="mudarPapelDev(${i})">${p.papel === 'dev' ? '→ equipe' : '→ dev'}</button>
           <button class="btn-mini ${p.ativo ? 'perigo' : 'ouro'}" onclick="alternarAtivoDev(${i})">${p.ativo ? 'Desativar' : 'Ativar'}</button>`}
@@ -7399,7 +7922,7 @@ async function carregarContasDev() {
     const sel = document.getElementById('dev-hist-usuario');
     const atual = sel.value;
     sel.innerHTML = '<option value="">Todas as pessoas</option><option value="visitante">Coroinhas pelo site</option>' +
-      devContas.map(p => `<option value="${p.usuario}">${p.usuario}</option>`).join('');
+      devContas.map(p => `<option value="${p.usuario}">${p.nome || p.usuario}</option>`).join('');
     sel.value = atual;
   } catch (e) {
     console.error(e);
@@ -7459,7 +7982,8 @@ const NOMES_CAMPOS = {
   nome: 'nome', funcao: 'função', horario: 'horário', data_missa: 'data', data: 'data', cargo: 'cargo',
   telefone: 'telefone', telefone_responsavel: 'tel. responsável', data_nascimento: 'nascimento', sexo: 'sexo',
   foto_url: 'foto', observacao: 'observação', limite: 'limite', aberta: 'aberta', abre_em: 'abre em', fecha_em: 'fecha em',
-  texto: 'texto', expira_em: 'sai do mural', papel: 'papel', ativo: 'ativa', is_equipe: 'equipe'
+  texto: 'texto', expira_em: 'sai do mural', papel: 'papel', ativo: 'ativa', is_equipe: 'equipe',
+  coroinha_id: 'cadastro ligado', trocar_senha: 'aguardando 1º acesso'
 };
 let devHistOffset = 0;
 
@@ -7486,7 +8010,10 @@ function descreverAlteracao(h) {
   if (h.acao === 'UPDATE' && h.antes && h.depois) {
     mudou = Object.keys(h.depois)
       .filter(k => JSON.stringify(h.antes[k]) !== JSON.stringify(h.depois[k]))
-      .map(k => (NOMES_CAMPOS[k] || k) + ': ' + curto(h.antes[k]) + ' → ' + curto(h.depois[k]))
+      .map(k => {
+        const v = x => k === 'coroinha_id' && x ? (nomeCor(x) || 'coroinha apagado') : curto(x);
+        return (NOMES_CAMPOS[k] || k) + ': ' + v(h.antes[k]) + ' → ' + v(h.depois[k]);
+      })
       .join(' · ');
   }
   return { resumo: partes.join(' · '), mudou };
@@ -7503,6 +8030,9 @@ async function carregarHistoricoAlteracoes(reiniciar) {
   const tabela = selTab.value;
   const filtros = (usuario ? '&usuario=eq.' + encodeURIComponent(usuario) : '') + (tabela ? '&tabela=eq.' + tabela : '');
   try {
+    // nome de exibição de cada conta (a lista de contas pode ainda estar carregando)
+    if (!devContas.length) { try { devContas = await api('/perfis?order=usuario.asc'); } catch (e) {} }
+    const quem = u => u === 'visitante' ? 'coroinha (site)' : ((devContas.find(p => p.usuario === u) || {}).nome || u || '?');
     const pag = await api('/historico_alteracoes?order=quando.desc,id.desc&limit=50&offset=' + devHistOffset + filtros);
     devHistOffset += pag.length;
     const verbo = { INSERT: 'criou', UPDATE: 'alterou', DELETE: 'apagou' };
@@ -7510,7 +8040,7 @@ async function carregarHistoricoAlteracoes(reiniciar) {
     const html = pag.map(h => {
       const d = descreverAlteracao(h);
       return `<div class="linha-item"><div class="info">
-        <div class="titulo" style="font-weight:500;"><b>${h.usuario === 'visitante' ? 'coroinha (site)' : h.usuario || '?'}</b>
+        <div class="titulo" style="font-weight:500;"><b>${quem(h.usuario)}</b>
           <span style="color:${cor[h.acao]};font-weight:600;">${verbo[h.acao] || h.acao}</span> · ${NOMES_TABELAS[h.tabela] || h.tabela}</div>
         ${d.resumo ? `<div class="sub">${d.resumo}</div>` : ''}
         ${d.mudou ? `<div class="sub" style="color:var(--text);">${d.mudou}</div>` : ''}
@@ -7525,6 +8055,48 @@ async function carregarHistoricoAlteracoes(reiniciar) {
     if (reiniciar) el.innerHTML = '<div class="stat-empty">Erro ao carregar. O arquivo supabase/contas.sql já foi rodado?</div>';
   }
 }
+
+// ---------- Convite para instalar o app (aba inicial) ----------
+let pedidoInstalar = null; // Android/Chrome: o navegador deixa abrir a instalação por um botão
+const ehAndroid = /Android/i.test(navigator.userAgent);
+function instalarDispensadoAte() { try { return +localStorage.getItem('coroinhas_instalar_dispensado') || 0; } catch (e) { return 0; } }
+function mostrarCartaoInstalar() {
+  const el = document.getElementById('cartao-instalar'); if (!el) return;
+  const mostrar = !ehAppInstalado() && Date.now() > instalarDispensadoAte() && (pedidoInstalar || ehIOS || ehAndroid);
+  el.style.display = mostrar ? '' : 'none';
+  if (!mostrar) return;
+  el.innerHTML = `<span class="push-cartao-icone">📲</span>
+    <div class="push-cartao-texto"><b>Instale o app dos coroinhas</b><span>Abre direto da tela de início, como um aplicativo.</span></div>
+    <button class="push-cartao-btn" onclick="instalarApp()">${pedidoInstalar ? 'Instalar' : 'Como?'}</button>
+    <button class="push-cartao-fechar" onclick="dispensarInstalar()" aria-label="Agora não">✕</button>`;
+}
+async function instalarApp() {
+  if (!pedidoInstalar) { abrirModalInstalar(); return; }
+  const p = pedidoInstalar; pedidoInstalar = null;
+  p.prompt();
+  try { await p.userChoice; } catch (e) {}
+  mostrarCartaoInstalar();
+}
+function dispensarInstalar() { // some por 7 dias
+  try { localStorage.setItem('coroinhas_instalar_dispensado', String(Date.now() + 7 * 864e5)); } catch (e) {}
+  mostrarCartaoInstalar();
+}
+function abrirModalInstalar() {
+  document.getElementById('instalar-ios').style.display = ehIOS ? '' : 'none';
+  document.getElementById('instalar-android').style.display = ehIOS ? 'none' : '';
+  document.getElementById('modal-instalar').style.display = 'flex';
+}
+function fecharModalInstalar() { document.getElementById('modal-instalar').style.display = 'none'; }
+window.addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); pedidoInstalar = ev; mostrarCartaoInstalar(); });
+window.addEventListener('appinstalled', () => { pedidoInstalar = null; const el = document.getElementById('cartao-instalar'); if (el) el.style.display = 'none'; toast('✓ App instalado! Procure o ícone na tela de início.'); });
+mostrarCartaoInstalar();
+atualizarPushCoroinha();
+
+// Aberto por um aviso no celular, ou aviso tocado com o site já aberto
+if (lerAvisoDaUrl(location.href)) { history.replaceState(null, '', location.pathname); abrirAvisoPendente(); }
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', ev => {
+  if (ev.data && ev.data.tipo === 'abrir-aviso' && lerAvisoDaUrl(ev.data.url)) abrirAvisoPendente();
+});
 
 carregarMural();
 // ===================== FIM NOVIDADES =====================
