@@ -1,5 +1,6 @@
 // Edge Function "avisos-push": avisos no celular para a equipe e para os coroinhas.
-// Precisa do supabase/avisos-push.sql rodado antes.
+// Precisa do supabase/avisos-push.sql rodado antes (e do contas-coroinhas.sql e contas-extras.sql,
+// para as preferências, trocas e aniversários).
 //
 // Ações (corpo JSON { acao }):
 //   chave     → devolve a chave pública que o site usa para ativar os avisos
@@ -52,15 +53,36 @@ async function config(): Promise<Config> {
   return c;
 }
 
-type Sub = { endpoint: string; p256dh: string; auth: string };
+type Sub = { endpoint: string; p256dh: string; auth: string; coroinha_id?: string | null };
+
+// Tipo do aviso, para respeitar o que cada coroinha escolheu receber (tabela coroinha_prefs)
+function prefDoAviso(chave: string): string | null {
+  if (chave.startsWith('fila|')) return 'aviso_espera';
+  if (chave.endsWith('|abertas')) return 'aviso_abertas';
+  if (chave.includes('|vespera')) return 'aviso_vespera';
+  if (chave.endsWith('|vagas-cor')) return 'aviso_vagas';
+  if (chave.startsWith('troca|')) return 'aviso_trocas';
+  return null;
+}
 
 // Celulares a avisar: contas da equipe, coroinhas escolhidos ou todos os coroinhas.
 // O mesmo celular pode estar nas duas listas: recebe uma vez só.
-async function celulares(userIds: string[], coroinhaIds: string[], todos: boolean): Promise<Sub[]> {
+async function celulares(userIds: string[], coroinhaIds: string[], todos: boolean, pref: string | null = null): Promise<Sub[]> {
   const lista: Sub[] = [];
   if (userIds.length) lista.push(...((await admin.from('push_inscricoes').select('*').in('user_id', userIds)).data ?? []));
-  if (todos) lista.push(...((await admin.from('push_coroinhas').select('*')).data ?? []));
-  else if (coroinhaIds.length) lista.push(...((await admin.from('push_coroinhas').select('*').in('coroinha_id', coroinhaIds)).data ?? []));
+  let deCoroinhas: Sub[] = [];
+  if (todos) deCoroinhas = (await admin.from('push_coroinhas').select('*')).data ?? [];
+  else if (coroinhaIds.length) deCoroinhas = (await admin.from('push_coroinhas').select('*').in('coroinha_id', coroinhaIds)).data ?? [];
+  if (pref && deCoroinhas.length) {
+    // quem desligou esse tipo de aviso na conta não recebe
+    const ids = [...new Set(deCoroinhas.map((s) => s.coroinha_id).filter(Boolean))] as string[];
+    const { data: desligados } = ids.length
+      ? await admin.from('coroinha_prefs').select('coroinha_id').in('coroinha_id', ids).eq(pref, false)
+      : { data: [] };
+    const fora = new Set((desligados ?? []).map((p) => p.coroinha_id));
+    deCoroinhas = deCoroinhas.filter((s) => !s.coroinha_id || !fora.has(s.coroinha_id));
+  }
+  lista.push(...deCoroinhas);
   return [...new Map(lista.map((s) => [s.endpoint, s])).values()];
 }
 
@@ -123,12 +145,16 @@ Deno.serve(async (req) => {
         if (req.headers.get('x-segredo') !== c.segredo) return resposta(403, { erro: 'Sem permissão.' });
         const { data: avisos, error } = await admin.rpc('avisos_pendentes');
         if (error) return resposta(400, { erro: error.message });
+        // avisos das contas dos coroinhas (contas-extras.sql); sem esse SQL rodado, segue sem eles
+        const extras = await admin.rpc('avisos_contas');
+        if (extras.error) console.error('avisos_contas', extras.error.message);
+        const lista = [...(avisos ?? []), ...(extras.error ? [] : (extras.data ?? []))];
         let n = 0;
-        for (const a of avisos ?? []) {
-          const subs = await celulares(a.user_ids ?? [], a.coroinha_ids ?? [], !!a.todos_coroinhas);
+        for (const a of lista) {
+          const subs = await celulares(a.user_ids ?? [], a.coroinha_ids ?? [], !!a.todos_coroinhas, prefDoAviso(a.chave));
           n += await enviar(subs, { titulo: a.titulo, corpo: a.corpo, url: a.url ?? './', tag: a.tag ?? a.chave });
         }
-        return resposta(200, { ok: true, avisos: (avisos ?? []).length, enviados: n });
+        return resposta(200, { ok: true, avisos: lista.length, enviados: n });
       }
 
       default:
