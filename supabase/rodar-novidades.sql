@@ -691,10 +691,13 @@ select cron.schedule('lembrete-eventos', '*/15 * * * *', 'select public.lembrar_
 drop function if exists public.meus_numeros();
 create or replace function public.numeros_conquistas(p_coroinha_id uuid) returns json
 language sql stable security definer set search_path = public as $$
-  with ultima_falta as (select max(f.data_missa) as d from faltas f where f.coroinha_id = p_coroinha_id)
+  with inicio as (select coalesce(min(f.data_missa)::text, (now() at time zone 'America/Sao_Paulo')::date::text) as d from faltas f),
+       ultima_falta as (select max(f.data_missa)::text as d from faltas f where f.coroinha_id = p_coroinha_id)
   select json_build_object(
-    'sem_faltas', (select count(distinct h.data_missa::text || h.horario) from historico_funcoes h, ultima_falta u
-                    where h.coroinha_id = p_coroinha_id and (u.d is null or h.data_missa::text > u.d::text)));
+    'sem_faltas', (select count(distinct h.data_missa::text || h.horario) from historico_funcoes h, inicio i, ultima_falta u
+                    where h.coroinha_id = p_coroinha_id
+                      and h.data_missa::text >= i.d
+                      and (u.d is null or h.data_missa::text > u.d)));
 $$;
 grant execute on function public.numeros_conquistas(uuid) to anon, authenticated;
 

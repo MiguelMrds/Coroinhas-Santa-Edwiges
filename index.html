@@ -907,6 +907,19 @@
   .evento-card { border-color: #3E7D4F; border-left-color: #3E7D4F; background: color-mix(in srgb, #3E7D4F 9%, var(--white)); }
   .evento-card b { font-weight: 700; }
   .evento-card span { display: block; font-size: 13px; color: var(--text); }
+  .rsvp { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:8px; white-space:normal; }
+  .rsvp-ok { font-size:13px; font-weight:600; color:#3E7D4F; }
+  .rsvp-nao { font-size:13px; color:var(--text-muted); flex-basis:100%; }
+  .evento-card small.rsvp-dica { font-style:italic; }
+  .rsvp-tag { display:inline-block; font-size:11px; font-weight:600; padding:1px 7px; border-radius:10px; margin-left:4px; vertical-align:1px; }
+  .rsvp-tag.sim { background:color-mix(in srgb, #3E7D4F 15%, transparent); color:#3E7D4F; }
+  .rsvp-tag.nao { background:color-mix(in srgb, #B5443A 14%, transparent); color:#B5443A; }
+  .rsvp-motivo { display:block; font-size:12px; color:var(--text-muted); font-style:italic; margin-top:2px; white-space:normal;  }
+  .check-nome .rsvp-tag, .check-nome .rsvp-motivo { text-transform:none; letter-spacing:normal; }
+  .retro-banner { display:block; width:100%; text-align:left; margin:0 0 12px; padding:14px 16px; border:none; border-radius:var(--radius-sm); cursor:pointer;
+    background:linear-gradient(135deg, #3d2614, #6b4520 55%, #a8781c); color:#fff8e6; box-shadow:0 4px 14px rgba(61,38,20,.25); font-family:inherit; }
+  .retro-banner b { display:block; font-size:16px; margin-bottom:2px; }
+  .retro-banner span { font-size:13px; opacity:.85; }
   .esc-preferem { font-size: 12.5px; color: var(--text-muted); padding: 8px 2px 2px; line-height: 1.45; }
   .esc-preferem b { color: var(--text); font-weight: 600; }
   .dev-contas-cor { padding: 12px 16px; }
@@ -1056,6 +1069,7 @@
       <button class="admin-subtab" onclick="showAdminTab('criar-escala', this)">Criar Escala</button>
       <button class="admin-subtab" onclick="showAdminTab('stats', this)">Estatísticas</button>
       <button class="admin-subtab" onclick="showAdminTab('avisos', this)">Avisos</button>
+      <button class="admin-subtab" onclick="showAdminTab('aniversarios', this)">Aniversários</button>
       <button class="admin-subtab" id="admin-subtab-dev" style="display:none;" onclick="showAdminTab('dev', this)">🛠 Dev</button>
     </div>
 
@@ -1428,7 +1442,11 @@
       </div>
       <div id="eventos-admin-lista"></div>
 
-      <div class="section-title" style="margin-top:20px;">Aniversariantes</div>
+    </div>
+
+    <!-- Sub-aba: Aniversários (lista e mensagem para o WhatsApp) -->
+    <div id="admin-sub-aniversarios" class="admin-subpage" style="display:none;">
+      <div class="section-title">Aniversariantes</div>
       <div class="card">
         <div style="display:flex;gap:6px;margin-bottom:12px;">
           <button class="btn-ordem active" id="aniv-btn-semana" onclick="setAnivPeriodo('semana')">Próximos 7 dias</button>
@@ -1540,10 +1558,23 @@
 <!-- Cartão das conquistas para compartilhar -->
 <div class="modal-overlay" id="modal-compartilhar" style="display:none;">
   <div class="modal-box" style="max-width:400px;text-align:center;">
-    <div class="modal-title">📤 Compartilhar conquistas</div>
+    <div class="modal-title" id="compartilhar-titulo">📤 Compartilhar conquistas</div>
     <div id="compartilhar-corpo" style="margin-top:10px;"></div>
     <div class="modal-btns" style="margin-top:6px;">
       <button class="btn-outline btn-sm" onclick="document.getElementById('modal-compartilhar').style.display='none'">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Não vou à reunião: justificativa obrigatória -->
+<div class="modal-overlay" id="modal-justificar" style="display:none;">
+  <div class="modal-box" style="max-width:380px;">
+    <div class="modal-title">Não vou à reunião</div>
+    <p style="font-size:13px;color:var(--text-muted);margin:6px 0 10px;line-height:1.5;">Conte para a equipe por que você não pode ir. É obrigatório.</p>
+    <textarea id="justificar-texto" rows="3" maxlength="300" placeholder="Ex: Tenho prova na escola nesse horário."></textarea>
+    <div class="modal-btns" style="margin-top:12px;">
+      <button class="btn-outline btn-sm" onclick="document.getElementById('modal-justificar').style.display='none'">Cancelar</button>
+      <button class="btn-primary btn-sm" style="background:var(--gold);color:var(--brown-dark);border:none;border-radius:var(--radius-sm);padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer;" onclick="enviarJustificativa()">Enviar</button>
     </div>
   </div>
 </div>
@@ -3197,7 +3228,7 @@ function toggleStatEspecial(uid, header) {
 // ---------- Tela inicial do painel da Equipe ----------
 const TITULOS_PAINEL = {
   gerenciar: 'Coroinhas', cadastrar: 'Novo coroinha', funcao: 'Registrar função', 'escala-admin': 'Escala da semana',
-  'criar-escala': 'Outras missas', stats: 'Estatísticas', avisos: 'Avisos e aniversários', dev: 'Dev'
+  'criar-escala': 'Outras missas', stats: 'Estatísticas', avisos: 'Avisos e reuniões', aniversarios: 'Aniversários', dev: 'Dev'
 };
 const ICONES_PAINEL = {
   escala: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 14.5l2 2 4-4"/>',
@@ -3209,7 +3240,8 @@ const ICONES_PAINEL = {
   sumidos: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/><path d="M11 8v3.5M11 14h.01"/>',
   aviso: '<path d="M4 10v4h3l6 4V6L7 10H4z"/><path d="M17 9a4 4 0 010 6"/>',
   dev: '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
-  sino: '<path d="M6 10a6 6 0 0112 0v4l2 3H4l2-3z"/><path d="M10 20a2 2 0 004 0"/>'
+  sino: '<path d="M6 10a6 6 0 0112 0v4l2 3H4l2-3z"/><path d="M10 20a2 2 0 004 0"/>',
+  bolo: '<path d="M4 20h16M5 20v-7a2 2 0 012-2h10a2 2 0 012 2v7"/><path d="M5 15.5c1.2 1 2.4 1 3.5 0s2.3-1 3.5 0 2.3 1 3.5 0 2.3-1 3.5 0"/><path d="M12 11V8M12 6.2c-.8-.6-.8-1.6 0-2.7.8 1.1.8 2.1 0 2.7z"/>'
 };
 function cartaoPainel({ id, ir, icone, cor, titulo, numero, sub, largo, extra }) {
   return `<button class="painel-card${largo ? ' largo' : ''}" onclick="${ir}" style="--cor:${cor};">
@@ -3316,11 +3348,12 @@ async function renderPainelInicio() {
       ${cartaoPainel({ id: 'pi-esp', ir: "showAdminTab('criar-escala', null)", icone: 'especial', cor: '#8E5BC4', titulo: 'Outras missas', extra: '<div class="painel-dica">Criar, abrir e fechar</div>' })}
       ${cartaoPainel({ id: 'pi-cor', ir: "showAdminTab('gerenciar', null)", icone: 'pessoas', cor: '#3E7D4F', titulo: 'Coroinhas',
         numero: coroinhas.length, sub: 'cadastrados' })}
-      ${cartaoPainel({ id: 'pi-est', ir: "showAdminTab('stats', null)", icone: 'grafico', cor: '#B08A2E', titulo: 'Estatísticas' })}
+      ${cartaoPainel({ id: 'pi-avi', ir: "showAdminTab('avisos', null)", icone: 'aviso', cor: '#C77A2E', titulo: 'Avisos', extra: '<div class="painel-dica">Mural e reuniões</div>' })}
     </div>
     <div class="painel-secao">Mais</div>
     <div class="painel-acoes">
-      <button onclick="showAdminTab('avisos', null)"><span class="painel-icone" style="--cor:#C77A2E"><svg viewBox="0 0 24 24">${ICONES_PAINEL.aviso}</svg></span><span class="painel-acao-nome">Avisos e aniversários</span><span class="painel-badge" id="pa-aviso"></span></button>
+      <button onclick="showAdminTab('aniversarios', null)"><span class="painel-icone" style="--cor:#B5654A"><svg viewBox="0 0 24 24">${ICONES_PAINEL.bolo}</svg></span><span class="painel-acao-nome">Aniversários</span><span class="painel-badge" id="pa-aniv"></span></button>
+      <button onclick="showAdminTab('stats', null)"><span class="painel-icone" style="--cor:#B08A2E"><svg viewBox="0 0 24 24">${ICONES_PAINEL.grafico}</svg></span><span class="painel-acao-nome">Estatísticas</span><span class="painel-badge" id="pa-est"></span></button>
       <button onclick="showAdminTab('stats', null);setStatMini('presenca')"><span class="painel-icone" style="--cor:#A8322D"><svg viewBox="0 0 24 24">${ICONES_PAINEL.sumidos}</svg></span><span class="painel-acao-nome">Sem servir</span><span class="painel-badge" id="pa-sum"></span></button>
       <button onclick="showAdminTab('cadastrar', null)"><span class="painel-icone" style="--cor:#3E7D4F"><svg viewBox="0 0 24 24">${ICONES_PAINEL.mais}</svg></span><span class="painel-acao-nome">Novo coroinha</span></button>
       <button onclick="abrirModalPush()"><span class="painel-icone" style="--cor:#2E6DA4"><svg viewBox="0 0 24 24">${ICONES_PAINEL.sino}</svg></span><span class="painel-acao-nome">Avisos no celular</span><span class="painel-badge" id="pa-push" style="display:none;"></span></button>
@@ -3353,11 +3386,15 @@ async function renderPainelInicio() {
   const periodoAntes = anivPeriodo; anivPeriodo = 'semana';
   const aniv = aniversariantesDoPeriodo(); anivPeriodo = periodoAntes;
   const badge = (id, txt) => { const b = document.getElementById(id); if (b) { b.textContent = txt; b.style.display = txt ? '' : 'none'; } };
-  badge('pa-aviso', aniv.length ? '🎂 ' + aniv.length : '');
-  api('/avisos?select=id,expira_em').then(av => {
+  badge('pa-aniv', aniv.length ? '🎂 ' + aniv.length : '');
+  Promise.all([
+    api('/avisos?select=id,expira_em'),
+    api('/eventos?inicio=gt.' + encodeURIComponent(new Date().toISOString()) + '&order=inicio.asc&limit=1').catch(() => [])
+  ]).then(([av, ev]) => {
     const ativos = (av || []).filter(a => !a.expira_em || new Date(a.expira_em) > new Date()).length;
-    badge('pa-aviso', [ativos ? '📢 ' + ativos : '', aniv.length ? '🎂 ' + aniv.length : ''].filter(Boolean).join('  '));
-  }).catch(() => {});
+    const prox = (ev || [])[0];
+    por('pi-avi', ativos, (ativos === 0 ? 'nenhum no mural' : ativos === 1 ? 'aviso no mural' : 'avisos no mural') + (prox ? '<br>📅 ' + prox.titulo + ': ' + textoQuandoMissa(new Date(prox.inicio)) : ''));
+  }).catch(() => por('pi-avi', '—', 'Erro ao carregar'));
 
   // Sumidos (mesma regra da aba Estatísticas › Sumidos)
   buscarHistoricoCompleto().then(hist => {
@@ -3375,8 +3412,8 @@ async function renderPainelInicio() {
     const mes = isoDia(new Date()).slice(0, 7);
     const missasMes = new Set(hist.filter(h => (h.data_missa || '').startsWith(mes)).map(h => h.data_missa + '|' + h.horario)).size;
     const nomeMes = FMT_BR({ month: 'long' }).format(new Date());
-    por('pi-est', missasMes, `missa${missasMes === 1 ? '' : 's'} registrada${missasMes === 1 ? '' : 's'} em ${nomeMes}`);
-  }).catch(() => { por('pi-est', '—', 'Erro ao carregar'); });
+    badge('pa-est', missasMes ? missasMes + ' em ' + nomeMes.slice(0, 3) : '');
+  }).catch(() => {});
 }
 
 function showAdminTab(tab, btn) {
@@ -3395,7 +3432,8 @@ function showAdminTab(tab, btn) {
   if (tab === 'criar-escala') {
     carregarEscalasEspeciaisComInscritos();
   }
-  if (tab === 'avisos') { carregarAvisosAdmin(); renderAnivAdmin(); carregarEventosAdmin(); }
+  if (tab === 'avisos') { carregarAvisosAdmin(); carregarEventosAdmin(); }
+  if (tab === 'aniversarios') renderAnivAdmin();
   if (tab === 'dev') { carregarContasDev(); carregarHistoricoAlteracoes(true); carregarBackups(); }
   // "‹ Painel" no topo das seções; a tela inicial monta os cartões
   const voltar = document.getElementById('painel-voltar');
@@ -7441,8 +7479,46 @@ async function carregarMural() {
     api('/avisos?or=(expira_em.is.null,expira_em.gt.' + agora + ')&order=criado_em.desc').catch(() => []),
     api('/eventos?inicio=gt.' + desde + '&order=inicio.asc&limit=5').catch(() => [])
   ]);
-  el.innerHTML = (eventos || []).map(e => `<div class="aviso-card evento-card">📅 <b>${e.titulo}</b><span>${textoEvento(e)}</span>${e.descricao ? `<small>${e.descricao}</small>` : ''}</div>`).join('') +
+  let resp = {};
+  if (minhaConta && (eventos || []).length) {
+    try { (await apiConta('/evento_respostas?select=evento_id,vai,justificativa') || []).forEach(r => resp[r.evento_id] = r); }
+    catch (e) { resp = null; } // SQL das respostas ainda não rodado
+  }
+  el.innerHTML = (eventos || []).map(e => `<div class="aviso-card evento-card">📅 <b>${e.titulo}</b><span>${textoEvento(e)}</span>${e.descricao ? `<small>${e.descricao}</small>` : ''}${htmlRespostaEvento(e, resp)}</div>`).join('') +
     (lista || []).map(a => `<div class="aviso-card">📢 ${a.texto}<small>${formatarDataHora(a.criado_em)}</small></div>`).join('');
+}
+
+// Botões "Vou / Não vou" no cartão da reunião (só para quem entrou na conta de coroinha)
+function htmlRespostaEvento(e, resp) {
+  if (resp === null || new Date(e.inicio) <= new Date()) return '';
+  if (!minhaConta) return meuPerfil ? '' : '<small class="rsvp-dica">Entre na sua conta (aba Eu) para dizer se vai.</small>';
+  const r = resp[e.id];
+  if (!r) return `<div class="rsvp"><button class="btn-mini ouro" onclick="responderEvento('${e.id}', true)">✋ Vou</button><button class="btn-mini" onclick="pedirJustificativa('${e.id}')">Não vou</button></div>`;
+  return r.vai
+    ? `<div class="rsvp"><span class="rsvp-ok">✓ Você confirmou que vai</span><button class="btn-mini" onclick="pedirJustificativa('${e.id}')">Não vou mais</button></div>`
+    : `<div class="rsvp"><span class="rsvp-nao">✗ Você avisou que não vai: “${escTxt(r.justificativa || '')}”</span><button class="btn-mini ouro" onclick="responderEvento('${e.id}', true)">Vou sim</button></div>`;
+}
+function escTxt(t) { return String(t).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
+let justificarEvento = null;
+function pedirJustificativa(id) {
+  justificarEvento = id;
+  document.getElementById('justificar-texto').value = '';
+  document.getElementById('modal-justificar').style.display = 'flex';
+  setTimeout(() => document.getElementById('justificar-texto').focus(), 50);
+}
+async function enviarJustificativa() {
+  const t = document.getElementById('justificar-texto').value.trim();
+  if (t.length < 5) { toast('Escreva o motivo de não poder ir.', true); return; }
+  if (await responderEvento(justificarEvento, false, t)) document.getElementById('modal-justificar').style.display = 'none';
+}
+async function responderEvento(id, vai, justificativa) {
+  try {
+    const r = await apiConta('/rpc/responder_evento', 'POST', { p_evento_id: id, p_vai: vai, p_justificativa: justificativa || null });
+    if (!r || !r.ok) { toast((r && r.erro) || 'Não foi possível responder.', true); return false; }
+    toast(vai ? '✓ Combinado! A equipe sabe que você vai.' : '✓ A equipe recebeu o seu aviso.');
+    carregarMural();
+    return true;
+  } catch (e) { toast('Erro ao responder. Tente de novo.', true); return false; }
 }
 
 async function carregarAvisosAdmin() {
@@ -7534,10 +7610,13 @@ async function carregarEventosAdmin() {
   const el = document.getElementById('eventos-admin-lista'); if (!el) return;
   el.innerHTML = '<div class="loading"><div class="spinner"></div>Carregando...</div>';
   try {
-    const [lista, pres] = await Promise.all([
+    const [lista, pres, resps] = await Promise.all([
       api('/eventos?order=inicio.desc&limit=30'),
-      api('/evento_presencas?select=evento_id')
+      api('/evento_presencas?select=evento_id'),
+      api('/evento_respostas?select=evento_id,vai').catch(() => [])
     ]);
+    const vao = {}, naoVao = {};
+    resps.forEach(r => { const o = r.vai ? vao : naoVao; o[r.evento_id] = (o[r.evento_id] || 0) + 1; });
     const conta = {}; pres.forEach(p => conta[p.evento_id] = (conta[p.evento_id] || 0) + 1);
     eventosAdmin = lista;
     const agora = new Date();
@@ -7546,7 +7625,8 @@ async function carregarEventosAdmin() {
       return `<div class="linha-item">
         <div class="info"><div class="titulo">📅 ${e.titulo}</div>
           <div class="sub">${textoEvento(e)}</div>
-          <div class="sub">${passou ? (conta[e.id] ? '👥 ' + conta[e.id] + ' presente' + (conta[e.id] === 1 ? '' : 's') : '⚠ presença ainda não marcada') : 'ainda vai acontecer'}</div></div>
+          <div class="sub">${passou ? (conta[e.id] ? '👥 ' + conta[e.id] + ' presente' + (conta[e.id] === 1 ? '' : 's') : '⚠ presença ainda não marcada') : 'ainda vai acontecer'}</div>
+          ${vao[e.id] || naoVao[e.id] ? `<div class="sub">✋ ${vao[e.id] || 0} vai${vao[e.id] === 1 ? '' : 'o'} · ${naoVao[e.id] || 0} não vai${naoVao[e.id] === 1 ? '' : 'o'} (toque em Presença para ver)</div>` : ''}</div>
         <div class="acoes">
           <button class="btn-mini ouro" onclick="abrirPresenca(${i})">✓ Presença</button>
           <button class="btn-mini" onclick="copiarEvento(${i})">📋 Copiar</button>
@@ -7574,22 +7654,32 @@ async function abrirPresenca(i) {
   presencaEvento = e;
   try { presencaMarcados = new Set((await api('/evento_presencas?evento_id=eq.' + e.id + '&select=coroinha_id')).map(p => p.coroinha_id)); }
   catch (err) { toast('Erro ao carregar a presença.', true); return; }
+  presencaRespostas = {};
+  try { (await api('/evento_respostas?evento_id=eq.' + e.id + '&select=coroinha_id,vai,justificativa')).forEach(r => presencaRespostas[r.coroinha_id] = r); } catch (err) {}
   document.getElementById('presenca-titulo').textContent = '✓ Presença: ' + e.titulo;
   document.getElementById('presenca-busca').value = '';
-  renderPresenca();
+  renderPresencaEvento();
   document.getElementById('modal-presenca').style.display = 'flex';
 }
-function renderPresenca() {
+let presencaRespostas = {};
+function renderPresencaEvento() {
   const busca = normalizarBusca(document.getElementById('presenca-busca').value);
-  document.getElementById('presenca-sub').textContent = textoEvento(presencaEvento) + ' · ' + presencaMarcados.size + ' presente' + (presencaMarcados.size === 1 ? '' : 's');
+  const rs = Object.values(presencaRespostas), nVao = rs.filter(r => r.vai).length;
+  document.getElementById('presenca-sub').textContent = textoEvento(presencaEvento) + ' · ' + presencaMarcados.size + ' presente' + (presencaMarcados.size === 1 ? '' : 's') +
+    (rs.length ? ' · ✋ ' + nVao + ' disse' + (nVao === 1 ? '' : 'ram') + ' que vai, ' + (rs.length - nVao) + ' que não' : '');
   document.getElementById('presenca-lista').innerHTML = [...coroinhas].sort((a, b) => a.nome.localeCompare(b.nome))
     .filter(c => !busca || normalizarBusca(c.nome).includes(busca))
     .map(c => `<label class="check-item${presencaMarcados.has(c.id) ? ' selecionado' : ''}">
       <input type="checkbox" ${presencaMarcados.has(c.id) ? 'checked' : ''} onchange="marcarPresenca('${c.id}', this.checked)" style="width:18px;height:18px;accent-color:var(--gold);cursor:pointer;flex-shrink:0;padding:0;margin:0;">
-      <span class="check-nome">${c.nome}</span></label>`).join('') || '<div class="stat-empty">Ninguém com esse nome.</div>';
+      <span class="check-nome">${c.nome}${tagResposta(presencaRespostas[c.id])}</span></label>`).join('') || '<div class="stat-empty">Ninguém com esse nome.</div>';
 }
-function filtrarPresenca() { renderPresenca(); }
-function marcarPresenca(id, ok) { if (ok) presencaMarcados.add(id); else presencaMarcados.delete(id); renderPresenca(); }
+function tagResposta(r) {
+  if (!r) return '';
+  return r.vai ? ' <span class="rsvp-tag sim">disse que vai</span>'
+    : ' <span class="rsvp-tag nao">não vai</span><small class="rsvp-motivo">“' + escTxt(r.justificativa || '') + '”</small>';
+}
+function filtrarPresenca() { renderPresencaEvento(); }
+function marcarPresenca(id, ok) { if (ok) presencaMarcados.add(id); else presencaMarcados.delete(id); renderPresencaEvento(); }
 
 async function salvarPresenca() {
   const e = presencaEvento; if (!e) return;
@@ -8637,6 +8727,7 @@ async function carregarMinhaConta() {
     minhaConta = p;
     lembrarMeuNome(p.coroinha_id); // a escala já sabe quem é
     try { contaPrefs = await apiConta('/rpc/minhas_preferencias', 'POST', {}); } catch (e) { contaPrefs = null; }
+    carregarMural();
   } catch (e) { console.error(e); }
 }
 
@@ -8645,6 +8736,7 @@ function sairConta(silencioso) {
   clearTimeout(contaTimer);
   try { localStorage.removeItem('coroinhas_conta_refresh'); } catch (e) {}
   if (!silencioso) toast('Você saiu da sua conta.');
+  carregarMural();
   if (document.getElementById('page-eu').classList.contains('active')) renderEu();
 }
 
@@ -8830,9 +8922,11 @@ async function carregarEuStats(id) {
   const el = document.getElementById('eu-stats');
   try {
     const hist = await api('/historico_funcoes?coroinha_id=eq.' + id + '&select=funcao,horario,data_missa&order=data_missa.desc');
-    const missas = new Set(hist.map(h => h.data_missa + '|' + h.horario));
+    const extra = await extrasMedalhas(id);
+    const todas = hist.concat(extra.inscritas || []); // inclui as missas da escala sem função registrada
+    const missas = new Set(todas.map(h => h.data_missa + '|' + h.horario));
     const ano = isoDia(new Date()).slice(0, 4);
-    const noAno = new Set(hist.filter(h => (h.data_missa || '').startsWith(ano)).map(h => h.data_missa + '|' + h.horario)).size;
+    const noAno = new Set(todas.filter(h => (h.data_missa || '').startsWith(ano)).map(h => h.data_missa + '|' + h.horario)).size;
     const ult = hist[0];
     if (!document.getElementById('eu-stats')) return;
     el.innerHTML = `
@@ -8840,7 +8934,7 @@ async function carregarEuStats(id) {
       <div class="eu-stat"><b>${noAno}</b><span>em ${ano}</span></div>
       <div class="eu-stat"><b class="eu-stat-txt">${ult ? (ult.funcao || '').split(',')[0] : '—'}</b><span>${ult ? 'última · ' + formatarData(ult.data_missa) : 'ainda sem funções'}</span></div>`;
     // reuniões e missas sem falta (reunioes-backup.sql); sem o SQL rodado, ficam em zero
-    renderMedalhas(hist, await extrasMedalhas(id));
+    renderMedalhas(hist, extra);
   } catch (e) {
     el.innerHTML = '';
     const m = document.getElementById('eu-medalhas'); if (m) m.innerHTML = '<div class="stat-empty">Não foi possível carregar.</div>';
@@ -8871,9 +8965,16 @@ const ICONES_MEDALHA = {
 };
 const svgMedalha = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES_MEDALHA[k] || ''}</svg>`;
 
+// Temporada = ano litúrgico: começa no sábado (missa da vigília) antes do 1º domingo do Advento
+function temporadaAtual(hoje) {
+  const y = +hoje.slice(0, 4);
+  const inicio = a => { const d3 = new Date(Date.UTC(a, 11, 3)); return new Date(d3.getTime() - (d3.getUTCDay() + 1) * 864e5).toISOString().slice(0, 10); };
+  return hoje >= inicio(y) ? { ano: y + 1, desde: inicio(y) } : { ano: y, desde: inicio(y - 1) };
+}
 // extra = { reunioes, trocas_aceitas, sem_faltas } (o que não vem do histórico)
 function calcularMedalhas(hist, c, extra) {
   extra = extra || {};
+  if (extra.inscritas) hist = hist.concat(extra.inscritas); // missas da escala sem função e sem falta
   const missas = new Map(); // 'data|horario' → { data, horario }
   hist.forEach(h => { if (h.data_missa) missas.set(h.data_missa + '|' + h.horario, { data: h.data_missa, horario: h.horario }); });
   const lista = [...missas.values()];
@@ -8905,8 +9006,8 @@ function calcularMedalhas(hist, c, extra) {
   const [favorita, vezesFav] = Object.entries(contaFuncao).sort((a, b) => b[1] - a[1])[0] || ['', 0];
 
   const especiais = lista.filter(m => !MISSAS.includes(m.horario)).length;
-  const ano = isoDia(new Date()).slice(0, 4);
-  const noAno = lista.filter(m => m.data.startsWith(ano)).length;
+  const temporada = temporadaAtual(isoDia(new Date()));
+  const noAno = lista.filter(m => m.data >= temporada.desde).length;
   const primeira = lista.map(m => m.data).sort()[0];
   const meses = primeira ? Math.max(0, Math.floor((Date.now() - new Date(primeira + 'T12:00:00')) / (30.44 * 864e5))) : 0;
 
@@ -8918,9 +9019,9 @@ function calcularMedalhas(hist, c, extra) {
     m('versatil', 'Versátil', 'Funções diferentes que você já fez, entre as ' + P + ' que você pode fazer.', feitas, nivVersatil, 'funções'),
     m('alvo', 'Especialista', 'Vezes que você fez a mesma função' + (favorita ? ' (a sua mais feita: ' + favorita + ')' : '') + '.', vezesFav, [5, 10, 20, 35, 50], 'vezes'),
     m('calice', 'Celebrações', 'Outras missas servidas (fora das 4 missas do fim de semana).', especiais, [1, 5, 15, 30, 50], 'missas'),
-    m('calendario', 'Temporada ' + ano, 'Missas servidas neste ano. Zera em janeiro: dá para subir de novo todo ano!', noAno, [5, 12, 24, 36, 48], 'missas'),
+    m('calendario', 'Temporada ' + temporada.ano, 'Missas servidas no ano litúrgico, que começa no 1º domingo do Advento. Zera todo Advento: dá para subir de novo todo ano!', noAno, [5, 12, 24, 36, 48], 'missas'),
     m('pessoas', 'Sempre presente', 'Reuniões e encontros dos coroinhas em que você esteve.', extra.reunioes || 0, [1, 3, 5, 8, 12], 'reuniões'),
-    m('escudo', 'Compromisso', 'Missas servidas seguidas, sem falta marcada pela equipe.', extra.sem_faltas != null ? extra.sem_faltas : total, [5, 10, 20, 35, 50], 'missas'),
+    m('escudo', 'Compromisso', 'Missas servidas seguidas sem falta marcada pela equipe (conta desde que as faltas começaram a ser marcadas).', extra.sem_faltas != null ? extra.sem_faltas : 0, [5, 10, 20, 35, 50], 'missas'),
     m('veterano', 'Veterano', 'Meses desde a sua primeira missa como coroinha.', meses, [3, 6, 12, 24, 36], 'meses'),
   ].map(x => Object.assign(x, { nivel: x.niveis.filter(n => x.valor >= n).length })); // 0 = ainda não ganhou
 }
@@ -8932,6 +9033,7 @@ function renderMedalhas(hist, extra, alvo = 'eu-medalhas', c = meuCadastro()) {
   const lista = medalhasPor[alvo] = calcularMedalhas(hist, c, extra);
   medalhasDono[alvo] = c;
   const proprio = alvo === 'eu-medalhas';
+  const retro = janelaRetrospectiva();
   const novas = proprio && c ? medalhasNovas(c.id, lista) : new Set();
   const primeiro = c && c.nome ? c.nome.split(' ')[0] : '';
   const ganhos = lista.reduce((a, x) => a + x.nivel, 0);
@@ -8939,7 +9041,7 @@ function renderMedalhas(hist, extra, alvo = 'eu-medalhas', c = meuCadastro()) {
   const resumo = ganhos
     ? `${proprio ? 'Você já subiu' : primeiro + ' já subiu'} <b>${ganhos}</b> de ${lista.length * 5} níveis${completas ? ` · ✨ ${completas} completa${completas === 1 ? '' : 's'}` : ''}. Toque numa medalha para ver ${proprio ? 'como subir' : 'os detalhes'}.`
     : (proprio ? 'Sirva nas missas para ganhar as suas primeiras medalhas! Toque numa medalha para ver como ganhar.' : primeiro + ' ainda não ganhou medalhas.');
-  el.innerHTML = `<p class="eu-texto">${resumo}</p>
+  el.innerHTML = `${proprio && retro && c ? `<button class="retro-banner" onclick="abrirRetrospectiva('${c.id}')"><b>✨ Sua Temporada ${retro.ano}</b><span>Veja a sua retrospectiva do último ano litúrgico e compartilhe!</span></button>` : ''}<p class="eu-texto">${resumo}</p>
     <div class="eu-medalhas">${lista.map((x, i) => {
       const nv = x.nivel ? NIVEIS[x.nivel - 1] : null;
       const prox = x.nivel < 5 ? x.niveis[x.nivel] : null;
@@ -8953,7 +9055,7 @@ function renderMedalhas(hist, extra, alvo = 'eu-medalhas', c = meuCadastro()) {
       </button>`;
     }).join('')}</div>
     <div id="${alvo}-info" data-proprio="${proprio ? 1 : ''}"></div>
-    ${c && c.id ? `<div class="medalhas-acoes"><button class="btn-mini ouro" onclick="compartilharConquistas('${alvo}')">📤 Compartilhar</button></div>` : ''}`;
+    ${c && c.id ? `<div class="medalhas-acoes"><button class="btn-mini ouro" onclick="compartilharConquistas('${alvo}')">📤 Compartilhar</button>${retro ? `<button class="btn-mini ouro" onclick="abrirRetrospectiva('${c.id}')">✨ Retrospectiva ${retro.ano}</button>` : ''}</div>` : ''}`;
 }
 const SINGULAR = { missas: 'missa', meses: 'mês', semanas: 'semana', 'funções': 'função', vezes: 'vez', 'reuniões': 'reunião' };
 const comUnidade = (n, u) => n + ' ' + (n === 1 ? SINGULAR[u] || u : u);
@@ -8969,11 +9071,12 @@ function infoMedalha(alvo, i) {
 }
 // Números que não vêm do histórico: reuniões (lista pública) e missas sem falta (função do banco)
 async function extrasMedalhas(id) {
-  const [pres, nums] = await Promise.all([
+  const [pres, nums, inscritas] = await Promise.all([
     api('/evento_presencas?coroinha_id=eq.' + id + '&select=evento_id').catch(() => []),
     api('/rpc/numeros_conquistas', 'POST', { p_coroinha_id: id }).catch(() => null),
+    api('/rpc/missas_inscritas', 'POST', { p_coroinha_id: id }).catch(() => []),
   ]);
-  return Object.assign({ reunioes: (pres || []).length }, nums || {});
+  return Object.assign({ reunioes: (pres || []).length, inscritas: inscritas || [] }, nums || {});
 }
 // Ficha da aba Coroinhas
 async function carregarMedalhasFicha(id, hist) {
@@ -9150,19 +9253,24 @@ async function desenharCartao(c, lista, comFoto) {
   return cv;
 }
 
-let cartaoAtual = null; // { url, nome }
+let cartaoAtual = null; // { url, nome, texto }
 async function compartilharConquistas(alvo) {
   const c = medalhasDono[alvo], lista = medalhasPor[alvo];
   if (!c || !lista) return;
   const corpo = document.getElementById('compartilhar-corpo');
   corpo.innerHTML = '<div class="loading"><div class="spinner"></div>Montando a imagem...</div>';
+  document.getElementById('compartilhar-titulo').textContent = '📤 Compartilhar conquistas';
   document.getElementById('modal-compartilhar').style.display = 'flex';
   let url;
   try { url = (await desenharCartao(c, lista, true)).toDataURL('image/png'); }
   catch (e) { url = (await desenharCartao(c, lista, false)).toDataURL('image/png'); } // foto bloqueada pelo navegador: vai sem foto
-  cartaoAtual = { url, nome: 'conquistas-' + normalizarBusca(c.nome.split(' ')[0]) + '.png' };
+  mostrarCartao(url, 'conquistas-' + normalizarBusca(c.nome.split(' ')[0]) + '.png', 'Minhas conquistas de coroinha na Paróquia Santa Edwiges ✨', 'Conquistas de ' + c.nome);
+}
+function mostrarCartao(url, nome, texto, alt) {
+  cartaoAtual = { url, nome, texto };
+  const corpo = document.getElementById('compartilhar-corpo');
   const podeCompartilhar = !!(navigator.canShare && navigator.share);
-  corpo.innerHTML = `<img class="compartilhar-img" src="${url}" alt="Conquistas de ${c.nome}">
+  corpo.innerHTML = `<img class="compartilhar-img" src="${url}" alt="${alt}">
     ${podeCompartilhar ? '<button class="btn btn-primary" style="margin-top:0;" onclick="enviarCartao()">📤 Compartilhar (WhatsApp, status...)</button>' : ''}
     <button class="btn" style="margin-top:8px;background:var(--gold-pale);border:1.5px solid var(--gold);color:var(--brown-mid);" onclick="baixarCartao()">⬇ Baixar imagem</button>`;
 }
@@ -9171,7 +9279,7 @@ async function enviarCartao() {
   try {
     const blob = await (await fetch(cartaoAtual.url)).blob();
     const file = new File([blob], cartaoAtual.nome, { type: 'image/png' });
-    if (navigator.canShare({ files: [file] })) await navigator.share({ files: [file], text: 'Minhas conquistas de coroinha na Paróquia Santa Edwiges ✨' });
+    if (navigator.canShare({ files: [file] })) await navigator.share({ files: [file], text: cartaoAtual.texto });
     else baixarCartao();
   } catch (e) { if (e.name !== 'AbortError') baixarCartao(); }
 }
@@ -9179,6 +9287,147 @@ function baixarCartao() {
   if (!cartaoAtual) return;
   const a = document.createElement('a'); a.href = cartaoAtual.url; a.download = cartaoAtual.nome;
   document.body.appendChild(a); a.click(); a.remove();
+}
+
+// ---------- Retrospectiva da Temporada (aparece do Advento até meados de janeiro) ----------
+function janelaRetrospectiva() {
+  const hoje = isoDia(new Date()), t = temporadaAtual(hoje);
+  const fim = new Date(Date.parse(t.desde + 'T12:00:00Z') + 49 * 864e5).toISOString().slice(0, 10);
+  return hoje < fim ? { ano: t.ano - 1, de: temporadaAtual(new Date(Date.parse(t.desde + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10)).desde, ate: t.desde } : null;
+}
+async function dadosRetrospectiva(id, r) {
+  const [hist, extra, pres] = await Promise.all([
+    api('/historico_funcoes?coroinha_id=eq.' + id + '&data_missa=gte.' + r.de + '&data_missa=lt.' + r.ate + '&select=funcao,horario,data_missa'),
+    extrasMedalhas(id),
+    api('/evento_presencas?coroinha_id=eq.' + id + '&select=eventos(inicio)').catch(() => []),
+  ]);
+  const missas = new Map();
+  hist.concat(extra.inscritas || []).forEach(h => {
+    if (h.data_missa >= r.de && h.data_missa < r.ate) missas.set(h.data_missa + '|' + h.horario, { data: h.data_missa, horario: h.horario });
+  });
+  const lista = [...missas.values()];
+  const maior = o => Object.entries(o).sort((a, b) => b[1] - a[1])[0] || null;
+  const funcoes = {}, horarios = {}, meses = {};
+  hist.forEach(h => (h.funcao || '').split(',').map(f => f.trim()).filter(f => f && f !== 'Sem-função').forEach(f => funcoes[f] = (funcoes[f] || 0) + 1));
+  lista.forEach(m => {
+    if (MISSAS.includes(m.horario)) horarios[m.horario] = (horarios[m.horario] || 0) + 1;
+    meses[m.data.slice(0, 7)] = (meses[m.data.slice(0, 7)] || 0) + 1;
+  });
+  const semanas = [...new Set(lista.map(m => getSemanaKey(new Date(m.data + 'T12:00:00'))))].sort();
+  let seq = 0, atual = 0, ant = null;
+  semanas.forEach(s => {
+    atual = ant && Math.round((new Date(s + 'T12:00:00') - new Date(ant + 'T12:00:00')) / 864e5) === 7 ? atual + 1 : 1;
+    seq = Math.max(seq, atual); ant = s;
+  });
+  const reunioes = (pres || []).filter(p => p.eventos && p.eventos.inicio && isoDia(new Date(p.eventos.inicio)) >= r.de && isoDia(new Date(p.eventos.inicio)) < r.ate).length;
+  const mes = maior(meses);
+  const nomeMes = mes ? new Date(mes[0] + '-15T12:00:00').toLocaleDateString('pt-BR', { month: 'long' }) : '';
+  return {
+    total: lista.length, funcao: maior(funcoes), horario: maior(horarios),
+    mes: mes ? [nomeMes.charAt(0).toUpperCase() + nomeMes.slice(1), mes[1]] : null,
+    seq, reunioes, outras: lista.filter(m => !MISSAS.includes(m.horario)).length,
+  };
+}
+async function abrirRetrospectiva(id) {
+  const r = janelaRetrospectiva(), c = coroinhas.find(x => x.id === id) || (minhaConta && minhaConta.coroinha_id === id ? meuCadastro() : null);
+  if (!r || !c) return;
+  const corpo = document.getElementById('compartilhar-corpo');
+  document.getElementById('compartilhar-titulo').textContent = '✨ Retrospectiva ' + r.ano;
+  corpo.innerHTML = '<div class="loading"><div class="spinner"></div>Montando a retrospectiva...</div>';
+  document.getElementById('modal-compartilhar').style.display = 'flex';
+  let d;
+  try { d = await dadosRetrospectiva(id, r); } catch (e) { corpo.innerHTML = '<div class="stat-empty">Não foi possível carregar. Tente de novo.</div>'; return; }
+  if (!d.total) {
+    corpo.innerHTML = `<div class="stat-empty" style="line-height:1.6;">Na Temporada ${r.ano} ainda não aparece nenhuma missa servida por ${c.nome.split(' ')[0]}.<br>Que a Temporada ${r.ano + 1} seja cheia de missas! 🙏</div>`;
+    return;
+  }
+  let url;
+  try { url = (await desenharRetrospectiva(c, r, d, true)).toDataURL('image/png'); }
+  catch (e) { url = (await desenharRetrospectiva(c, r, d, false)).toDataURL('image/png'); }
+  mostrarCartao(url, 'retrospectiva-' + r.ano + '-' + normalizarBusca(c.nome.split(' ')[0]) + '.png',
+    'Minha Temporada ' + r.ano + ' como coroinha na Paróquia Santa Edwiges ✨', 'Retrospectiva de ' + c.nome);
+}
+async function desenharRetrospectiva(c, r, d, comFoto) {
+  const W = 1080, H = 1350;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+  try { await Promise.all([document.fonts.load('700 64px "Playfair Display"'), document.fonts.load('600 30px "DM Sans"')]); } catch (e) {}
+
+  const bg = ctx.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#2a1a3d'); bg.addColorStop(0.55, '#3d2614'); bg.addColorStop(1, '#1c110a');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  const brilho = ctx.createRadialGradient(W / 2, 560, 0, W / 2, 560, 560);
+  brilho.addColorStop(0, 'rgba(212,162,28,.30)'); brilho.addColorStop(1, 'rgba(212,162,28,0)');
+  ctx.fillStyle = brilho; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(212,162,28,.55)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(30, 30, W - 60, H - 60, 36) : ctx.rect(30, 30, W - 60, H - 60); ctx.stroke();
+
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#D4A21C'; ctx.font = '600 26px "DM Sans", sans-serif';
+  ctx.fillText('✝  P A R Ó Q U I A   S A N T A   E D W I G E S  ✝', W / 2, 96);
+  ctx.fillStyle = '#f3e3b5'; ctx.font = '700 72px "Playfair Display", serif';
+  ctx.fillText('Retrospectiva ' + r.ano, W / 2, 182);
+  ctx.fillStyle = 'rgba(243,227,181,.7)'; ctx.font = '500 26px "DM Sans", sans-serif';
+  ctx.fillText('Temporada ' + r.ano + ' · do Advento ao Cristo Rei', W / 2, 226);
+
+  // foto + nome
+  const fx = 190, fy = 360, fr = 92;
+  const anel = ctx.createLinearGradient(fx - fr, fy - fr, fx + fr, fy + fr);
+  anel.addColorStop(0, '#fff0a8'); anel.addColorStop(0.5, '#D4A21C'); anel.addColorStop(1, '#8a6200');
+  ctx.beginPath(); ctx.arc(fx, fy, fr + 9, 0, Math.PI * 2); ctx.fillStyle = anel; ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.arc(fx, fy, fr, 0, Math.PI * 2); ctx.clip();
+  const foto = comFoto && c.foto_url ? await carregarImg(c.foto_url, true) : null;
+  if (foto) {
+    const q = Math.min(foto.width, foto.height);
+    ctx.drawImage(foto, (foto.width - q) / 2, (foto.height - q) / 2, q, q, fx - fr, fy - fr, fr * 2, fr * 2);
+  } else {
+    const g = ctx.createLinearGradient(fx - fr, fy - fr, fx + fr, fy + fr);
+    g.addColorStop(0, corDoCargo(c)); g.addColorStop(1, '#2C1A0E');
+    ctx.fillStyle = g; ctx.fillRect(fx - fr, fy - fr, fr * 2, fr * 2);
+    ctx.fillStyle = '#fff'; ctx.font = '700 72px "Playfair Display", serif'; ctx.textBaseline = 'middle';
+    ctx.fillText(iniciais(c.nome), fx, fy + 4); ctx.textBaseline = 'alphabetic';
+  }
+  ctx.restore();
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#fff8e6';
+  textoAjustado(ctx, c.nome, 320, 350, 680, '700 {t}px "Playfair Display", serif', 54);
+  ctx.fillStyle = '#D4A21C'; ctx.font = '600 28px "DM Sans", sans-serif';
+  ctx.fillText(c.cargo || 'Coroinha', 320, 400);
+
+  // número grande
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#ffe27a'; ctx.font = '700 190px "Playfair Display", serif';
+  ctx.fillText(String(d.total), W / 2, 660);
+  ctx.fillStyle = '#f3e3b5'; ctx.font = '600 36px "DM Sans", sans-serif';
+  ctx.fillText(d.total === 1 ? 'missa servida' : 'missas servidas', W / 2, 715);
+
+  // 4 quadros
+  const quadros = [
+    ['alvo', 'Função que mais fez', d.funcao ? d.funcao[0] : '—', d.funcao ? comUnidade(d.funcao[1], 'vezes') : 'sem funções registradas'],
+    ['igreja', 'Missa preferida', d.horario ? d.horario[0] : '—', d.horario ? comUnidade(d.horario[1], 'vezes') : 'só outras missas'],
+    ['calendario', 'Mês mais animado', d.mes ? d.mes[0] : '—', d.mes ? comUnidade(d.mes[1], 'missas') : ''],
+    ['chama', 'Maior sequência', comUnidade(d.seq, 'semanas'), 'seguidas servindo'],
+  ];
+  const icones = await Promise.all(quadros.map(q => imgIcone(q[0], '#D4A21C')));
+  quadros.forEach((q, i) => {
+    const x = 80 + (i % 2) * 470, y = 770 + Math.floor(i / 2) * 210, w = 450, h = 190;
+    ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.strokeStyle = 'rgba(212,162,28,.35)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, 24) : ctx.rect(x, y, w, h); ctx.fill(); ctx.stroke();
+    if (icones[i]) ctx.drawImage(icones[i], x + 26, y + 24, 44, 44);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(243,227,181,.75)'; ctx.font = '600 24px "DM Sans", sans-serif'; ctx.fillText(q[1], x + 84, y + 55);
+    ctx.fillStyle = '#fff8e6'; textoAjustado(ctx, q[2], x + 28, y + 125, w - 56, '700 {t}px "Playfair Display", serif', 46);
+    ctx.fillStyle = 'rgba(243,227,181,.65)'; ctx.font = '500 24px "DM Sans", sans-serif'; ctx.fillText(q[3], x + 28, y + 163);
+  });
+
+  // rodapé
+  ctx.textAlign = 'center';
+  const extras = [d.outras ? (d.outras === 1 ? '1 outra missa' : d.outras + ' outras missas') : '', d.reunioes ? comUnidade(d.reunioes, 'reuniões') : ''].filter(Boolean).join('  ·  ');
+  if (extras) { ctx.fillStyle = '#f3e3b5'; ctx.font = '600 28px "DM Sans", sans-serif'; ctx.fillText('+ ' + extras, W / 2, 1222); }
+  ctx.fillStyle = '#D4A21C'; ctx.font = 'italic 600 30px "Playfair Display", serif';
+  ctx.fillText('Obrigado por servir ao altar!', W / 2, extras ? 1268 : 1240);
+  ctx.fillStyle = 'rgba(243,227,181,.55)'; ctx.font = '500 22px "DM Sans", sans-serif';
+  ctx.fillText('coroinhas-santa-edwiges.netlify.app', W / 2, H - 50);
+  return cv;
 }
 
 // ---------- Destaques do mês (aba Coroinhas) ----------

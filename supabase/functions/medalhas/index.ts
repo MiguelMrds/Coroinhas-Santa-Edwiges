@@ -45,6 +45,12 @@ type Coroinha = { id: string; nome: string; sexo: string | null; cargo: string |
 type Hist = { coroinha_id: string; funcao: string | null; horario: string; data_missa: string };
 
 function hojeBR() { return new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10); }
+// Temporada = ano litúrgico: começa no sábado (missa da vigília) antes do 1º domingo do Advento
+function temporadaAtual(hoje: string) {
+  const y = +hoje.slice(0, 4);
+  const inicio = (a: number) => { const d3 = new Date(Date.UTC(a, 11, 3)); return new Date(d3.getTime() - (d3.getUTCDay() + 1) * 864e5).toISOString().slice(0, 10); };
+  return hoje >= inicio(y) ? { ano: y + 1, desde: inicio(y) } : { ano: y, desde: inicio(y - 1) };
+}
 function idade(nasc: string | null) {
   if (!nasc) return null;
   const [y, m, d] = nasc.slice(0, 10).split('-').map(Number);
@@ -59,7 +65,7 @@ function semanaDe(data: string) {
   return new Date(d.getTime() - diff * 864e5).toISOString().slice(0, 10);
 }
 
-function calcular(c: Coroinha, hist: Hist[], reunioes: number, ultimaFalta: string | null) {
+function calcular(c: Coroinha, hist: Hist[], reunioes: number, ultimaFalta: string | null, inicioFaltas: string) {
   const missas = new Map<string, { data: string; horario: string }>();
   hist.forEach((h) => { if (h.data_missa) missas.set(h.data_missa + '|' + h.horario, { data: h.data_missa, horario: h.horario }); });
   const lista = [...missas.values()];
@@ -91,11 +97,11 @@ function calcular(c: Coroinha, hist: Hist[], reunioes: number, ultimaFalta: stri
   const vezesFav = Math.max(0, ...Object.values(contaFuncao));
 
   const especiais = lista.filter((m) => !MISSAS.includes(m.horario)).length;
-  const ano = hojeBR().slice(0, 4);
-  const noAno = lista.filter((m) => m.data.startsWith(ano)).length;
+  const temporada = temporadaAtual(hojeBR());
+  const noAno = lista.filter((m) => m.data >= temporada.desde).length;
   const primeira = lista.map((m) => m.data).sort()[0];
   const meses = primeira ? Math.max(0, Math.floor((Date.now() - Date.parse(primeira + 'T12:00:00Z')) / (30.44 * 864e5))) : 0;
-  const semFaltas = lista.filter((m) => !ultimaFalta || m.data > ultimaFalta).length;
+  const semFaltas = lista.filter((m) => m.data >= inicioFaltas && (!ultimaFalta || m.data > ultimaFalta)).length;
 
   const m = (medalha: string, nome: string, valor: number, niveis: number[]) =>
     ({ medalha, nome, nivel: niveis.filter((n) => valor >= n).length });
@@ -106,7 +112,7 @@ function calcular(c: Coroinha, hist: Hist[], reunioes: number, ultimaFalta: stri
     m('versatil', 'Versátil', feitas, nivVersatil),
     m('alvo', 'Especialista', vezesFav, [5, 10, 20, 35, 50]),
     m('calice', 'Celebrações', especiais, [1, 5, 15, 30, 50]),
-    m('calendario', 'Temporada ' + ano, noAno, [5, 12, 24, 36, 48]),
+    m('calendario', 'Temporada ' + temporada.ano, noAno, [5, 12, 24, 36, 48]),
     m('pessoas', 'Sempre presente', reunioes, [1, 3, 5, 8, 12]),
     m('escudo', 'Compromisso', semFaltas, [5, 10, 20, 35, 50]),
     m('veterano', 'Veterano', meses, [3, 6, 12, 24, 36]),
@@ -124,31 +130,46 @@ async function tudo<T>(tabela: string, colunas: string): Promise<T[]> {
   }
 }
 
+// Missas da escala sem função registrada e sem falta (função missas_inscritas do banco)
+async function inscritas(): Promise<Hist[]> {
+  const out: Hist[] = [];
+  for (let de = 0; ; de += 1000) {
+    const { data, error } = await admin.rpc('missas_inscritas', {}).range(de, de + 999);
+    if (error) { console.error('missas_inscritas', error.message); return out; } // SQL ainda não rodado
+    out.push(...((data ?? []) as { coroinha_id: string; data_missa: string; horario: string }[]).map((m) => ({ ...m, funcao: null })));
+    if (!data || data.length < 1000) return out;
+  }
+}
+
 async function rodar() {
-  const [cors, hist, pres, faltas, salvos] = await Promise.all([
+  const [cors, hist, pres, faltas, salvos, daEscala] = await Promise.all([
     tudo<Coroinha>('coroinhas', 'id,nome,sexo,cargo,data_nascimento'),
     tudo<Hist>('historico_funcoes', 'coroinha_id,funcao,horario,data_missa'),
     tudo<{ coroinha_id: string }>('evento_presencas', 'coroinha_id'),
     tudo<{ coroinha_id: string; data_missa: string }>('faltas', 'coroinha_id,data_missa'),
     tudo<{ coroinha_id: string; medalha: string; nivel: number }>('medalhas_niveis', 'coroinha_id,medalha,nivel'),
+    inscritas(),
   ]);
   const histPor: Record<string, Hist[]> = {};
   hist.forEach((h) => (histPor[h.coroinha_id] ??= []).push(h));
+  daEscala.forEach((h) => (histPor[h.coroinha_id] ??= []).push(h));
   const reunioes: Record<string, number> = {};
   pres.forEach((p) => { reunioes[p.coroinha_id] = (reunioes[p.coroinha_id] || 0) + 1; });
   const ultFalta: Record<string, string> = {};
   faltas.forEach((f) => { const d = String(f.data_missa).slice(0, 10); if (!ultFalta[f.coroinha_id] || d > ultFalta[f.coroinha_id]) ultFalta[f.coroinha_id] = d; });
+  // Compromisso só conta a partir do dia em que a equipe começou a marcar faltas
+  const inicioFaltas = faltas.map((f) => String(f.data_missa).slice(0, 10)).sort()[0] || hojeBR();
   const antes: Record<string, Record<string, number>> = {};
   salvos.forEach((s) => { (antes[s.coroinha_id] ??= {})[s.medalha] = s.nivel; });
   const primeiraVez = salvos.length === 0;
 
   const agora = new Date().toISOString();
   const linhas: Record<string, unknown>[] = [];
-  const avisos: { coroinha_ids: string[]; titulo: string; corpo: string; url: string }[] = [];
+  const avisos: { coroinha_ids: string[]; todos?: boolean; titulo: string; corpo: string; url: string }[] = [];
   for (const c of cors) {
     const meus = antes[c.id] || {};
     const subiram: string[] = [];
-    for (const md of calcular(c, histPor[c.id] || [], reunioes[c.id] || 0, ultFalta[c.id] || null)) {
+    for (const md of calcular(c, histPor[c.id] || [], reunioes[c.id] || 0, ultFalta[c.id] || null, inicioFaltas)) {
       const velho = meus[md.medalha];
       if (velho === md.nivel) continue;
       const subiu = velho !== undefined && md.nivel > velho;
@@ -159,7 +180,7 @@ async function rodar() {
     if (subiram.length && !primeiraVez) {
       const primeiro = c.nome.split(' ')[0];
       avisos.push({
-        coroinha_ids: [c.id],
+        coroinha_ids: [c.id], todos: false,
         titulo: '🏅 ' + primeiro + ', medalha nova!',
         corpo: (subiram.length === 1 ? 'A sua medalha ' + subiram[0] + ' subiu' : 'As suas medalhas ' + subiram.slice(0, -1).join(', ') + ' e ' + subiram.at(-1) + ' subiram')
           + ' de nível. Toque para ver!',
@@ -175,6 +196,13 @@ async function rodar() {
       const { error } = await admin.from('medalhas_niveis').upsert(grupo, { onConflict: 'coroinha_id,medalha' });
       if (error) throw new Error('medalhas_niveis: ' + error.message);
     }
+  }
+  // começo da Temporada (sábado do Advento): avisa que a retrospectiva da anterior está pronta
+  const temp = temporadaAtual(hojeBR());
+  if (hojeBR() === temp.desde && !primeiraVez) {
+    avisos.push({ coroinha_ids: [], todos: true, titulo: '✨ Retrospectiva da Temporada ' + (temp.ano - 1),
+      corpo: 'Começou o Advento! Veja quantas missas você serviu no último ano e compartilhe. Obrigado por servir!',
+      url: './?abrir=eu' } as typeof avisos[number]);
   }
   // a função "avisos-push" manda estes avisos em até 5 minutos (fila do contas-extras.sql)
   if (avisos.length) {
