@@ -1599,7 +1599,7 @@
       <div class="card" id="fotos-admin-lista"></div>
     </div>
 
- (lista e mensagem para o WhatsApp) -->
+    <!-- Sub-aba: Aniversários (lista e mensagem para o WhatsApp) -->
     <div id="admin-sub-aniversarios" class="admin-subpage" style="display:none;">
       <div class="section-title">Aniversariantes</div>
       <div class="card">
@@ -1742,6 +1742,7 @@
   </div>
 </div>
 
+<!-- Presença na reunião (Equipe > Avisos) -->
 <div class="modal-overlay" id="modal-presenca" style="display:none;">
   <div class="modal-box" style="max-width:420px;">
     <div class="modal-title" id="presenca-titulo"></div>
@@ -3406,6 +3407,7 @@ const ICONES_PAINEL = {
   aviso: '<path d="M4 10v4h3l6 4V6L7 10H4z"/><path d="M17 9a4 4 0 010 6"/>',
   dev: '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
   sino: '<path d="M6 10a6 6 0 0112 0v4l2 3H4l2-3z"/><path d="M10 20a2 2 0 004 0"/>',
+  bolo: '<path d="M4 20h16M5 20v-7a2 2 0 012-2h10a2 2 0 012 2v7"/><path d="M5 15.5c1.2 1 2.4 1 3.5 0s2.3-1 3.5 0 2.3 1 3.5 0 2.3-1 3.5 0"/><path d="M12 11V8M12 6.2c-.8-.6-.8-1.6 0-2.7.8 1.1.8 2.1 0 2.7z"/>',
   camera: '<path d="M4 8h3.5l1.5-2.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13.5" r="3.5"/>',
 };
 function cartaoPainel({ id, ir, icone, cor, titulo, numero, sub, largo, extra }) {
@@ -3519,7 +3521,7 @@ async function renderPainelInicio() {
     <div class="painel-acoes">
       <button onclick="showAdminTab('aniversarios', null)"><span class="painel-icone" style="--cor:#B5654A"><svg viewBox="0 0 24 24">${ICONES_PAINEL.bolo}</svg></span><span class="painel-acao-nome">Aniversários</span><span class="painel-badge" id="pa-aniv"></span></button>
       <button onclick="showAdminTab('fotos', null)"><span class="painel-icone" style="--cor:#C2557F"><svg viewBox="0 0 24 24">${ICONES_PAINEL.camera}</svg></span><span class="painel-acao-nome">Fotos</span></button>
-<svg viewBox="0 0 24 24">${ICONES_PAINEL.grafico}</svg></span><span class="painel-acao-nome">Estatísticas</span><span class="painel-badge" id="pa-est"></span></button>
+      <button onclick="showAdminTab('stats', null)"><span class="painel-icone" style="--cor:#B08A2E"><svg viewBox="0 0 24 24">${ICONES_PAINEL.grafico}</svg></span><span class="painel-acao-nome">Estatísticas</span><span class="painel-badge" id="pa-est"></span></button>
       <button onclick="showAdminTab('stats', null);setStatMini('presenca')"><span class="painel-icone" style="--cor:#A8322D"><svg viewBox="0 0 24 24">${ICONES_PAINEL.sumidos}</svg></span><span class="painel-acao-nome">Sem servir</span><span class="painel-badge" id="pa-sum"></span></button>
       <button onclick="showAdminTab('cadastrar', null)"><span class="painel-icone" style="--cor:#3E7D4F"><svg viewBox="0 0 24 24">${ICONES_PAINEL.mais}</svg></span><span class="painel-acao-nome">Novo coroinha</span></button>
       <button onclick="abrirModalPush()"><span class="painel-icone" style="--cor:#2E6DA4"><svg viewBox="0 0 24 24">${ICONES_PAINEL.sino}</svg></span><span class="painel-acao-nome">Avisos no celular</span><span class="painel-badge" id="pa-push" style="display:none;"></span></button>
@@ -3599,6 +3601,7 @@ function showAdminTab(tab, btn) {
     carregarEscalasEspeciaisComInscritos();
   }
   if (tab === 'avisos') { carregarAvisosAdmin(); carregarEventosAdmin(); }
+  if (tab === 'aniversarios') renderAnivAdmin();
   if (tab === 'fotos') carregarFotosAdmin();
   if (tab === 'dev') { carregarContasDev(); carregarHistoricoAlteracoes(true); carregarBackups(); }
   // "‹ Painel" no topo das seções; a tela inicial monta os cartões
@@ -3880,7 +3883,10 @@ function calendarioDoAno(ano) {
   if (calendariosFeitos[ano]) return calendariosFeitos[ano];
   const cal = {};
   Object.entries(SANTOS_FIXOS).forEach(([k, v]) => { cal[ano + '-' + k.slice(0, 2) + '-' + k.slice(2)] = { ...v }; });
-  const P = pascoaDoAno(ano), pos = (n, g, c, nome) => { cal[chaveDia(somaDias(P, n))] = { g, c, n: nome }; };
+  const P = pascoaDoAno(ano), pos = (n, g, c, nome) => {
+    const k = chaveDia(somaDias(P, n)), antes = cal[k];
+    cal[k] = g === 'M' && antes && (antes.g === 'M' || antes.g === 'm') ? { g: 'm', c, n: nome + ' · ' + antes.n } : { g, c, n: nome };
+  };
   const mover = (de, para, nota) => {
     const k = chaveDia(de), v = cal[k]; if (!v) return;
     cal[chaveDia(para)] = { ...v };
@@ -3924,6 +3930,7 @@ function calendarioDoAno(ano) {
 const GRAU_NOME = { S: 'Solenidade', F: 'Festa', FS: 'Festa', M: 'Memória', m: 'Memória', D: '', T: '', n: '' };
 const COR_LETRA = { B: 'branco', V: 'vermelho', R: 'roxo' };
 function sobreCelebracao(cel) {
+  if (cel.g === 'T') return 'Cor roxa: começo da Quaresma, tempo de conversão e penitência.';
   if (cel.c === 'V') return 'Cor vermelha: lembra os mártires, que deram a vida por Jesus, e o fogo do Espírito Santo.';
   if (cel.c === 'R') return 'Cor roxa: dia de rezar por quem já partiu para junto de Deus.';
   return 'Cor branca: festa de alegria, de Jesus, de Nossa Senhora e dos santos.';
@@ -7973,6 +7980,7 @@ async function carregarMinhaEscala() {
 
     corpo.innerHTML = `
       <div class="section-title" style="font-size:15px;margin-bottom:6px;">Próximas missas</div>
+      ${linhas || '<div class="stat-empty">Nenhuma inscrição nas próximas missas.</div>'}
       ${minhaItens.filter(it => it.evento && !it.espera).length > 1 ? '<button class="btn-mini ouro" style="width:100%;margin-top:8px;padding:9px;" onclick="baixarTodasNaAgenda()">📲 Pôr todas na agenda do celular (avisa 1h antes)</button>' : ''}
       <div class="section-title" style="font-size:15px;margin:16px 0 6px;">Últimas funções</div>
       ${funcoes || '<div class="stat-empty">Nenhuma função registrada ainda.</div>'}
@@ -9436,6 +9444,7 @@ function renderEu() {
       <button class="btn-ordem active" onclick="abrirMinhaEscala()">📅 Minha escala</button>
       <button class="btn-ordem" onclick="showTab('historico', document.querySelector('.tab')); abrirDetalhePorId('${c.id}')">📜 Meu histórico</button>
     </div>
+    <div id="eu-trocas"></div>
 
     <div id="eu-fotos-bloco" style="display:none;">
       <div class="section-title">📸 Fotos da turma</div>
@@ -9504,7 +9513,9 @@ function renderEu() {
       <button class="btn-outline eu-sair" onclick="sairConta()">Sair da conta</button>
     </div>`;
   renderEuAvisos();
-  renderEuHorarios();  carregarFotosEu();
+  renderEuHorarios();
+  carregarEuStats(c.id);
+  carregarFotosEu();
   if (ehMeuAniversario(c)) setTimeout(() => soltarEfeito('confete', 'aniv'), 600);
   carregarTrocas();
 }
@@ -9929,6 +9940,8 @@ async function escolherPerfil(tipo, k) {
 async function alternarDestaque(k) {
   const c = meuCadastro(); if (!c) return;
   let lista = (c.destaques || '').split(',').filter(Boolean);
+  const ganhas = new Set(persLista.filter(x => x.nivel).map(x => x.icone).concat(persEpoca.filter(x => x.anos.length).map(x => 'ep:' + x.k)));
+  lista = lista.filter(x => ganhas.has(x));
   if (lista.includes(k)) lista = lista.filter(x => x !== k);
   else if (lista.length >= 3) { toast('Só cabem 3. Toque numa escolhida para tirar.', true); return; }
   else lista.push(k);
@@ -9949,9 +9962,11 @@ const apiMural = (p, m, b) => muralModo === 'equipe' ? api(p, m, b) : apiConta(p
 
 async function carregarMural_(modo) {
   muralModo = modo;
-  muralFotos = await apiMural('/fotos_mural?select=*&order=criado_em.desc&limit=120') || [];
+  const fotos = await apiMural('/fotos_mural?select=*&order=criado_em.desc&limit=120');
+  muralFotos = Array.isArray(fotos) ? fotos : [];
   muralReacoes = muralFotos.length
     ? await apiMural('/fotos_reacoes?select=foto_id,coroinha_id,emoji&foto_id=in.(' + muralFotos.map(f => f.id).join(',') + ')') || [] : [];
+  if (!Array.isArray(muralReacoes)) muralReacoes = [];
 }
 async function carregarFotosEu() {
   const el = document.getElementById('eu-fotos'); if (!el) return;
