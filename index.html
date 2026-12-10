@@ -486,9 +486,6 @@
   }
   .ficha-capa {
     height: 78px; margin: 0 -16px;
-    background:
-      radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--cargo) 70%, white), transparent 60%),
-      linear-gradient(135deg, var(--cargo), color-mix(in srgb, var(--cargo) 55%, #2C1A0E));
   }
   .ficha .detail-avatar {
     width: 96px; height: 96px; font-size: 34px; margin: -48px auto 0; position: relative;
@@ -769,7 +766,7 @@
   .seta-select { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
   .eu-form .select-wrapper { margin-bottom: 12px; }
 
-  .eu-ficha { text-align: center; padding: 8px 0 4px; }
+  .eu-ficha { text-align: center; }
   .eu-foto { position: relative; display: inline-block; border: none; background: none; padding: 0; cursor: pointer; }
   .eu-avatar {
     width: 104px; height: 104px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center;
@@ -916,6 +913,145 @@
   .rsvp-tag.nao { background:color-mix(in srgb, #B5443A 14%, transparent); color:#B5443A; }
   .rsvp-motivo { display:block; font-size:12px; color:var(--text-muted); font-style:italic; margin-top:2px; white-space:normal;  }
   .check-nome .rsvp-tag, .check-nome .rsvp-motivo { text-transform:none; letter-spacing:normal; }
+  .perfil-frase { font-size: 13px; font-style: italic; color: var(--text-muted); margin-top: 4px; padding: 0 16px; }
+  .perfil-frase:empty { display: none; }
+  .frase-apagar { border: none; background: none; color: var(--text-muted); cursor: pointer; font-size: 12px; padding: 0 4px; }
+  .epoca-titulo { font-family: 'Playfair Display', serif; font-weight: 700; color: var(--titulo); margin: 18px 0 8px; font-size: 16px; }
+  .epoca-titulo small { font-family: 'DM Sans', sans-serif; font-weight: 400; font-size: 12px; color: var(--text-muted); margin-left: 6px; }
+  .epoca-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+  .epoca-item { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border: 1.5px dashed var(--border); border-radius: 14px; background: none; cursor: pointer; font-family: inherit; color: var(--text); text-align: center; }
+  .epoca-item b { font-size: 12px; line-height: 1.2; }
+  .epoca-item small { font-size: 11px; color: var(--text-muted); line-height: 1.2; }
+  .epoca-item.ganhou { border-style: solid; border-color: var(--gold); background: var(--gold-pale); }
+  .epoca-item.perto { border-color: #6B3FA0; border-style: solid; }
+  .epoca-item.perto small { color: #6B3FA0; font-weight: 700; }
+  [data-theme="dark"] .epoca-item.perto small { color: #C9A8F0; }
+  .molduras { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 8px; margin-top: 6px; }
+  .moldura-op { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 2px 8px; border: 1.5px solid var(--border); border-radius: 14px; background: none; cursor: pointer; font-family: inherit; color: var(--text); }
+  .moldura-op small { font-size: 11px; line-height: 1.15; }
+  .moldura-op.ativa { border-color: var(--gold); background: var(--gold-pale); box-shadow: 0 0 0 2px var(--gold); }
+  .moldura-op.bloq .avatar { filter: grayscale(1); opacity: .45; }
+  .moldura-op.bloq small { color: var(--text-muted); }
+
+  /* Santo do dia (início) */
+  .santo-cartao { position: relative; overflow: hidden; margin-bottom: 14px; padding: 14px 16px 12px 20px; border-radius: 18px; background: var(--white); border: 1px solid var(--border); box-shadow: 0 4px 16px rgba(44,26,14,0.07); }
+  .santo-cartao::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--lit); }
+  .santo-topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .santo-rotulo { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); }
+  .santo-cor { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+  .santo-cor i { width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); }
+  .santo-cor i[data-cor="roxo"] { background: #6B3FA0; } .santo-cor i[data-cor="rosa"] { background: #D27A9E; }
+  .santo-cor i[data-cor="branco"] { background: #fff; } .santo-cor i[data-cor="vermelho"] { background: #B5262E; } .santo-cor i[data-cor="verde"] { background: #2F7A3E; }
+  .santo-nome { display: block; font-family: 'Playfair Display', serif; font-size: 19px; color: var(--titulo); margin-top: 6px; line-height: 1.25; }
+  .santo-sub { display: block; font-size: 12px; color: var(--lit); font-weight: 600; margin-top: 2px; }
+  [data-theme="dark"] .santo-sub { color: var(--lit-claro); }
+  .santo-frase { font-size: 13.5px; font-style: italic; color: var(--text); margin: 10px 0 0; line-height: 1.45; }
+  .santo-frase span { display: block; font-style: normal; font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+  .santo-seq { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
+  .santo-seq small { font-size: 11.5px; color: var(--text-muted); }
+  .santo-bolinhas { display: flex; gap: 4px; flex-shrink: 0; }
+  .santo-bolinhas span { width: 9px; height: 9px; border-radius: 50%; background: var(--border); }
+  .santo-bolinhas span.ok { background: var(--gold); box-shadow: 0 0 0 2px var(--gold-pale); }
+
+  /* Surpresas (neve, fogo, confete) */
+  .efeito-tela { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9000; }
+
+  /* Mural de fotos */
+  .fotos-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .foto-tile { position: relative; aspect-ratio: 1; padding: 0; border: none; border-radius: 12px; overflow: hidden; cursor: pointer; background: var(--cream); }
+  .foto-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .foto-tile span { position: absolute; font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 50px; }
+  .foto-nova { top: 5px; left: 5px; background: var(--gold); color: #fff; }
+  .foto-voce { bottom: 5px; left: 5px; background: rgba(0,0,0,.6); color: #fff; }
+  .foto-n { bottom: 5px; right: 5px; background: rgba(255,255,255,.9); color: #333; }
+  .foto-box { max-width: 520px; padding: 14px; position: relative; }
+  .foto-fechar { position: absolute; top: 8px; right: 10px; z-index: 2; width: 32px; height: 32px; border-radius: 50%; border: none; background: rgba(0,0,0,.55); color: #fff; font-size: 15px; cursor: pointer; }
+  .foto-grande { position: relative; border-radius: 12px; overflow: hidden; background: #111; }
+  .foto-grande img { display: block; width: 100%; max-height: 62vh; object-fit: contain; }
+  .foto-seta { position: absolute; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border-radius: 50%; border: none; background: rgba(255,255,255,.85); font-size: 22px; line-height: 1; cursor: pointer; }
+  .foto-seta.esq { left: 8px; } .foto-seta.dir { right: 8px; }
+  .foto-legenda { margin: 10px 0 0; font-size: 14px; }
+  .foto-data { color: var(--text-muted); font-size: 12px; }
+  .foto-marcados { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .foto-marcado { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px 3px 3px; border-radius: 50px; background: var(--gold-pale); font-size: 12px; font-weight: 600; }
+  .foto-marcado .avatar, .foto-marcar .avatar { width: 24px; height: 24px; font-size: 10px; border-width: 1.5px; }
+  .foto-reacoes { display: flex; gap: 8px; margin-top: 12px; }
+  .foto-reacao { flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 8px 0; border-radius: 50px; border: 1.5px solid var(--border); background: none; font-size: 18px; cursor: pointer; color: var(--text); }
+  .foto-reacao b { font-size: 13px; }
+  .foto-reacao.minha { border-color: var(--gold); background: var(--gold-pale); }
+  .foto-reacao:disabled { cursor: default; }
+  .fotos-previa img { display: block; max-width: 100%; max-height: 220px; border-radius: 10px; margin-top: 8px; }
+  .fotos-marcar { display: flex; flex-wrap: wrap; gap: 6px; max-height: 210px; overflow-y: auto; margin: 8px 0 12px; }
+  .foto-marcar { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 3px; border-radius: 50px; border: 1.5px solid var(--border); background: none; font-family: inherit; font-size: 12px; color: var(--text); cursor: pointer; }
+  .foto-marcar.ativa { border-color: var(--gold); background: var(--gold-pale); font-weight: 700; }
+  /* Capa do perfil: cor escolhida (ou a do cargo) + fundo desenhado por cima */
+  .perfil-capa { position: relative; overflow: hidden;
+    background:
+      radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--perfil, var(--cargo)) 70%, white), transparent 60%),
+      linear-gradient(135deg, var(--perfil, var(--cargo)), color-mix(in srgb, var(--perfil, var(--cargo)) 55%, #2C1A0E)); }
+  .perfil-capa::before { content: ''; position: absolute; inset: 0; pointer-events: none; }
+  .perfil-capa.cor-ouro { background: linear-gradient(120deg, #8A6A1C, #E8C766 30%, #FFF1B8 45%, #C9A030 60%, #7A5A12); }
+  .perfil-capa.cor-arco { background: linear-gradient(120deg, #B5262E, #D9732B, #E8C766, #2F7A3E, #2E6DA4, #6B3FA0, #B5262E); background-size: 300% 100%; animation: capa-arco 9s linear infinite; }
+  @keyframes capa-arco { to { background-position: 300% 0; } }
+  .fundo-raios::before { background: repeating-conic-gradient(from 0deg at 50% 115%, rgba(255,255,255,.2) 0 5deg, transparent 5deg 13deg); }
+  .fundo-cruzes::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M15 8v14M10 13h10' stroke='white' stroke-opacity='.38' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 30px 30px; }
+  .fundo-ondas::before { background: repeating-radial-gradient(circle at 0 100%, transparent 0 12px, rgba(255,255,255,.17) 12px 14px), repeating-radial-gradient(circle at 100% 0, transparent 0 18px, rgba(255,255,255,.1) 18px 20px); }
+  .fundo-liturgico::before { background: repeating-conic-gradient(from 0deg at 50% 115%, rgba(255,255,255,.16) 0 4deg, transparent 4deg 11deg), radial-gradient(60% 90% at 50% 120%, rgba(255,250,225,.55), transparent 70%); }
+  .fundo-vitral::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg stroke='%232C1A0E' stroke-opacity='.55' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M0 0H32L18 28Z' fill='%23F2D16B' fill-opacity='.6'/%3E%3Cpath d='M32 0H64V24L44 32Z' fill='%234FA3D9' fill-opacity='.55'/%3E%3Cpath d='M0 0L18 28L0 42Z' fill='%23C0353C' fill-opacity='.55'/%3E%3Cpath d='M18 28L32 0L44 32L32 64H0V42Z' fill='%237B4FB5' fill-opacity='.45'/%3E%3Cpath d='M44 32L64 24V64H32Z' fill='%233C9A55' fill-opacity='.5'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 64px 64px; }
+  .perfil-capa.fundo-ceu { background: linear-gradient(180deg, #0E1838, #2B2363 70%, #4A2F6E); }
+  .fundo-ceu::before { background:
+      radial-gradient(circle at 82% 34%, #FFF4D6 0 9px, rgba(255,244,214,.25) 11px 24px, transparent 26px),
+      radial-gradient(circle, rgba(255,255,255,.95) 0 1.1px, transparent 1.6px) 0 0 / 23px 19px,
+      radial-gradient(circle, rgba(255,255,255,.6) 0 .9px, transparent 1.4px) 11px 9px / 31px 27px; }
+  .perfil-capa.fundo-natal { background: linear-gradient(135deg, #8E1B24, #5A1018 45%, #1E5C30); }
+  .fundo-natal::before { background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M22 12l2.4 6.6 7 .3-5.5 4.3 1.9 6.8L22 26.1l-5.8 3.9 1.9-6.8-5.5-4.3 7-.3z' fill='%23E8C766' fill-opacity='.75'/%3E%3C/svg%3E") 0 0 / 44px 44px,
+      radial-gradient(circle, rgba(255,255,255,.8) 0 1.2px, transparent 1.7px) 9px 30px / 22px 22px; }
+  .perfil-capa.fundo-pascoa { background: radial-gradient(90% 140% at 50% 120%, #FFFBEA, #F6DC7A 55%, #D9B13C); }
+  .fundo-pascoa::before { background: repeating-conic-gradient(from 0deg at 50% 115%, rgba(255,255,255,.45) 0 4deg, transparent 4deg 10deg); }
+
+  .eu-ficha { position: relative; overflow: hidden; padding: 0 16px 16px; background: var(--white); border: 1px solid var(--border); border-radius: 22px; box-shadow: 0 6px 22px rgba(44,26,14,0.09); }
+  .eu-capa { height: 112px; margin: 0 -16px; }
+  .eu-ficha .eu-foto { margin-top: -56px; }
+
+  .vitrine { display: flex; justify-content: center; gap: 10px; margin-top: 12px; }
+  .vitrine:empty { display: none; }
+  .vitrine-item { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 78px; }
+  .vitrine-item .moeda { width: 46px; height: 46px; margin: 0; }
+  .vitrine-item .moeda::before { inset: 4px; }
+  .vitrine-item .moeda i svg { width: 24px; height: 24px; }
+  .vitrine-item small { font-size: 10.5px; line-height: 1.15; color: var(--text-muted); font-weight: 600; }
+
+  .cores-perfil { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 8px; margin-top: 6px; }
+  .cor-op { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 2px 6px; border: 1.5px solid var(--border); border-radius: 14px; background: none; cursor: pointer; font-family: inherit; color: var(--text); }
+  .cor-op small, .fundo-op small, .destaque-op small { font-size: 11px; line-height: 1.15; }
+  .cor-bola { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; box-shadow: inset 0 0 0 2px rgba(255,255,255,.5); }
+  .fundos-perfil { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin-top: 6px; }
+  .fundo-op { position: relative; display: flex; flex-direction: column; gap: 5px; padding: 6px 6px 7px; border: 1.5px solid var(--border); border-radius: 14px; background: none; cursor: pointer; font-family: inherit; color: var(--text); }
+  .fundo-mini { height: 46px; border-radius: 9px; }
+  .fundo-op .moldura-cadeado { top: 18px; left: 50%; right: auto; transform: translateX(-50%); }
+  .destaques-op { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; margin-top: 6px; }
+  .destaque-op { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 2px 8px; border: 1.5px solid var(--border); border-radius: 14px; background: none; cursor: pointer; font-family: inherit; color: var(--text); }
+  .destaque-num { position: absolute; top: 4px; right: 6px; width: 18px; height: 18px; border-radius: 50%; background: var(--gold); color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .cor-op.ativa, .fundo-op.ativa, .destaque-op.ativa { border-color: var(--gold); background: var(--gold-pale); box-shadow: 0 0 0 2px var(--gold); }
+  .cor-op.bloq .cor-bola, .fundo-op.bloq .fundo-mini { filter: grayscale(1); opacity: .45; }
+  .cor-op.bloq small, .fundo-op.bloq small { color: var(--text-muted); }
+  .moldura-cadeado { position: absolute; top: 26px; font-size: 16px; }
+  /* molduras da foto (escolhidas na aba Eu) */
+  .mold.mold-ambar { border-color: #fff !important; box-shadow: 0 0 0 2.5px #C77A2E, 0 0 0 5px #F0C38E !important; }
+  .mold.mold-luz { border-color: #fffbe8 !important; box-shadow: 0 0 0 2.5px #E8C766, 0 0 12px 3px rgba(255, 214, 102, .85) !important; }
+  .mold.mold-sol { border-color: #fff3b0 !important; box-shadow: 0 0 0 3px #F2B705, 0 0 0 5.5px #FFE58A, 0 0 16px 4px rgba(242, 183, 5, .7) !important; }
+  .mold.mold-aurora { border-color: #fff !important; animation: aurora 4s linear infinite; }
+  @keyframes aurora {
+    0%, 100% { box-shadow: 0 0 0 3px #ffb3d1, 0 0 12px 3px rgba(255, 179, 209, .8); }
+    25% { box-shadow: 0 0 0 3px #ffe39a, 0 0 12px 3px rgba(255, 227, 154, .8); }
+    50% { box-shadow: 0 0 0 3px #9fe3ff, 0 0 12px 3px rgba(159, 227, 255, .8); }
+    75% { box-shadow: 0 0 0 3px #c9b6ff, 0 0 12px 3px rgba(201, 182, 255, .8); }
+  }
+  .mold.mold-advento { border-color: #E6A1C3 !important; box-shadow: 0 0 0 3px #6B3FA0, 0 0 0 5px #E6A1C3 !important; }
+  .mold.mold-natal { border-color: #D4A21C !important; box-shadow: 0 0 0 3px #B5262E, 0 0 0 6px #2F7A3E, 0 0 10px 2px rgba(212, 162, 28, .6) !important; }
+  .mold.mold-pascoa { border-color: #fff !important; box-shadow: 0 0 0 3px #F4D35E, 0 0 0 5.5px #fff, 0 0 16px 4px rgba(244, 211, 94, .8) !important; }
+  .mold.mold-padroeira { border-color: #D4A21C !important; box-shadow: 0 0 0 3px #7A1F3D, 0 0 0 5px #D4A21C !important; }
   .retro-banner { display:block; width:100%; text-align:left; margin:0 0 12px; padding:14px 16px; border:none; border-radius:var(--radius-sm); cursor:pointer;
     background:linear-gradient(135deg, #3d2614, #6b4520 55%, #a8781c); color:#fff8e6; box-shadow:0 4px 14px rgba(61,38,20,.25); font-family:inherit; }
   .retro-banner b { display:block; font-size:16px; margin-bottom:2px; }
@@ -988,6 +1124,7 @@
     <div class="card" id="detalhe-historico"></div>
   </div>
   <div id="lista-coroinhas">
+    <div id="cartao-santo"></div>
     <div id="cartao-instalar" class="push-cartao app-cartao" style="display:none;"></div>
     <div id="bloco-aniversariantes" style="display:none;margin-bottom:14px;"></div>
     <div id="bloco-destaques"></div>
@@ -1444,7 +1581,25 @@
 
     </div>
 
-    <!-- Sub-aba: Aniversários (lista e mensagem para o WhatsApp) -->
+    <!-- Sub-aba: Mural de fotos -->
+    <div id="admin-sub-fotos" class="admin-subpage" style="display:none;">
+      <div class="section-title">Postar foto</div>
+      <div class="card eu-form">
+        <p class="eu-texto">Só quem entrou na conta (coroinhas e equipe) vê o mural. Marque quem aparece na foto.</p>
+        <input type="file" id="fotos-arquivo" accept="image/*" onchange="previaFotoMural(this)">
+        <div id="fotos-previa" class="fotos-previa"></div>
+        <label style="margin-top:10px;">Legenda</label>
+        <input type="text" id="fotos-legenda" maxlength="200" placeholder="Ex: Encontro de coroinhas, dezembro">
+        <label style="margin-top:10px;">Quem aparece <small id="fotos-marcados-n" style="color:var(--gold);"></small></label>
+        <input type="text" id="fotos-busca" placeholder="Buscar coroinha..." oninput="renderMarcarFotos()">
+        <div id="fotos-marcar" class="fotos-marcar"></div>
+        <button class="btn btn-primary" id="fotos-btn" onclick="postarFotoMural()">📸 Postar no mural</button>
+      </div>
+      <div class="section-title">Fotos no mural</div>
+      <div class="card" id="fotos-admin-lista"></div>
+    </div>
+
+ (lista e mensagem para o WhatsApp) -->
     <div id="admin-sub-aniversarios" class="admin-subpage" style="display:none;">
       <div class="section-title">Aniversariantes</div>
       <div class="card">
@@ -1579,7 +1734,14 @@
   </div>
 </div>
 
-<!-- Presença na reunião (Equipe > Avisos) -->
+<!-- Foto do mural (aba Eu e Equipe > Fotos) -->
+<div class="modal-overlay" id="modal-foto" style="display:none;" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal-box foto-box">
+    <button class="foto-fechar" onclick="document.getElementById('modal-foto').style.display='none'" aria-label="Fechar">✕</button>
+    <div id="foto-corpo"></div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="modal-presenca" style="display:none;">
   <div class="modal-box" style="max-width:420px;">
     <div class="modal-title" id="presenca-titulo"></div>
@@ -1784,6 +1946,7 @@ function corDoCargo(c) {
 // Retorna o HTML do avatar: foto circular se existir, iniciais caso contrário
 function avatarHtml(coroinha, classe = 'avatar') {
   const cor = `style="--cargo:${corDoCargo(coroinha)}"`;
+  if (coroinha && coroinha.moldura && /^[a-z]+$/.test(coroinha.moldura)) classe += ' mold mold-' + coroinha.moldura;
   if (coroinha && coroinha.foto_url) {
     return `<div class="${classe}" ${cor}><img src="${coroinha.foto_url}" alt="${coroinha.nome}" loading="lazy"></div>`;
   }
@@ -2097,13 +2260,15 @@ async function abrirDetalhe(id, nome, idade) {
   window.scrollTo({ top: 0 });
   document.getElementById('detalhe-header').innerHTML = `
     <div class="ficha" style="--cargo:${corDoCargo(coroinhaObj)};">
-      <div class="ficha-capa"></div>
+      ${capaHtml(coroinhaObj, 'ficha-capa')}
       ${avatarHtml(coroinhaObj, 'detail-avatar')}
       <div class="ficha-nome">${nome}</div>
+      ${coroinhaObj.frase ? `<div class="perfil-frase" id="ficha-frase">“${escTxt(coroinhaObj.frase)}”${meuPerfil ? ` <button class="frase-apagar" onclick="apagarFraseCoroinha('${coroinhaObj.id}')" title="Apagar frase">✕</button>` : ''}</div>` : ''}
       <div class="ficha-info">
         <span>${idade ? idade + ' anos' : 'Idade não informada'}</span>
         ${coroinhaObj.cargo ? `<span class="ficha-cargo">${coroinhaObj.cargo}</span>` : ''}
       </div>
+      <div class="vitrine" id="detalhe-medalhas-vitrine"></div>
       <div class="ficha-numeros" id="ficha-numeros"></div>
       ${contatos ? `<div class="ficha-contatos">${contatos}</div>` : ''}
     </div>`;
@@ -3228,7 +3393,7 @@ function toggleStatEspecial(uid, header) {
 // ---------- Tela inicial do painel da Equipe ----------
 const TITULOS_PAINEL = {
   gerenciar: 'Coroinhas', cadastrar: 'Novo coroinha', funcao: 'Registrar função', 'escala-admin': 'Escala da semana',
-  'criar-escala': 'Outras missas', stats: 'Estatísticas', avisos: 'Avisos e reuniões', aniversarios: 'Aniversários', dev: 'Dev'
+  'criar-escala': 'Outras missas', stats: 'Estatísticas', avisos: 'Avisos e reuniões', aniversarios: 'Aniversários', fotos: 'Mural de fotos', dev: 'Dev'
 };
 const ICONES_PAINEL = {
   escala: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 14.5l2 2 4-4"/>',
@@ -3241,7 +3406,7 @@ const ICONES_PAINEL = {
   aviso: '<path d="M4 10v4h3l6 4V6L7 10H4z"/><path d="M17 9a4 4 0 010 6"/>',
   dev: '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
   sino: '<path d="M6 10a6 6 0 0112 0v4l2 3H4l2-3z"/><path d="M10 20a2 2 0 004 0"/>',
-  bolo: '<path d="M4 20h16M5 20v-7a2 2 0 012-2h10a2 2 0 012 2v7"/><path d="M5 15.5c1.2 1 2.4 1 3.5 0s2.3-1 3.5 0 2.3 1 3.5 0 2.3-1 3.5 0"/><path d="M12 11V8M12 6.2c-.8-.6-.8-1.6 0-2.7.8 1.1.8 2.1 0 2.7z"/>'
+  camera: '<path d="M4 8h3.5l1.5-2.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13.5" r="3.5"/>',
 };
 function cartaoPainel({ id, ir, icone, cor, titulo, numero, sub, largo, extra }) {
   return `<button class="painel-card${largo ? ' largo' : ''}" onclick="${ir}" style="--cor:${cor};">
@@ -3353,7 +3518,8 @@ async function renderPainelInicio() {
     <div class="painel-secao">Mais</div>
     <div class="painel-acoes">
       <button onclick="showAdminTab('aniversarios', null)"><span class="painel-icone" style="--cor:#B5654A"><svg viewBox="0 0 24 24">${ICONES_PAINEL.bolo}</svg></span><span class="painel-acao-nome">Aniversários</span><span class="painel-badge" id="pa-aniv"></span></button>
-      <button onclick="showAdminTab('stats', null)"><span class="painel-icone" style="--cor:#B08A2E"><svg viewBox="0 0 24 24">${ICONES_PAINEL.grafico}</svg></span><span class="painel-acao-nome">Estatísticas</span><span class="painel-badge" id="pa-est"></span></button>
+      <button onclick="showAdminTab('fotos', null)"><span class="painel-icone" style="--cor:#C2557F"><svg viewBox="0 0 24 24">${ICONES_PAINEL.camera}</svg></span><span class="painel-acao-nome">Fotos</span></button>
+<svg viewBox="0 0 24 24">${ICONES_PAINEL.grafico}</svg></span><span class="painel-acao-nome">Estatísticas</span><span class="painel-badge" id="pa-est"></span></button>
       <button onclick="showAdminTab('stats', null);setStatMini('presenca')"><span class="painel-icone" style="--cor:#A8322D"><svg viewBox="0 0 24 24">${ICONES_PAINEL.sumidos}</svg></span><span class="painel-acao-nome">Sem servir</span><span class="painel-badge" id="pa-sum"></span></button>
       <button onclick="showAdminTab('cadastrar', null)"><span class="painel-icone" style="--cor:#3E7D4F"><svg viewBox="0 0 24 24">${ICONES_PAINEL.mais}</svg></span><span class="painel-acao-nome">Novo coroinha</span></button>
       <button onclick="abrirModalPush()"><span class="painel-icone" style="--cor:#2E6DA4"><svg viewBox="0 0 24 24">${ICONES_PAINEL.sino}</svg></span><span class="painel-acao-nome">Avisos no celular</span><span class="painel-badge" id="pa-push" style="display:none;"></span></button>
@@ -3433,7 +3599,7 @@ function showAdminTab(tab, btn) {
     carregarEscalasEspeciaisComInscritos();
   }
   if (tab === 'avisos') { carregarAvisosAdmin(); carregarEventosAdmin(); }
-  if (tab === 'aniversarios') renderAnivAdmin();
+  if (tab === 'fotos') carregarFotosAdmin();
   if (tab === 'dev') { carregarContasDev(); carregarHistoricoAlteracoes(true); carregarBackups(); }
   // "‹ Painel" no topo das seções; a tela inicial monta os cartões
   const voltar = document.getElementById('painel-voltar');
@@ -3452,7 +3618,7 @@ function pascoaDoAno(a) { // algoritmo de Meeus/Jones/Butcher
   const f = d + e - 7 * Math.floor(((a % 19) + 11 * d + 22 * e) / 451) + 114;
   return new Date(a, Math.floor(f / 31) - 1, (f % 31) + 1);
 }
-function tempoLiturgico(hoje = new Date()) {
+function tempoBase(hoje = new Date()) {
   const dia = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
   const ano = dia.getFullYear();
   const mais = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
@@ -3497,6 +3663,304 @@ function tempoLiturgico(hoje = new Date()) {
   if (dia.getMonth() === 9 && dia.getDate() === 16) return T('branco', 'Santa Edwiges', 'Cor branca: festa da nossa padroeira! 🎉');
   return T('verde', 'Tempo Comum', 'Cor verde: tempo de crescer na fé, no dia a dia.');
 }
+// ---------- Calendário dos santos (Calendário Romano Geral + próprio do Brasil) ----------
+// MMDD|grau|cor|nome. Grau: S solenidade, F festa, FS festa do Senhor (vale até no domingo),
+// M memória, m memória facultativa, D Finados. Cor: B branca, V vermelha, R roxa.
+const SANTOS_TXT = `
+0101|S|B|Santa Maria, Mãe de Deus
+0102|M|B|São Basílio Magno e São Gregório Nazianzeno
+0103|m|B|Santíssimo Nome de Jesus
+0107|m|B|São Raimundo de Peñafort
+0113|m|B|Santo Hilário
+0117|M|B|Santo Antão
+0120|m|V|São Fabiano e São Sebastião
+0121|M|V|Santa Inês
+0122|m|V|São Vicente
+0124|M|B|São Francisco de Sales
+0125|F|B|Conversão de São Paulo
+0126|M|B|São Timóteo e São Tito
+0127|m|B|Santa Ângela Merici
+0128|M|B|Santo Tomás de Aquino
+0131|M|B|São João Bosco
+0202|FS|B|Apresentação do Senhor
+0203|m|V|São Brás
+0205|M|V|Santa Águeda
+0206|M|V|São Paulo Miki e companheiros
+0208|m|B|Santa Josefina Bakhita
+0210|M|B|Santa Escolástica
+0211|m|B|Nossa Senhora de Lourdes
+0214|M|B|São Cirilo e São Metódio
+0217|m|B|Sete Santos Fundadores dos Servitas
+0221|m|B|São Pedro Damião
+0222|F|B|Cátedra de São Pedro
+0223|M|V|São Policarpo
+0304|m|B|São Casimiro
+0307|M|V|Santa Perpétua e Santa Felicidade
+0308|m|B|São João de Deus
+0309|m|B|Santa Francisca Romana
+0317|m|B|São Patrício
+0318|m|B|São Cirilo de Jerusalém
+0319|S|B|São José, esposo de Maria
+0323|m|B|São Turíbio de Mogrovejo
+0325|S|B|Anunciação do Senhor
+0402|m|B|São Francisco de Paula
+0404|m|B|Santo Isidoro
+0405|m|B|São Vicente Ferrer
+0407|M|B|São João Batista de La Salle
+0411|M|V|Santo Estanislau
+0413|m|V|São Martinho I
+0421|m|B|Santo Anselmo
+0423|m|V|São Jorge
+0424|m|V|São Fidélis de Sigmaringa
+0425|F|V|São Marcos, evangelista
+0428|m|B|São Luís Maria Grignion de Montfort
+0429|M|B|Santa Catarina de Sena
+0430|m|B|São Pio V
+0501|m|B|São José Operário
+0502|M|B|Santo Atanásio
+0503|F|V|São Filipe e São Tiago, apóstolos
+0510|m|B|São João de Ávila
+0512|m|V|São Nereu, Santo Aquiles e São Pancrácio
+0513|m|B|Nossa Senhora de Fátima
+0514|F|V|São Matias, apóstolo
+0518|m|V|São João I
+0520|m|B|São Bernardino de Sena
+0522|m|B|Santa Rita de Cássia
+0525|m|B|São Beda, São Gregório VII e Santa Maria Madalena de Pazzi
+0526|M|B|São Filipe Néri
+0527|m|B|Santo Agostinho de Cantuária
+0531|F|B|Visitação de Nossa Senhora
+0601|M|V|São Justino
+0602|m|V|São Marcelino e São Pedro
+0603|M|V|São Carlos Lwanga e companheiros
+0605|M|V|São Bonifácio
+0606|m|B|São Norberto
+0609|M|B|São José de Anchieta
+0611|M|V|São Barnabé, apóstolo
+0613|M|B|Santo Antônio de Pádua
+0619|m|B|São Romualdo
+0621|M|B|São Luís Gonzaga
+0622|m|V|São João Fisher e São Tomás More
+0624|S|B|Nascimento de São João Batista
+0627|m|B|São Cirilo de Alexandria
+0628|M|V|Santo Irineu
+0629|S|V|São Pedro e São Paulo, apóstolos
+0630|m|V|Santos Protomártires da Igreja de Roma
+0703|F|V|São Tomé, apóstolo
+0704|m|B|Santa Isabel de Portugal
+0705|m|B|Santo Antônio Maria Zaccaria
+0706|m|V|Santa Maria Goretti
+0709|M|B|Santa Paulina
+0711|M|B|São Bento
+0713|m|B|Santo Henrique
+0714|m|B|São Camilo de Lélis
+0715|M|B|São Boaventura
+0716|m|B|Nossa Senhora do Carmo
+0720|m|V|Santo Apolinário
+0721|m|B|São Lourenço de Brindes
+0722|F|B|Santa Maria Madalena
+0723|m|B|Santa Brígida
+0724|m|B|São Charbel Makhlouf
+0725|F|V|São Tiago, apóstolo
+0726|M|B|São Joaquim e Sant'Ana, pais de Nossa Senhora
+0729|M|B|Santa Marta, Santa Maria e São Lázaro
+0730|m|B|São Pedro Crisólogo
+0731|M|B|Santo Inácio de Loyola
+0801|M|B|Santo Afonso Maria de Ligório
+0802|m|B|Santo Eusébio de Vercelli e São Pedro Julião Eymard
+0804|M|B|São João Maria Vianney, padroeiro dos padres
+0805|m|B|Dedicação da Basílica de Santa Maria Maior
+0806|FS|B|Transfiguração do Senhor
+0807|m|V|São Sisto II e companheiros
+0808|M|B|São Domingos
+0809|m|V|Santa Teresa Benedita da Cruz
+0810|F|V|São Lourenço, diácono e mártir
+0811|M|B|Santa Clara
+0812|m|B|Santa Joana Francisca de Chantal
+0813|m|V|São Ponciano e Santo Hipólito
+0814|M|V|São Maximiliano Maria Kolbe
+0815|S|B|Assunção de Nossa Senhora
+0816|m|B|Santo Estêvão da Hungria
+0819|m|B|São João Eudes
+0820|M|B|São Bernardo
+0821|M|B|São Pio X
+0822|M|B|Nossa Senhora Rainha
+0823|m|B|Santa Rosa de Lima
+0824|F|V|São Bartolomeu, apóstolo
+0825|m|B|São Luís de França e São José de Calasanz
+0827|M|B|Santa Mônica
+0828|M|B|Santo Agostinho
+0829|M|V|Martírio de São João Batista
+0903|M|B|São Gregório Magno
+0908|F|B|Natividade de Nossa Senhora
+0909|m|B|São Pedro Claver
+0912|m|B|Santíssimo Nome de Maria
+0913|M|B|São João Crisóstomo
+0914|FS|V|Exaltação da Santa Cruz
+0915|M|B|Nossa Senhora das Dores
+0916|M|V|São Cornélio e São Cipriano
+0917|m|B|São Roberto Belarmino
+0919|m|V|São Januário
+0920|M|V|Santo André Kim Taegon e companheiros
+0921|F|V|São Mateus, apóstolo e evangelista
+0923|M|B|São Pio de Pietrelcina
+0926|m|V|São Cosme e São Damião
+0927|M|B|São Vicente de Paulo
+0928|m|V|São Venceslau
+0929|F|B|São Miguel, São Gabriel e São Rafael, arcanjos
+0930|M|B|São Jerônimo
+1001|M|B|Santa Teresinha do Menino Jesus
+1002|M|B|Santos Anjos da Guarda
+1003|M|V|Santos Mártires de Cunhaú e Uruaçu
+1004|M|B|São Francisco de Assis
+1006|m|B|São Bruno
+1007|M|B|Nossa Senhora do Rosário
+1009|m|V|São Dionísio e companheiros
+1011|m|B|São João XXIII
+1012|S|B|Nossa Senhora Aparecida, padroeira do Brasil
+1014|m|V|São Calisto I
+1015|M|B|Santa Teresa de Jesus
+1016|S|B|Santa Edwiges, nossa padroeira
+1017|M|V|Santo Inácio de Antioquia
+1018|F|V|São Lucas, evangelista
+1019|m|V|São João de Brébeuf, Santo Isaac Jogues e companheiros
+1022|m|B|São João Paulo II
+1023|m|B|São João de Capistrano
+1024|m|B|Santo Antônio Maria Claret
+1025|M|B|Santo Antônio de Sant'Ana Galvão
+1028|F|V|São Simão e São Judas Tadeu, apóstolos
+1101|S|B|Todos os Santos
+1102|D|R|Fiéis Defuntos (Finados)
+1103|m|B|São Martinho de Lima
+1104|M|B|São Carlos Borromeu
+1109|FS|B|Dedicação da Basílica de Latrão
+1110|M|B|São Leão Magno
+1111|M|B|São Martinho de Tours
+1112|M|V|São Josafá
+1115|m|B|Santo Alberto Magno
+1116|m|B|Santa Margarida da Escócia e Santa Gertrudes
+1117|M|B|Santa Isabel da Hungria
+1118|m|B|Dedicação das Basílicas de São Pedro e São Paulo
+1119|m|V|São Roque González e companheiros
+1121|M|B|Apresentação de Nossa Senhora
+1122|M|V|Santa Cecília
+1123|m|V|São Clemente I
+1124|M|V|Santo André Dung-Lac e companheiros
+1125|m|V|Santa Catarina de Alexandria
+1130|F|V|Santo André, apóstolo
+1203|M|B|São Francisco Xavier
+1204|m|B|São João Damasceno
+1206|m|B|São Nicolau
+1207|M|B|Santo Ambrósio
+1208|S|B|Imaculada Conceição de Nossa Senhora
+1209|m|B|São João Diego
+1211|m|B|São Dâmaso I
+1212|F|B|Nossa Senhora de Guadalupe, padroeira da América Latina
+1213|M|V|Santa Luzia
+1214|M|B|São João da Cruz
+1221|m|B|São Pedro Canísio
+1223|m|B|São João Câncio
+1225|S|B|Natal do Senhor
+1226|F|V|Santo Estêvão, primeiro mártir
+1227|F|B|São João, apóstolo e evangelista
+1228|F|V|Santos Inocentes, mártires
+1229|m|V|São Tomás Becket
+1231|m|B|São Silvestre I`;
+const SANTOS_FIXOS = {};
+SANTOS_TXT.trim().split('\n').forEach(l => { const [k, g, c, n] = l.split('|'); SANTOS_FIXOS[k] = { g, c, n }; });
+
+const diaLocal = (a, m, d) => new Date(a, m, d);
+const somaDias = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const chaveDia = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const domingoDepois = d => somaDias(d, (7 - d.getDay()) % 7); // o próprio dia, se já for domingo
+
+// Monta o calendário do ano civil: data → celebração (já com as mudanças de data do Brasil)
+const calendariosFeitos = {};
+function calendarioDoAno(ano) {
+  if (calendariosFeitos[ano]) return calendariosFeitos[ano];
+  const cal = {};
+  Object.entries(SANTOS_FIXOS).forEach(([k, v]) => { cal[ano + '-' + k.slice(0, 2) + '-' + k.slice(2)] = { ...v }; });
+  const P = pascoaDoAno(ano), pos = (n, g, c, nome) => { cal[chaveDia(somaDias(P, n))] = { g, c, n: nome }; };
+  const mover = (de, para, nota) => {
+    const k = chaveDia(de), v = cal[k]; if (!v) return;
+    cal[chaveDia(para)] = { ...v };
+    cal[k] = { g: 'n', c: v.c, n: v.n, nota };
+  };
+  // No Brasil, estas solenidades vão para o domingo seguinte
+  [[5, 29], [7, 15], [10, 1]].forEach(([m, d]) => {
+    const dia = diaLocal(ano, m, d), dom = domingoDepois(dia);
+    if (dom.getTime() === dia.getTime()) return;
+    if (m === 10 && dom.getDate() === 2) return; // Todos os Santos não sai de 1º/11 se o domingo for Finados
+    mover(dia, dom, 'no Brasil, celebrado no domingo ' + String(dom.getDate()).padStart(2, '0') + '/' + String(dom.getMonth() + 1).padStart(2, '0'));
+  });
+  // São José e Anunciação não caem em domingo da Quaresma nem na Semana Santa
+  const jose = diaLocal(ano, 2, 19), anun = diaLocal(ano, 2, 25);
+  if (jose >= somaDias(P, -7) && jose <= somaDias(P, 7)) mover(jose, somaDias(P, -8), 'transferido para antes do Domingo de Ramos');
+  else if (jose.getDay() === 0) mover(jose, somaDias(jose, 1), 'transferido para segunda-feira');
+  if (anun >= somaDias(P, -7) && anun <= somaDias(P, 7)) mover(anun, somaDias(P, 8), 'transferida para depois da oitava da Páscoa');
+  else if (anun.getDay() === 0) mover(anun, somaDias(anun, 1), 'transferida para segunda-feira');
+  const imac = diaLocal(ano, 11, 8);
+  if (imac.getDay() === 0) mover(imac, diaLocal(ano, 11, 9), 'transferida para segunda-feira');
+  // Datas que dependem da Páscoa
+  pos(-46, 'T', 'R', 'Quarta-feira de Cinzas');
+  pos(42, 'S', 'B', 'Ascensão do Senhor');
+  pos(50, 'M', 'B', 'Maria, Mãe da Igreja');
+  pos(53, 'F', 'B', 'Jesus Cristo, Sumo e Eterno Sacerdote');
+  pos(56, 'S', 'B', 'Santíssima Trindade');
+  pos(60, 'S', 'B', 'Corpo e Sangue de Cristo (Corpus Christi)');
+  pos(68, 'S', 'B', 'Sagrado Coração de Jesus');
+  pos(69, 'M', 'B', 'Imaculado Coração de Maria');
+  // Tempo do Natal: Epifania (domingo entre 2 e 8/1), Batismo, Sagrada Família, Cristo Rei
+  const epif = domingoDepois(diaLocal(ano, 0, 2));
+  cal[chaveDia(epif)] = { g: 'S', c: 'B', n: 'Epifania do Senhor' };
+  const batismo = epif.getDate() >= 7 ? somaDias(epif, 1) : somaDias(epif, 7);
+  cal[chaveDia(batismo)] = { g: 'FS', c: 'B', n: 'Batismo do Senhor' };
+  const domFam = domingoDepois(diaLocal(ano, 11, 26));
+  cal[chaveDia(domFam.getDate() <= 31 && domFam.getMonth() === 11 ? domFam : diaLocal(ano, 11, 30))] = { g: 'FS', c: 'B', n: 'Sagrada Família' };
+  const natal = diaLocal(ano, 11, 25), advento = somaDias(natal, -(natal.getDay() || 7) - 21);
+  cal[chaveDia(somaDias(advento, -7))] = { g: 'S', c: 'B', n: 'Nosso Senhor Jesus Cristo, Rei do Universo' };
+  return calendariosFeitos[ano] = cal;
+}
+const GRAU_NOME = { S: 'Solenidade', F: 'Festa', FS: 'Festa', M: 'Memória', m: 'Memória', D: '', T: '', n: '' };
+const COR_LETRA = { B: 'branco', V: 'vermelho', R: 'roxo' };
+function sobreCelebracao(cel) {
+  if (cel.c === 'V') return 'Cor vermelha: lembra os mártires, que deram a vida por Jesus, e o fogo do Espírito Santo.';
+  if (cel.c === 'R') return 'Cor roxa: dia de rezar por quem já partiu para junto de Deus.';
+  return 'Cor branca: festa de alegria, de Jesus, de Nossa Senhora e dos santos.';
+}
+// A celebração do dia muda a cor? Segue a ordem de precedência da liturgia.
+function celebracaoVence(cel, dia) {
+  if (!cel || cel.g === 'n' || cel.g === 'm') return false;
+  if (cel.g === 'T' || cel.g === 'D') return true;
+  const ano = dia.getFullYear(), P = pascoaDoAno(ano), dom = dia.getDay() === 0;
+  const natal = diaLocal(ano, 11, 25), advento = somaDias(natal, -(natal.getDay() || 7) - 21);
+  const cinzas = somaDias(P, -46), pentecostes = somaDias(P, 49);
+  if (dia >= somaDias(P, -7) && dia <= somaDias(P, 7)) return false;     // Semana Santa e oitava da Páscoa
+  if (dia.getTime() === pentecostes.getTime()) return false;
+  const tempo = dia >= advento && dia < natal ? 'advento' : dia >= cinzas && dia < P ? 'quaresma'
+    : dia > P && dia < pentecostes ? 'pascal' : (dia >= natal || dia <= diaLocal(ano, 0, 13)) ? 'natal' : 'comum';
+  if (dom && (tempo === 'advento' || tempo === 'quaresma')) return false;
+  if (dom && tempo === 'pascal') return cel.g === 'S';
+  if (cel.g === 'S') return true;
+  if (cel.g === 'F' || cel.g === 'FS') return !dom || cel.g === 'FS';
+  // Memória: só em dia de semana, fora da Quaresma, de 17 a 24/12 e da oitava do Natal
+  if (dom || tempo === 'quaresma') return false;
+  if (tempo === 'advento') return dia.getMonth() === 10 || dia.getDate() < 17;
+  if (tempo === 'natal') return dia.getMonth() === 0 && dia.getDate() > 1;
+  return true;
+}
+// Celebração de hoje (para o Santo do dia), mesmo quando não muda a cor
+function celebracaoDoDia(hoje = new Date()) {
+  const dia = diaLocal(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+  return calendarioDoAno(dia.getFullYear())[chaveDia(dia)] || null;
+}
+function tempoLiturgico(hoje = new Date()) {
+  const base = tempoBase(hoje);
+  const dia = diaLocal(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+  const cel = celebracaoDoDia(dia);
+  if (!celebracaoVence(cel, dia)) return { ...base, cel };
+  return { cor: COR_LETRA[cel.c], nome: cel.n, sobre: sobreCelebracao(cel), cel, tempo: base.nome, mudou: true };
+}
 function aplicarTempoLiturgico() {
   const t = tempoLiturgico();
   const teste = new URLSearchParams(location.search).get('tempo'); // ex.: index-novo.html?tempo=verde
@@ -3505,6 +3969,106 @@ function aplicarTempoLiturgico() {
   document.getElementById('tempo-chip').title = t.sobre;
 }
 aplicarTempoLiturgico();
+
+// ---------- Santo do dia (cartão no início) + sequência de dias abrindo o site ----------
+const FRASES_DO_DIA = [
+  ['Subirei ao altar de Deus, do Deus que é a minha alegria.', 'Salmo 43,4'],
+  ['Prefiro um dia em vossa casa a mil dias longe dela.', 'Salmo 84,11'],
+  ['O Filho do Homem não veio para ser servido, mas para servir.', 'Marcos 10,45'],
+  ['Fazei tudo o que Ele vos disser.', 'Nossa Senhora, em João 2,5'],
+  ['Eis aqui a serva do Senhor.', 'Nossa Senhora, em Lucas 1,38'],
+  ['Nada te perturbe, nada te espante: só Deus basta.', 'Santa Teresa de Jesus'],
+  ['A minha vocação é o amor!', 'Santa Teresinha do Menino Jesus'],
+  ['Fazei tudo por amor, nada por força.', 'São Francisco de Sales'],
+  ['Reze, espere e não se preocupe.', 'São Pio de Pietrelcina'],
+  ['Não tenhais medo! Abri as portas a Cristo!', 'São João Paulo II'],
+  ['A Eucaristia é a minha autoestrada para o Céu.', 'São Carlo Acutis'],
+  ['Servi ao Senhor com alegria.', 'Salmo 100,2, lema de São João Bosco'],
+  ['Fizestes-nos para Vós, e inquieto está o nosso coração enquanto não repousa em Vós.', 'Santo Agostinho'],
+  ['Senhor, fazei de mim um instrumento de vossa paz.', 'Oração de São Francisco'],
+  ['Ide e anunciai o Evangelho a toda criatura.', 'Marcos 16,15'],
+];
+const COR_NOME = { roxo: 'roxa', rosa: 'rosa', branco: 'branca', vermelho: 'vermelha', verde: 'verde' };
+function sequenciaSanto() {
+  const hoje = chaveDia(new Date());
+  let dias = []; try { dias = JSON.parse(localStorage.getItem('coroinhas_santo_dias') || '[]'); } catch (e) {}
+  let selos = +localStorage.getItem('coroinhas_santo_selos') || 0;
+  if (!dias.includes(hoje)) {
+    dias = dias.concat(hoje).slice(-40);
+    localStorage.setItem('coroinhas_santo_dias', JSON.stringify(dias));
+    var novo = true;
+  }
+  let seq = 0, d = new Date();
+  while (dias.includes(chaveDia(d))) { seq++; d = somaDias(d, -1); }
+  if (novo && seq > 0 && seq % 7 === 0) { selos++; localStorage.setItem('coroinhas_santo_selos', selos); }
+  return { seq, selos, ganhouHoje: !!(novo && seq > 0 && seq % 7 === 0) };
+}
+function renderSantoDoDia() {
+  const el = document.getElementById('cartao-santo'); if (!el) return;
+  const t = tempoLiturgico(), cel = t.cel;
+  const hoje = new Date(), n = Math.floor((hoje - new Date(hoje.getFullYear(), 0, 0)) / 864e5);
+  const [frase, autor] = FRASES_DO_DIA[n % FRASES_DO_DIA.length];
+  const { seq, selos, ganhouHoje } = sequenciaSanto();
+  const passo = seq % 7 === 0 && seq ? 7 : seq % 7;
+  const titulo = cel ? cel.n : 'Dia de semana';
+  const sub = cel ? [GRAU_NOME[cel.g], cel.nota].filter(Boolean).join(' · ') : 'Hoje não há santo no calendário: é dia do ' + (t.tempo || t.nome);
+  el.innerHTML = `<div class="santo-cartao" style="--dia:var(--lit)">
+    <div class="santo-topo"><span class="santo-rotulo">✝ Santo do dia · ${hoje.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long' })}</span>
+      <span class="santo-cor" title="${t.sobre}"><i data-cor="${t.cor}"></i>cor ${COR_NOME[t.cor] || t.cor}</span></div>
+    <b class="santo-nome">${titulo}</b>${sub ? `<small class="santo-sub">${sub}</small>` : ''}
+    <p class="santo-frase">“${frase}” <span>${autor}</span></p>
+    <div class="santo-seq">
+      <div class="santo-bolinhas">${Array.from({ length: 7 }, (_, i) => `<span class="${i < passo ? 'ok' : ''}"></span>`).join('')}</div>
+      <small>${ganhouHoje ? '⭐ 7 dias seguidos: você ganhou um selo!' : seq > 1 ? `🔥 ${seq} dias seguidos abrindo o site` : 'Abra o site 7 dias seguidos e ganhe um selo ⭐'}${selos ? ` · ⭐ ${selos} selo${selos > 1 ? 's' : ''}` : ''}</small>
+    </div></div>`;
+}
+
+// ---------- Surpresas: neve no Natal, fogo em Pentecostes, confete no aniversário ----------
+function efeitoDoDia() {
+  const teste = new URLSearchParams(location.search).get('efeito');
+  if (teste) return teste;
+  const d = new Date(), m = d.getMonth(), dia = d.getDate(), P = pascoaDoAno(d.getFullYear());
+  const hoje = chaveDia(d);
+  if ((m === 11 && dia >= 24) || (m === 0 && dia <= 6)) return 'neve';
+  if (hoje === chaveDia(somaDias(P, 48)) || hoje === chaveDia(somaDias(P, 49))) return 'fogo';
+  if (hoje === chaveDia(P)) return 'pascoa';
+  if (m === 9 && dia === 16) return 'confete';
+  return '';
+}
+function soltarEfeito(tipo, chave) {
+  if (!tipo || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const k = 'coroinhas_efeito_' + (chave || tipo) + '_' + chaveDia(new Date());
+  if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1');
+  const cv = document.createElement('canvas'); cv.className = 'efeito-tela';
+  document.body.appendChild(cv);
+  const ctx = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1);
+  const tam = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  tam(); addEventListener('resize', tam);
+  const CORES = { fogo: ['#E8452C', '#F28C28', '#F7C548', '#C0262D'], pascoa: ['#FFFFFF', '#F6DC7A', '#FFF4C2', '#E8C766'],
+    confete: ['#C9A84C', '#B5262E', '#2E6DA4', '#3E7D4F', '#8E5BC9', '#F28C28'] }[tipo] || ['#fff'];
+  const N = tipo === 'neve' ? 70 : 60, W = () => innerWidth, H = () => innerHeight;
+  const ps = Array.from({ length: N }, () => ({ x: Math.random() * W(), y: -20 - Math.random() * H(), r: 2 + Math.random() * (tipo === 'neve' ? 3.5 : 5),
+    vy: tipo === 'confete' ? 2.2 + Math.random() * 2.5 : tipo === 'neve' ? .7 + Math.random() * 1.2 : 1.2 + Math.random() * 1.6,
+    vx: (Math.random() - .5) * .8, a: Math.random() * 6.3, va: (Math.random() - .5) * .15, cor: CORES[Math.floor(Math.random() * CORES.length)] }));
+  const inicio = performance.now(), dur = 9000;
+  const quadro = (t) => {
+    const passou = t - inicio; ctx.clearRect(0, 0, W(), H());
+    ctx.globalAlpha = passou > dur - 2000 ? Math.max(0, (dur - passou) / 2000) : 1;
+    ps.forEach(p => {
+      p.y += p.vy; p.x += p.vx + Math.sin((p.y + p.a * 40) / 40) * (tipo === 'neve' ? .5 : .9); p.a += p.va;
+      if (p.y > H() + 20 && passou < dur - 3000) { p.y = -20; p.x = Math.random() * W(); }
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+      if (tipo === 'neve') { ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.shadowColor = 'rgba(90,110,150,.55)'; ctx.shadowBlur = 4; ctx.beginPath(); ctx.arc(0, 0, p.r, 0, 7); ctx.fill(); }
+      else if (tipo === 'confete') { ctx.fillStyle = p.cor; ctx.fillRect(-p.r, -p.r / 2.5, p.r * 2, p.r / 1.25); }
+      else { ctx.fillStyle = p.cor; ctx.shadowColor = 'rgba(0,0,0,.15)'; ctx.shadowBlur = 2; ctx.beginPath(); ctx.ellipse(0, 0, p.r * 1.5, p.r * .7, 0, 0, 7); ctx.fill(); }
+      ctx.restore();
+    });
+    if (passou < dur) requestAnimationFrame(quadro); else { cv.remove(); removeEventListener('resize', tam); }
+  };
+  requestAnimationFrame(quadro);
+}
+renderSantoDoDia();
+setTimeout(() => soltarEfeito(efeitoDoDia()), 1200);
 
 // ---------- Janelas de baixo: arrastar para baixo fecha ----------
 // Começa a arrastar pela parte de cima da janela (onde fica a alça) ou, se a
@@ -7284,18 +7848,21 @@ function linkGoogleAgenda(ev) {
     '&details=' + encodeURIComponent('Escala dos coroinhas');
 }
 // Arquivo .ics: o iPhone e a maioria dos celulares abrem direto no calendário. Avisa 1h antes.
-function baixarIcs() {
-  const ev = agendaEvento; if (!ev) return;
-  const [a, b] = datasEvento(ev);
+function baixarIcs() { if (agendaEvento) baixarIcsLista([agendaEvento], 'missa-coroinha.ics'); }
+function baixarTodasNaAgenda() {
+  const evs = minhaItens.filter(it => it.evento && !it.espera && (it.evento.inicio || it.evento.dia)).map(it => it.evento);
+  if (evs.length) baixarIcsLista(evs, 'minhas-missas-coroinha.ics');
+}
+function baixarIcsLista(evs, arquivo) {
   const esc = t => String(t).replace(/([\\,;])/g, '\\$1');
-  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Coroinhas Santa Edwiges//PT-BR', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Coroinhas Santa Edwiges//PT-BR', 'CALSCALE:GREGORIAN', ...evs.flatMap(ev => { const [a, b] = datasEvento(ev); return ['BEGIN:VEVENT',
     'UID:' + Date.now() + '-' + Math.random().toString(36).slice(2) + '@coroinhas', 'DTSTAMP:' + fmtUtcIcs(new Date()),
     ...(ev.inicio ? ['DTSTART:' + a, 'DTEND:' + b] : ['DTSTART;VALUE=DATE:' + a, 'DTEND;VALUE=DATE:' + b]),
     'SUMMARY:' + esc(ev.titulo), 'LOCATION:' + esc('Paróquia Santa Edwiges'),
     'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(ev.titulo), 'TRIGGER:-PT1H', 'END:VALARM',
-    'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    'END:VEVENT']; }), 'END:VCALENDAR'].join('\r\n');
   const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
-  const link = document.createElement('a'); link.href = url; link.download = 'missa-coroinha.ics';
+  const link = document.createElement('a'); link.href = url; link.download = arquivo;
   document.body.appendChild(link); link.click(); link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
@@ -7406,7 +7973,7 @@ async function carregarMinhaEscala() {
 
     corpo.innerHTML = `
       <div class="section-title" style="font-size:15px;margin-bottom:6px;">Próximas missas</div>
-      ${linhas || '<div class="stat-empty">Nenhuma inscrição nas próximas missas.</div>'}
+      ${minhaItens.filter(it => it.evento && !it.espera).length > 1 ? '<button class="btn-mini ouro" style="width:100%;margin-top:8px;padding:9px;" onclick="baixarTodasNaAgenda()">📲 Pôr todas na agenda do celular (avisa 1h antes)</button>' : ''}
       <div class="section-title" style="font-size:15px;margin:16px 0 6px;">Últimas funções</div>
       ${funcoes || '<div class="stat-empty">Nenhuma função registrada ainda.</div>'}
       <button class="btn-ordem" style="width:100%;margin:10px 0 4px;" onclick="verHistoricoCompleto('${id}')">Ver histórico completo</button>`;
@@ -8854,11 +9421,14 @@ function renderEu() {
   const idade = calcularIdade(c.data_nascimento);
   el.innerHTML = `
     <div class="eu-ficha" style="--cargo:${corDoCargo(c)};">
+      ${capaHtml(c, 'eu-capa')}
       <button class="eu-foto" onclick="document.getElementById('eu-foto-input').click()" aria-label="Trocar foto">
         ${avatarHtml(c, 'eu-avatar')}<span class="eu-foto-btn">📷</span></button>
       <input type="file" id="eu-foto-input" accept="image/*" style="display:none;" onchange="enviarMinhaFoto(this.files[0]); this.value='';">
       <div class="eu-nome">${c.nome}</div>
       <div class="eu-sub">${c.cargo ? `<span class="ficha-cargo">${c.cargo}</span>` : ''}${idade ? `<span>${idade} anos</span>` : ''}</div>
+      <div class="perfil-frase" id="eu-frase-mostra">${c.frase ? '“' + escTxt(c.frase) + '”' : ''}</div>
+      <div class="vitrine" id="eu-medalhas-vitrine"></div>
     </div>
     ${ehMeuAniversario(c) ? `<div class="eu-aniv"><b>🎂 Feliz aniversário, ${c.nome.split(' ')[0]}!</b><span>Toda a equipe dos coroinhas deseja um dia abençoado. Parabéns pelos ${idade} anos!</span></div>` : ''}
     <div class="eu-stats" id="eu-stats"><div class="loading" style="padding:10px;"><div class="spinner"></div></div></div>
@@ -8866,10 +9436,32 @@ function renderEu() {
       <button class="btn-ordem active" onclick="abrirMinhaEscala()">📅 Minha escala</button>
       <button class="btn-ordem" onclick="showTab('historico', document.querySelector('.tab')); abrirDetalhePorId('${c.id}')">📜 Meu histórico</button>
     </div>
-    <div id="eu-trocas"></div>
+
+    <div id="eu-fotos-bloco" style="display:none;">
+      <div class="section-title">📸 Fotos da turma</div>
+      <div class="card eu-form" id="eu-fotos"></div>
+    </div>
 
     <div class="section-title">Conquistas</div>
     <div class="card eu-form" id="eu-medalhas"><div class="loading" style="padding:10px;"><div class="spinner"></div></div></div>
+
+    <div class="section-title">Personalizar perfil</div>
+    <div class="card eu-form">
+      <label>Moldura da foto</label>
+      <div id="eu-molduras"><div class="loading" style="padding:10px;"><div class="spinner"></div></div></div>
+      <label style="margin-top:14px;">Cor da capa</label>
+      <div id="eu-cores"></div>
+      <label style="margin-top:14px;">Fundo da capa</label>
+      <div id="eu-fundos"></div>
+      <label style="margin-top:14px;">Medalhas em destaque</label>
+      <div id="eu-destaques"><div class="loading" style="padding:10px;"><div class="spinner"></div></div></div>
+      <label style="margin-top:14px;">Frase ou santo de devoção</label>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="eu-frase" maxlength="80" value="${c.frase ? escTxt(c.frase) : ''}" placeholder="Ex: São Tarcísio, rogai por nós!" onkeydown="if(event.key==='Enter')salvarMinhaFrase()">
+        <button class="btn-mini ouro" style="flex-shrink:0;" onclick="salvarMinhaFrase()">Salvar</button>
+      </div>
+      <p class="eu-texto" style="margin-top:6px;">Aparece embaixo do seu nome para todo mundo. Use com respeito: a equipe pode apagar.</p>
+    </div>
 
     <div class="section-title">Foto</div>
     <div class="card eu-form">
@@ -8912,8 +9504,8 @@ function renderEu() {
       <button class="btn-outline eu-sair" onclick="sairConta()">Sair da conta</button>
     </div>`;
   renderEuAvisos();
-  renderEuHorarios();
-  carregarEuStats(c.id);
+  renderEuHorarios();  carregarFotosEu();
+  if (ehMeuAniversario(c)) setTimeout(() => soltarEfeito('confete', 'aniv'), 600);
   carregarTrocas();
 }
 
@@ -8952,6 +9544,14 @@ const NIVEIS = [
 
 // Desenhos das medalhas (linhas, como gravados na moeda)
 const ICONES_MEDALHA = {
+  // medalhas de época
+  guirlanda: '<ellipse cx="12" cy="17.5" rx="8.5" ry="3.2"/><path d="M6.5 16.6V11M10 17.6V9.5M14 17.6V9.5M17.5 16.6V11"/><path d="M10 7.2c-.8-.6-.8-1.6 0-2.6.8 1 .8 2 0 2.6zM14 7.2c-.8-.6-.8-1.6 0-2.6.8 1 .8 2 0 2.6z"/>',
+  estrela: '<path d="M12 2.5l1.9 6.1L20 10.5l-6.1 1.9L12 18.5l-1.9-6.1L4 10.5l6.1-1.9z"/><path d="M12 18.5v3"/><path d="M5 4.5l1.4 1.4M19 4.5l-1.4 1.4"/>',
+  cinzas: '<circle cx="12" cy="12" r="8.5"/><path d="M12 6.3v5.4M9.6 8.4h4.8"/><path d="M8.6 15.6c1 .9 2.1 1.3 3.4 1.3s2.4-.4 3.4-1.3"/>',
+  cruz: '<path d="M12 3v14M8 7.5h8"/><path d="M3.5 21c2.6-3 5.4-4.5 8.5-4.5s5.9 1.5 8.5 4.5"/>',
+  ressurreicao: '<path d="M3 19.5h18"/><path d="M6.5 19.5a5.5 5.5 0 0 1 11 0"/><path d="M12 9V3.5M10 5.5h4"/><path d="M4 12.6l1.7 1M20 12.6l-1.7 1M7.2 9.3l1 1.5M16.8 9.3l-1 1.5"/>',
+  pomba: '<path d="M3 11c3 0 5.5 1.2 7 3.5L13 9c1-1.6 2.6-2.5 4.5-2.5L21 5l-1.5 3.5c0 4.7-3.6 9-8.5 9.5L7 21l1-3.5C5.5 16.5 3.8 14.2 3 11z"/><circle cx="16.8" cy="8.6" r=".5"/>',
+  coroa: '<path d="M4.5 17.5L3 8l5 4 4-7 4 7 5-4-1.5 9.5z"/><path d="M4.5 20.5h15"/><circle cx="12" cy="13.5" r="1.2"/>',
   igreja: '<path d="M12 2v4M10 4h4"/><path d="M5.5 21V11.5L12 6l6.5 5.5V21"/><path d="M3 21h18"/><path d="M10 21v-3.5a2 2 0 0 1 4 0V21"/><path d="M12 10.5v2"/>',
   rodizio: '<path d="M19.5 12a7.5 7.5 0 0 1-13.2 4.9"/><path d="M4.5 12A7.5 7.5 0 0 1 17.7 7.1"/><path d="M18 3v4.3h-4.3"/><path d="M6 21v-4.3h4.3"/><circle cx="12" cy="12" r="1.6"/>',
   chama: '<path d="M12 22c3.9 0 7-2.8 7-6.8 0-3.5-2.3-5.6-3.9-8.3-.5 1.9-1.6 3-2.9 3.5C12.4 7 11.2 4.1 8.6 2c.4 3.9-3.6 6.5-3.6 12.2C5 18.6 8.1 22 12 22z"/><path d="M12 22a3 3 0 0 1-3-3c0-1.9 1.5-3 3-5 1.5 2 3 3.1 3 5a3 3 0 0 1-3 3z"/>',
@@ -9031,6 +9631,7 @@ const medalhasPor = {}; // id do cartão → lista calculada
 function renderMedalhas(hist, extra, alvo = 'eu-medalhas', c = meuCadastro()) {
   const el = document.getElementById(alvo); if (!el) return;
   const lista = medalhasPor[alvo] = calcularMedalhas(hist, c, extra);
+  const epoca = epocaPor[alvo] = calcularEpoca(hist.concat((extra && extra.inscritas) || []));
   medalhasDono[alvo] = c;
   const proprio = alvo === 'eu-medalhas';
   const retro = janelaRetrospectiva();
@@ -9054,8 +9655,11 @@ function renderMedalhas(hist, extra, alvo = 'eu-medalhas', c = meuCadastro()) {
         ${prox ? `<div class="eu-progresso"><span style="width:${Math.max(0, Math.min(100, pct))}%"></span></div><small>${x.valor} de ${prox}</small>` : '<small>✨ completa!</small>'}
       </button>`;
     }).join('')}</div>
+    ${htmlEpoca(epoca, alvo)}
     <div id="${alvo}-info" data-proprio="${proprio ? 1 : ''}"></div>
     ${c && c.id ? `<div class="medalhas-acoes"><button class="btn-mini ouro" onclick="compartilharConquistas('${alvo}')">📤 Compartilhar</button>${retro ? `<button class="btn-mini ouro" onclick="abrirRetrospectiva('${c.id}')">✨ Retrospectiva ${retro.ano}</button>` : ''}</div>` : ''}`;
+  if (proprio && c) { renderMolduras(c, lista, epoca); renderPersonalizar(c, lista, epoca); }
+  renderVitrine(alvo, c, lista, epoca);
 }
 const SINGULAR = { missas: 'missa', meses: 'mês', semanas: 'semana', 'funções': 'função', vezes: 'vez', 'reuniões': 'reunião' };
 const comUnidade = (n, u) => n + ' ' + (n === 1 ? SINGULAR[u] || u : u);
@@ -9085,6 +9689,394 @@ async function carregarMedalhasFicha(id, hist) {
   const extra = await extrasMedalhas(id);
   if (el.dataset.id !== id) return; // já abriu outra ficha
   renderMedalhas(hist, extra, 'detalhe-medalhas', coroinhas.find(c => c.id === id));
+}
+
+// ---------- Medalhas de época: só dá para ganhar em certas datas do ano litúrgico ----------
+function domingoPascoa(ano) { // cálculo gregoriano (Meeus)
+  const a = ano % 19, b = Math.floor(ano / 100), c = ano % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
+    g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
+    l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), x = h + l - 7 * m + 114;
+  return Date.UTC(ano, Math.floor(x / 31) - 1, (x % 31) + 1);
+}
+const diaMais = (t, n) => new Date(t + n * 864e5).toISOString().slice(0, 10);
+function domingosAdvento(ano) { const d3 = Date.UTC(ano, 11, 3); const dom = d3 - new Date(d3).getUTCDay() * 864e5; return [0, 7, 14, 21].map(n => dom + n * 864e5); }
+// cada época: os dias que valem (fins de semana = [sábado, domingo]) em um ano
+const EPOCAS = [
+  { k: 'advento', icone: 'guirlanda', nome: 'Advento completo', desc: 'Servir nos 4 fins de semana do Advento (sábado à noite ou domingo).',
+    grupos: a => domingosAdvento(a).map(t => [diaMais(t, -1), diaMais(t, 0)]) },
+  { k: 'natal', icone: 'estrela', nome: 'Noite de Natal', desc: 'Servir na Missa do Galo (24/12) ou numa missa do dia de Natal.',
+    grupos: a => [[a + '-12-24', a + '-12-25']] },
+  { k: 'cinzas', icone: 'cinzas', nome: 'Cinzas', desc: 'Servir na missa da Quarta-feira de Cinzas, que abre a Quaresma.',
+    grupos: a => [[diaMais(domingoPascoa(a), -46)]] },
+  { k: 'triduo', icone: 'cruz', nome: 'Tríduo Pascal', desc: 'Servir na Quinta-feira Santa, na Sexta-feira da Paixão ou na Vigília Pascal.',
+    grupos: a => [[-3, -2, -1].map(n => diaMais(domingoPascoa(a), n))] },
+  { k: 'pascoa', icone: 'ressurreicao', nome: 'Páscoa', desc: 'Servir numa missa do Domingo de Páscoa.',
+    grupos: a => [[diaMais(domingoPascoa(a), 0)]] },
+  { k: 'pentecostes', icone: 'pomba', nome: 'Pentecostes', desc: 'Servir na missa de Pentecostes (sábado à noite ou domingo).',
+    grupos: a => [[48, 49].map(n => diaMais(domingoPascoa(a), n))] },
+  { k: 'padroeira', icone: 'coroa', nome: 'Santa Edwiges', desc: 'Servir na festa da padroeira: no dia 16 de outubro ou no fim de semana da festa.',
+    grupos: a => { const t = Date.UTC(a, 9, 16), dow = new Date(t).getUTCDay(), sab = dow === 6 ? 0 : dow === 0 ? -1 : 6 - dow;
+      return [[a + '-10-16', diaMais(t, sab), diaMais(t, sab + 1)]]; } },
+];
+const fmtDiaMes = iso => iso.slice(8, 10) + '/' + iso.slice(5, 7);
+function calcularEpoca(hist) {
+  const dias = new Set(hist.map(h => h.data_missa).filter(Boolean));
+  const hoje = isoDia(new Date()), anoHoje = +hoje.slice(0, 4);
+  const primeiro = [...dias].sort()[0];
+  const anoIni = primeiro ? +primeiro.slice(0, 4) : anoHoje;
+  return EPOCAS.map(ep => {
+    const anos = [];
+    let progresso = null, proxima = null;
+    for (let a = anoIni; a <= anoHoje + 1; a++) {
+      const grupos = ep.grupos(a), fim = grupos.at(-1).at(-1), ini = grupos[0][0];
+      const feitos = grupos.filter(g => g.some(d => dias.has(d))).length;
+      if (feitos === grupos.length) anos.push(a); // um dia só: serviu em qualquer um; Advento: os 4 fins de semana
+      if (!proxima && fim >= hoje) {
+        proxima = { ini, fim, dias: Math.round((Date.parse(ini + 'T12:00:00Z') - Date.parse(hoje + 'T12:00:00Z')) / 864e5), ano: a };
+        if (grupos.length > 1 && ini <= hoje) progresso = { feitos, total: grupos.length };
+      }
+    }
+    return Object.assign({}, ep, { anos, progresso, proxima });
+  });
+}
+function textoProximaEpoca(x) {
+  const p = x.proxima; if (!p) return '';
+  if (x.progresso) return x.progresso.feitos + ' de ' + x.progresso.total + ' fins de semana';
+  if (p.dias <= 0) return 'É agora! Inscreva-se';
+  if (p.dias === 1) return 'É amanhã!';
+  return (p.dias <= 30 ? 'Faltam ' + p.dias + ' dias · ' : '') + fmtDiaMes(p.ini);
+}
+function htmlEpoca(lista, alvo) {
+  return `<div class="epoca-titulo">Medalhas de época <small>só dá para ganhar na data certa</small></div>
+    <div class="epoca-grade">${lista.map((x, i) => {
+      const ganhou = x.anos.length, perto = !ganhou && x.proxima && x.proxima.dias <= 30;
+      return `<button class="epoca-item${ganhou ? ' ganhou' : ''}${perto ? ' perto' : ''}" onclick="infoEpoca('${alvo}', ${i})">
+        <span class="moeda mini lv${ganhou ? (x.anos.length > 1 ? 5 : 3) : 0}"><i>${svgMedalha(x.icone)}</i></span>
+        <b>${x.nome}</b><small>${ganhou ? x.anos.join(' · ') : textoProximaEpoca(x)}</small></button>`;
+    }).join('')}</div>`;
+}
+const epocaPor = {};
+function infoEpoca(alvo, i) {
+  const x = (epocaPor[alvo] || [])[i]; if (!x) return;
+  const el = document.getElementById(alvo + '-info'); if (!el) return;
+  const prox = x.proxima ? (x.proxima.ini === x.proxima.fim ? fmtDiaMes(x.proxima.ini) : fmtDiaMes(x.proxima.ini) + ' a ' + fmtDiaMes(x.proxima.fim)) + '/' + x.proxima.ano : '';
+  el.innerHTML = `<div class="medalha-info"><b>${x.nome}</b><p>${x.desc}</p>
+    <p style="margin-top:8px;">${x.anos.length ? 'Ganhou em: <b>' + x.anos.join(', ') + '</b>' : 'Ainda não ganhou.'}${prox ? ' Próxima vez: <b>' + prox + '</b>' + (x.progresso ? ' (' + textoProximaEpoca(x) + ')' : '') + '.' : ''}</p></div>`;
+  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// ---------- Moldura da foto: liberada pelas medalhas ----------
+const MOLDURAS = [
+  { k: '', nome: 'Sem moldura', cond: 'Sempre liberada.', ok: () => true },
+  { k: 'ambar', nome: 'Âmbar', cond: 'Suba 5 níveis nas conquistas.', ok: (g) => g.niveis >= 5 },
+  { k: 'luz', nome: 'Luz', cond: 'Suba 12 níveis nas conquistas.', ok: (g) => g.niveis >= 12 },
+  { k: 'sol', nome: 'Sol', cond: 'Suba 22 níveis nas conquistas.', ok: (g) => g.niveis >= 22 },
+  { k: 'aurora', nome: 'Aurora', cond: 'Complete uma medalha (todos os 5 níveis).', ok: (g) => g.completas >= 1 },
+  { k: 'advento', nome: 'Advento', cond: 'Ganhe a medalha de época Advento completo.', ok: (g) => g.ep.advento },
+  { k: 'natal', nome: 'Natal', cond: 'Ganhe a medalha de época Noite de Natal.', ok: (g) => g.ep.natal },
+  { k: 'pascoa', nome: 'Páscoa', cond: 'Ganhe a medalha Tríduo Pascal ou Páscoa.', ok: (g) => g.ep.triduo || g.ep.pascoa },
+  { k: 'padroeira', nome: 'Santa Edwiges', cond: 'Ganhe a medalha de época Santa Edwiges.', ok: (g) => g.ep.padroeira },
+];
+let moldurasLiberadas = null;
+function renderMolduras(c, lista, epoca) {
+  const el = document.getElementById('eu-molduras'); if (!el) return;
+  const ep = {}; epoca.forEach(x => ep[x.k] = x.anos.length > 0);
+  const g = { niveis: lista.reduce((a, x) => a + x.nivel, 0), completas: lista.filter(x => x.nivel === 5).length, ep };
+  moldurasLiberadas = new Set(MOLDURAS.filter(m => m.ok(g)).map(m => m.k));
+  const atual = c.moldura || '';
+  el.innerHTML = `<div class="molduras">${MOLDURAS.map(m => {
+    const livre = moldurasLiberadas.has(m.k);
+    return `<button class="moldura-op${m.k === atual ? ' ativa' : ''}${livre ? '' : ' bloq'}" onclick="escolherMoldura('${m.k}')" title="${m.cond}">
+      ${avatarHtml(Object.assign({}, c, { moldura: m.k }), 'avatar')}${livre ? '' : '<span class="moldura-cadeado">🔒</span>'}<small>${m.nome}</small></button>`;
+  }).join('')}</div><p class="eu-texto" id="moldura-dica" style="margin-top:8px;">Toque numa moldura para usar. As com 🔒 você libera ganhando medalhas.</p>`;
+}
+async function escolherMoldura(k) {
+  const m = MOLDURAS.find(x => x.k === k), c = meuCadastro();
+  if (!m || !c) return;
+  if (!moldurasLiberadas || !moldurasLiberadas.has(k)) { document.getElementById('moldura-dica').innerHTML = '🔒 <b>' + m.nome + ':</b> ' + m.cond; return; }
+  try {
+    await apiConta('/rpc/salvar_minha_moldura', 'POST', { p_moldura: k || null });
+    c.moldura = k || null;
+    const av = document.querySelector('.eu-ficha .eu-avatar'); if (av) av.outerHTML = avatarHtml(c, 'eu-avatar');
+    document.querySelectorAll('#eu-molduras .moldura-op').forEach(b => b.classList.toggle('ativa', b.getAttribute('onclick') === "escolherMoldura('" + k + "')"));
+    toast(k ? '✓ Moldura ' + m.nome + ' no seu perfil!' : '✓ Moldura tirada.');
+  } catch (e) { toast('Não foi possível salvar. O supabase/perfil-epoca.sql já foi rodado?', true); }
+}
+async function salvarMinhaFrase() {
+  const c = meuCadastro(), inp = document.getElementById('eu-frase'); if (!c || !inp) return;
+  const t = inp.value.replace(/\s+/g, ' ').trim().slice(0, 80);
+  try {
+    await apiConta('/rpc/salvar_minha_frase', 'POST', { p_frase: t || null });
+    c.frase = t || null;
+    const f = document.getElementById('eu-frase-mostra'); if (f) f.innerHTML = t ? '“' + escTxt(t) + '”' : '';
+    toast(t ? '✓ Frase salva!' : '✓ Frase tirada.');
+  } catch (e) { toast('Não foi possível salvar. O supabase/perfil-epoca.sql já foi rodado?', true); }
+}
+async function apagarFraseCoroinha(id) {
+  if (!confirm('Apagar a frase do perfil deste coroinha?')) return;
+  try {
+    await api('/coroinhas?id=eq.' + id, 'PATCH', { frase: null });
+    const c = coroinhas.find(x => x.id === id); if (c) c.frase = null;
+    const f = document.getElementById('ficha-frase'); if (f) f.remove();
+    toast('✓ Frase apagada.');
+  } catch (e) { toast('Erro ao apagar.', true); }
+}
+
+// ---------- Cor e fundo da capa do perfil (aba Eu e ficha) ----------
+const CORES_PERFIL = [
+  { k: '', nome: 'Do cargo', hex: '', cond: 'Sempre liberada.', ok: () => true },
+  { k: 'azul', nome: 'Azul', hex: '#2E6DA4', cond: 'Sempre liberada.', ok: () => true },
+  { k: 'verde', nome: 'Verde', hex: '#2F7A3E', cond: 'Sempre liberada.', ok: () => true },
+  { k: 'vinho', nome: 'Vinho', hex: '#7A1F3D', cond: 'Sempre liberada.', ok: () => true },
+  { k: 'roxo', nome: 'Roxo', hex: '#6B3FA0', cond: 'Sempre liberada.', ok: () => true },
+  { k: 'rosa', nome: 'Rosa', hex: '#C2557F', cond: 'Sempre liberada.', ok: () => true },
+  { k: 'turquesa', nome: 'Turquesa', hex: '#1F8A8A', cond: 'Sempre liberada.', ok: () => true },
+  { k: 'laranja', nome: 'Laranja', hex: '#D9732B', cond: 'Sempre liberada.', ok: () => true },
+  { k: 'grafite', nome: 'Grafite', hex: '#3E4650', cond: 'Suba 3 níveis nas conquistas.', ok: (g) => g.niveis >= 3 },
+  { k: 'ouro', nome: 'Ouro', hex: '#C9A030', cond: 'Suba 10 níveis nas conquistas.', ok: (g) => g.niveis >= 10 },
+  { k: 'arco', nome: 'Arco-íris', hex: '#8E5BC9', cond: 'Complete uma medalha (todos os 5 níveis).', ok: (g) => g.completas >= 1 },
+];
+const FUNDOS_PERFIL = [
+  { k: '', nome: 'Liso', cond: 'Sempre liberado.', ok: () => true },
+  { k: 'raios', nome: 'Raios', cond: 'Sempre liberado.', ok: () => true },
+  { k: 'cruzes', nome: 'Cruzes', cond: 'Sempre liberado.', ok: () => true },
+  { k: 'ondas', nome: 'Ondas', cond: 'Sempre liberado.', ok: () => true },
+  { k: 'liturgico', nome: 'Tempo litúrgico', cond: 'Sempre liberado. Muda de cor sozinho: roxo no Advento, branco no Natal...', ok: () => true },
+  { k: 'vitral', nome: 'Vitral', cond: 'Suba 8 níveis nas conquistas.', ok: (g) => g.niveis >= 8 },
+  { k: 'ceu', nome: 'Céu estrelado', cond: 'Suba 15 níveis nas conquistas.', ok: (g) => g.niveis >= 15 },
+  { k: 'natal', nome: 'Natal', cond: 'Ganhe a medalha de época Noite de Natal.', ok: (g) => g.ep.natal },
+  { k: 'pascoa', nome: 'Páscoa', cond: 'Ganhe a medalha Tríduo Pascal ou Páscoa.', ok: (g) => g.ep.triduo || g.ep.pascoa },
+];
+const COR_LITURGICA = { roxo: '#6B3FA0', rosa: '#D27A9E', branco: '#CDB76E', vermelho: '#B5262E', verde: '#2F7A3E' };
+// Capa colorida do perfil: a cor escolhida (ou a do cargo) com o fundo por cima
+function capaHtml(c, classe, extra = {}) {
+  const cor = CORES_PERFIL.find(x => x.k === (extra.cor !== undefined ? extra.cor : (c && c.cor) || '')) || CORES_PERFIL[0];
+  const f = FUNDOS_PERFIL.find(x => x.k === (extra.fundo !== undefined ? extra.fundo : (c && c.fundo) || '')) || FUNDOS_PERFIL[0];
+  let hex = cor.hex;
+  if (f.k === 'liturgico') { try { hex = COR_LITURGICA[tempoLiturgico().cor] || hex; } catch (e) {} }
+  return `<div class="${classe} perfil-capa${cor.k && f.k !== 'liturgico' ? ' cor-' + cor.k : ''}${f.k ? ' fundo-' + f.k : ''}"${hex ? ` style="--perfil:${hex}"` : ''}></div>`;
+}
+
+// ---------- Vitrine: até 3 medalhas escolhidas aparecem embaixo do nome ----------
+function itensVitrine(c, lista, epoca) {
+  return ((c && c.destaques) || '').split(',').filter(Boolean).map(k => {
+    if (k.startsWith('ep:')) {
+      const x = (epoca || []).find(e => e.k === k.slice(3));
+      return x && x.anos.length ? { k, nome: x.nome, icone: x.icone, lv: x.anos.length > 1 ? 5 : 3 } : null;
+    }
+    const x = (lista || []).find(m => m.icone === k);
+    return x && x.nivel ? { k, nome: x.nome, icone: x.icone, lv: x.nivel } : null;
+  }).filter(Boolean).slice(0, 3);
+}
+function renderVitrine(alvo, c, lista, epoca) {
+  const el = document.getElementById(alvo + '-vitrine'); if (!el) return;
+  el.innerHTML = itensVitrine(c, lista, epoca).map(x =>
+    `<div class="vitrine-item" title="${x.nome}"><span class="moeda lv${x.lv}"><i>${svgMedalha(x.icone)}</i></span><small>${x.nome}</small></div>`).join('');
+}
+
+// ---------- Personalizar perfil (aba Eu): cor, fundo e vitrine ----------
+let persG = null, persLista = [], persEpoca = [];
+function renderPersonalizar(c, lista, epoca) {
+  const ep = {}; epoca.forEach(x => ep[x.k] = x.anos.length > 0);
+  persG = { niveis: lista.reduce((a, x) => a + x.nivel, 0), completas: lista.filter(x => x.nivel === 5).length, ep };
+  persLista = lista; persEpoca = epoca;
+  renderOpcoesCor(c); renderOpcoesFundo(c); renderOpcoesDestaque(c);
+}
+function renderOpcoesCor(c) {
+  const el = document.getElementById('eu-cores'); if (!el || !persG) return;
+  const atual = c.cor || '';
+  el.innerHTML = `<div class="cores-perfil">${CORES_PERFIL.map(x => {
+    const livre = x.ok(persG);
+    return `<button class="cor-op${x.k === atual ? ' ativa' : ''}${livre ? '' : ' bloq'}" onclick="escolherPerfil('cor', '${x.k}')" title="${x.nome}: ${x.cond}">
+      <span class="cor-bola perfil-capa${x.k ? ' cor-' + x.k : ''}" style="--perfil:${x.hex || corDoCargo(c)}">${livre ? '' : '🔒'}</span><small>${x.nome}</small></button>`;
+  }).join('')}</div><p class="eu-texto" id="cor-dica" style="margin-top:6px;">A cor da capa do seu perfil.</p>`;
+}
+function renderOpcoesFundo(c) {
+  const el = document.getElementById('eu-fundos'); if (!el || !persG) return;
+  const atual = c.fundo || '';
+  el.innerHTML = `<div class="fundos-perfil">${FUNDOS_PERFIL.map(x => {
+    const livre = x.ok(persG);
+    return `<button class="fundo-op${x.k === atual ? ' ativa' : ''}${livre ? '' : ' bloq'}" onclick="escolherPerfil('fundo', '${x.k}')" title="${x.nome}: ${x.cond}">
+      ${capaHtml(c, 'fundo-mini', { fundo: x.k })}${livre ? '' : '<span class="moldura-cadeado">🔒</span>'}<small>${x.nome}</small></button>`;
+  }).join('')}</div><p class="eu-texto" id="fundo-dica" style="margin-top:6px;">O desenho da capa. Os com 🔒 você libera ganhando medalhas.</p>`;
+}
+function renderOpcoesDestaque(c) {
+  const el = document.getElementById('eu-destaques'); if (!el) return;
+  const escolhidos = ((c && c.destaques) || '').split(',').filter(Boolean);
+  const ganhas = persLista.filter(x => x.nivel).map(x => ({ k: x.icone, nome: x.nome, icone: x.icone, lv: x.nivel }))
+    .concat(persEpoca.filter(x => x.anos.length).map(x => ({ k: 'ep:' + x.k, nome: x.nome, icone: x.icone, lv: x.anos.length > 1 ? 5 : 3 })));
+  if (!ganhas.length) { el.innerHTML = '<p class="eu-texto">Ganhe a sua primeira medalha para poder mostrar aqui.</p>'; return; }
+  el.innerHTML = `<div class="destaques-op">${ganhas.map(x => {
+    const pos = escolhidos.indexOf(x.k);
+    return `<button class="destaque-op${pos >= 0 ? ' ativa' : ''}" onclick="alternarDestaque('${x.k}')" title="${x.nome}">
+      ${pos >= 0 ? `<span class="destaque-num">${pos + 1}</span>` : ''}<span class="moeda mini lv${x.lv}"><i>${svgMedalha(x.icone)}</i></span><small>${x.nome}</small></button>`;
+  }).join('')}</div><p class="eu-texto" style="margin-top:6px;">Escolha até 3. Aparecem embaixo do seu nome para todo mundo.</p>`;
+}
+async function escolherPerfil(tipo, k) {
+  const c = meuCadastro(); if (!c || !persG) return;
+  const lista = tipo === 'cor' ? CORES_PERFIL : FUNDOS_PERFIL;
+  const x = lista.find(o => o.k === k); if (!x) return;
+  if (!x.ok(persG)) { document.getElementById(tipo + '-dica').innerHTML = '🔒 <b>' + x.nome + ':</b> ' + x.cond; return; }
+  try {
+    if (tipo === 'cor') await apiConta('/rpc/salvar_minha_cor', 'POST', { p_cor: k || null });
+    else await apiConta('/rpc/salvar_meu_fundo', 'POST', { p_fundo: k || null });
+    c[tipo] = k || null;
+    const capa = document.querySelector('.eu-ficha .eu-capa'); if (capa) capa.outerHTML = capaHtml(c, 'eu-capa');
+    renderOpcoesCor(c); renderOpcoesFundo(c);
+    toast('✓ ' + (tipo === 'cor' ? 'Cor' : 'Fundo') + ' ' + x.nome + ' no seu perfil!');
+  } catch (e) { toast('Não foi possível salvar. O supabase/perfil-epoca.sql já foi rodado?', true); }
+}
+async function alternarDestaque(k) {
+  const c = meuCadastro(); if (!c) return;
+  let lista = (c.destaques || '').split(',').filter(Boolean);
+  if (lista.includes(k)) lista = lista.filter(x => x !== k);
+  else if (lista.length >= 3) { toast('Só cabem 3. Toque numa escolhida para tirar.', true); return; }
+  else lista.push(k);
+  const valor = lista.join(',') || null;
+  try {
+    await apiConta('/rpc/salvar_meus_destaques', 'POST', { p_destaques: valor });
+    c.destaques = valor;
+    renderOpcoesDestaque(c);
+    renderVitrine('eu-medalhas', c, persLista, persEpoca);
+  } catch (e) { toast('Não foi possível salvar. O supabase/perfil-epoca.sql já foi rodado?', true); }
+}
+
+// ---------- Mural de fotos da turma ----------
+const REACOES = [['coracao', '❤️'], ['reza', '🙏'], ['riso', '😂'], ['fogo', '🔥']];
+const MURAL_BUCKET = 'https://gehccrknzobcurclbnpt.supabase.co/storage/v1/object/fotos-mural/';
+let muralFotos = [], muralReacoes = [], muralModo = 'eu', muralAberta = -1, muralTodas = false;
+const apiMural = (p, m, b) => muralModo === 'equipe' ? api(p, m, b) : apiConta(p, m, b);
+
+async function carregarMural_(modo) {
+  muralModo = modo;
+  muralFotos = await apiMural('/fotos_mural?select=*&order=criado_em.desc&limit=120') || [];
+  muralReacoes = muralFotos.length
+    ? await apiMural('/fotos_reacoes?select=foto_id,coroinha_id,emoji&foto_id=in.(' + muralFotos.map(f => f.id).join(',') + ')') || [] : [];
+}
+async function carregarFotosEu() {
+  const el = document.getElementById('eu-fotos'); if (!el) return;
+  try { await carregarMural_('eu'); } catch (e) { document.getElementById('eu-fotos-bloco').style.display = 'none'; return; }
+  document.getElementById('eu-fotos-bloco').style.display = muralFotos.length ? '' : 'none';
+  renderGradeFotos('eu-fotos');
+}
+function renderGradeFotos(alvo) {
+  const el = document.getElementById(alvo); if (!el) return;
+  const eu = minhaConta && minhaConta.coroinha_id;
+  const visto = +localStorage.getItem('coroinhas_mural_visto') || 0;
+  const lista = alvo === 'eu-fotos' && !muralTodas ? muralFotos.slice(0, 6) : muralFotos;
+  if (!muralFotos.length) { el.innerHTML = '<p class="eu-texto">Nenhuma foto no mural ainda.</p>'; return; }
+  el.innerHTML = `<div class="fotos-grade">${lista.map((f, i) => {
+    const n = muralReacoes.filter(r => r.foto_id === f.id).length;
+    const t = new Date(f.criado_em).getTime(), nova = alvo === 'eu-fotos' && t > visto && Date.now() - t < 14 * 864e5;
+    return `<button class="foto-tile" onclick="abrirFotoMural(${i})"><img src="${f.url}" alt="${escTxt(f.legenda || 'Foto da turma')}" loading="lazy">
+      ${nova ? '<span class="foto-nova">nova</span>' : ''}${eu && (f.marcados || []).includes(eu) ? '<span class="foto-voce">você ✨</span>' : ''}${n ? `<span class="foto-n">❤️ ${n}</span>` : ''}</button>`;
+  }).join('')}</div>${alvo === 'eu-fotos' && muralFotos.length > 6 ? `<button class="btn-ordem" style="width:100%;margin-top:10px;" onclick="muralTodas=!muralTodas;renderGradeFotos('eu-fotos')">${muralTodas ? 'Ver menos' : 'Ver todas as ' + muralFotos.length + ' fotos'}</button>` : ''}`;
+}
+function abrirFotoMural(i) {
+  muralAberta = i; renderFotoAberta();
+  document.getElementById('modal-foto').style.display = 'flex';
+  if (muralModo === 'eu') {
+    const ultima = Math.max(...muralFotos.map(f => new Date(f.criado_em).getTime()));
+    const f = muralFotos[i]; if (f && new Date(f.criado_em).getTime() === ultima) localStorage.setItem('coroinhas_mural_visto', ultima);
+  }
+}
+function renderFotoAberta() {
+  const f = muralFotos[muralAberta]; if (!f) return;
+  const eu = minhaConta && minhaConta.coroinha_id;
+  const marcados = (f.marcados || []).map(id => coroinhas.find(c => c.id === id)).filter(Boolean);
+  const quando = new Date(f.criado_em).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
+  document.getElementById('foto-corpo').innerHTML = `
+    <div class="foto-grande"><img src="${f.url}" alt="${escTxt(f.legenda || 'Foto da turma')}">
+      ${muralAberta > 0 ? `<button class="foto-seta esq" onclick="muralAberta--;renderFotoAberta()" aria-label="Anterior">‹</button>` : ''}
+      ${muralAberta < muralFotos.length - 1 ? `<button class="foto-seta dir" onclick="muralAberta++;renderFotoAberta()" aria-label="Próxima">›</button>` : ''}</div>
+    ${f.legenda ? `<p class="foto-legenda">${escTxt(f.legenda)}</p>` : ''}
+    <small class="foto-data">${quando}</small>
+    ${marcados.length ? `<div class="foto-marcados">${marcados.map(c => `<span class="foto-marcado">${avatarHtml(c, 'avatar')}${escTxt(c.nome.split(' ')[0])}</span>`).join('')}</div>` : ''}
+    <div class="foto-reacoes">${REACOES.map(([k, e]) => {
+      const rs = muralReacoes.filter(r => r.foto_id === f.id && r.emoji === k);
+      const minha = eu && rs.some(r => r.coroinha_id === eu);
+      return `<button class="foto-reacao${minha ? ' minha' : ''}" ${muralModo === 'eu' ? `onclick="reagirFoto('${k}')"` : 'disabled'}>${e}<b>${rs.length || ''}</b></button>`;
+    }).join('')}</div>
+    ${muralModo === 'equipe' ? `<button class="btn-mini perigo" style="margin-top:12px;" onclick="apagarFotoMural('${f.id}')">🗑 Apagar foto</button>` : ''}`;
+}
+async function reagirFoto(k) {
+  const f = muralFotos[muralAberta], eu = minhaConta && minhaConta.coroinha_id; if (!f || !eu) return;
+  try {
+    const ligou = await apiConta('/rpc/reagir_foto', 'POST', { p_foto_id: f.id, p_emoji: k });
+    muralReacoes = muralReacoes.filter(r => !(r.foto_id === f.id && r.coroinha_id === eu && r.emoji === k));
+    if (ligou) muralReacoes.push({ foto_id: f.id, coroinha_id: eu, emoji: k });
+    renderFotoAberta(); renderGradeFotos('eu-fotos');
+  } catch (e) { toast('Não foi possível reagir.', true); }
+}
+
+// Equipe: postar e apagar
+let muralMarcados = new Set();
+async function carregarFotosAdmin() {
+  const el = document.getElementById('fotos-admin-lista');
+  el.innerHTML = '<div class="loading"><div class="spinner"></div>Carregando...</div>';
+  renderMarcarFotos();
+  try { await carregarMural_('equipe'); renderGradeFotos('fotos-admin-lista'); }
+  catch (e) { el.innerHTML = '<div class="stat-empty">O mural ainda não foi ativado: rode o supabase/mural-fotos.sql.</div>'; }
+}
+function renderMarcarFotos() {
+  const el = document.getElementById('fotos-marcar'); if (!el) return;
+  const q = (document.getElementById('fotos-busca').value || '').toLowerCase();
+  const lista = [...coroinhas].sort((a, b) => a.nome.localeCompare(b.nome))
+    .filter(c => muralMarcados.has(c.id) || !q || c.nome.toLowerCase().includes(q)).slice(0, q ? 40 : 200);
+  el.innerHTML = lista.map(c => `<button class="foto-marcar${muralMarcados.has(c.id) ? ' ativa' : ''}" onclick="alternarMarcado('${c.id}')">${avatarHtml(c, 'avatar')}<span>${escTxt(c.nome.split(' ').slice(0, 2).join(' '))}</span></button>`).join('');
+  document.getElementById('fotos-marcados-n').textContent = muralMarcados.size ? muralMarcados.size + ' marcado' + (muralMarcados.size > 1 ? 's' : '') : '';
+}
+function alternarMarcado(id) { muralMarcados.has(id) ? muralMarcados.delete(id) : muralMarcados.add(id); renderMarcarFotos(); }
+// Foto do mural: lado maior com até 1280 px, WebP (ou JPEG)
+function comprimirFotoMural(file, lado = 1280) {
+  return new Promise((resolve, reject) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const k = Math.min(1, lado / Math.max(img.width, img.height));
+      const cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+      const ctx = cv.getContext('2d'); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(img, 0, 0, cv.width, cv.height);
+      cv.toBlob(w => { if (w && w.type === 'image/webp') return resolve(w);
+        cv.toBlob(j => j ? resolve(j) : reject(new Error('Erro ao ler imagem')), 'image/jpeg', .82); }, 'image/webp', .8);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Não consegui abrir essa imagem. Tente outra foto.')); };
+    img.src = url;
+  });
+}
+async function postarFotoMural() {
+  const inp = document.getElementById('fotos-arquivo'), btn = document.getElementById('fotos-btn');
+  const file = inp.files && inp.files[0];
+  if (!file) { toast('Escolha uma foto.', true); return; }
+  btn.disabled = true; btn.textContent = 'Enviando...';
+  try {
+    const blob = await comprimirFotoMural(file);
+    const nome = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2)) + (blob.type === 'image/webp' ? '.webp' : '.jpg');
+    const r = await fetch(MURAL_BUCKET + nome, { method: 'POST', headers: { 'apikey': KEY, 'Authorization': HEADERS.Authorization, 'Content-Type': blob.type }, body: blob });
+    if (!r.ok) throw new Error(await r.text());
+    await api('/fotos_mural', 'POST', { url: MURAL_BUCKET.replace('/object/', '/object/public/') + nome,
+      legenda: document.getElementById('fotos-legenda').value.trim().slice(0, 200) || null, marcados: [...muralMarcados] });
+    inp.value = ''; document.getElementById('fotos-legenda').value = ''; muralMarcados = new Set();
+    document.getElementById('fotos-previa').innerHTML = '';
+    toast('✓ Foto no mural!');
+    carregarFotosAdmin();
+  } catch (e) { console.error(e); toast('Erro ao postar. O supabase/mural-fotos.sql já foi rodado?', true); }
+  btn.disabled = false; btn.textContent = '📸 Postar no mural';
+}
+function previaFotoMural(inp) {
+  const f = inp.files && inp.files[0], el = document.getElementById('fotos-previa');
+  el.innerHTML = f ? `<img src="${URL.createObjectURL(f)}" alt="Prévia">` : '';
+}
+async function apagarFotoMural(id) {
+  if (!confirm('Apagar esta foto do mural? As reações vão junto.')) return;
+  const f = muralFotos.find(x => x.id === id); if (!f) return;
+  try {
+    await api('/fotos_mural?id=eq.' + id, 'DELETE');
+    const nome = f.url.split('/fotos-mural/')[1];
+    if (nome) await fetch(MURAL_BUCKET + nome, { method: 'DELETE', headers: { 'apikey': KEY, 'Authorization': HEADERS.Authorization } }).catch(() => {});
+    document.getElementById('modal-foto').style.display = 'none';
+    toast('✓ Foto apagada.');
+    carregarFotosAdmin();
+  } catch (e) { toast('Erro ao apagar.', true); }
 }
 
 // ---------- Medalha nova: o que subiu desde a última vez que a pessoa abriu a aba Eu ----------
